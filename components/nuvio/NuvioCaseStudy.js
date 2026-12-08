@@ -102,6 +102,18 @@ export default function NuvioCaseStudy({ siteData }) {
                   <span className="text-xs font-bold text-emerald-700">Zero Server Upload</span>
                 </div>
               </div>
+
+              {/* Live CTA Button */}
+              <div className="pt-2">
+                <a
+                  href="https://nuvio.vivekdhoundiyal6000.workers.dev/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs font-semibold uppercase tracking-wider bg-[#111318] text-white hover:bg-[#2563EB] transition-all shadow-xs cursor-pointer"
+                >
+                  <span>Explore NUVIO →</span>
+                </a>
+              </div>
             </div>
 
             {/* Right Column: Layered Motion Graphic Showcase */}

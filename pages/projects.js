@@ -51,10 +51,30 @@ export default function ProjectsIndex({ siteData }) {
                 </div>
               </div>
 
-              <div className="flex-shrink-0">
+              <div className="flex-shrink-0 flex flex-wrap items-center gap-3">
+                {proj.slug === 'hiresway' && (
+                  <a
+                    href="https://hiresway.vivekdhoundiyal6000.workers.dev/#/dashboard"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs font-semibold uppercase tracking-wider bg-[#111318] text-white hover:bg-[#2563EB] transition-all shadow-xs cursor-pointer"
+                  >
+                    <span>Launch Hiresway →</span>
+                  </a>
+                )}
+                {proj.slug === 'nuvio' && (
+                  <a
+                    href="https://nuvio.vivekdhoundiyal6000.workers.dev/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs font-semibold uppercase tracking-wider bg-[#111318] text-white hover:bg-[#2563EB] transition-all shadow-xs cursor-pointer"
+                  >
+                    <span>Explore NUVIO →</span>
+                  </a>
+                )}
                 <Link
                   href={`/work/${proj.slug}`}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs font-semibold uppercase tracking-wider bg-[#111318] text-white hover:bg-[#2563EB] transition-all shadow-xs"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs font-semibold uppercase tracking-wider bg-white border border-[#E5E7EB] text-[#111318] hover:bg-slate-50 transition-all shadow-2xs"
                 >
                   <span>View Case Study</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -70,7 +90,12 @@ export default function ProjectsIndex({ siteData }) {
 }
 
 export async function getStaticProps() {
-  const siteData = getSiteContent()
+  const fullSiteData = getSiteContent()
+  const siteData = {
+    profile: fullSiteData?.profile || {},
+    modalContact: fullSiteData?.modalContact || {},
+    projects: fullSiteData?.projects || []
+  }
   return {
     props: {
       siteData,

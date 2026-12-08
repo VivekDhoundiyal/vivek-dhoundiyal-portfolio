@@ -90,17 +90,29 @@ export default function ExperiencePage({ siteData }) {
                   </p>
                 </div>
 
-                {['supersurge', 'kreedon', 'collegedunia'].includes(item.id) && (
-                  <div className="pt-2">
-                    <Link
-                      href={`/experience/${item.id}`}
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2563EB] hover:underline"
-                    >
-                      <span>Read Deep-Dive Corporate Case Breakdown</span>
-                      <ArrowUpRight className="w-3.5 h-3.5" />
-                    </Link>
-                  </div>
-                )}
+                {(() => {
+                  const linkMap = {
+                    'corporate-collegedunia': { href: '/experience/collegedunia/', label: 'Read Deep-Dive Corporate Case Breakdown' },
+                    'corporate-kreedon': { href: '/experience/kreedon/', label: 'Read Deep-Dive Corporate Case Breakdown' },
+                    'consulting': { href: '/experience/supersurge/', label: 'Read Deep-Dive Advisory Case Breakdown' },
+                    'collegedunia': { href: '/experience/collegedunia/', label: 'Read Deep-Dive Corporate Case Breakdown' },
+                    'kreedon': { href: '/experience/kreedon/', label: 'Read Deep-Dive Corporate Case Breakdown' },
+                    'supersurge': { href: '/experience/supersurge/', label: 'Read Deep-Dive Advisory Case Breakdown' }
+                  }
+                  const target = linkMap[item.id]
+                  if (!target) return null
+                  return (
+                    <div className="pt-2">
+                      <Link
+                        href={target.href}
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2563EB] hover:underline"
+                      >
+                        <span>{target.label}</span>
+                        <ArrowUpRight className="w-3.5 h-3.5" />
+                      </Link>
+                    </div>
+                  )
+                })()}
 
               </div>
 
@@ -128,7 +140,12 @@ export default function ExperiencePage({ siteData }) {
 }
 
 export async function getStaticProps() {
-  const siteData = getSiteContent()
+  const fullSiteData = getSiteContent()
+  const siteData = {
+    profile: fullSiteData?.profile || {},
+    modalContact: fullSiteData?.modalContact || {},
+    experience: fullSiteData?.experience || {}
+  }
   return {
     props: {
       siteData,

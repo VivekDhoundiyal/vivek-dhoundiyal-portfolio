@@ -203,7 +203,12 @@ export default function ResumePage({ siteData }) {
 }
 
 export async function getStaticProps() {
-  const siteData = getSiteContent()
+  const fullSiteData = getSiteContent()
+  const siteData = {
+    profile: fullSiteData?.profile || {},
+    modalContact: fullSiteData?.modalContact || {},
+    resumes: fullSiteData?.resumes || []
+  }
   return {
     props: {
       siteData,

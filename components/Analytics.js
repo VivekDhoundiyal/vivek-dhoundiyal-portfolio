@@ -181,6 +181,12 @@ export default function Analytics() {
     };
   }, []);
 
+  const hasValidGaId = Boolean(GA_MEASUREMENT_ID && GA_MEASUREMENT_ID !== 'G-XXXXXXXXXX')
+
+  if (!hasValidGaId) {
+    return null
+  }
+
   return (
     <>
       {/* 1. Official Google tag (gtag.js) script loaded asynchronously */}

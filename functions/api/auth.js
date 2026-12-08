@@ -1,90 +1,22 @@
 /**
  * Cloudflare Pages Function: /api/auth
- * Edge Runtime - Robust Authentication with D1 Database Session Integration
+ * Edge Runtime - Fail-closed authentication with D1 rate limiting & session persistence
  */
 
-const DEFAULT_ADMIN_EMAIL = 'vivekdhoundiyal2901@gmail.com'
-const DEFAULT_ADMIN_PASSWORD = 'Sweta@0201'
-const DEFAULT_SESSION_SECRET = 'cf_pages_edge_session_signing_key'
-const COOKIE_NAME = 'vd_admin_session'
+import {
+  COOKIE_NAME,
+  parseCookies,
+  timingSafeEqualStr,
+  sha256Hex,
+  getEdgeAuthConfig,
+  signToken
+} from '../../lib/cf-auth.js'
+
 const MAX_ATTEMPTS = 5
 const LOCKOUT_SECONDS = 60
 
-function parseCookies(cookieHeader) {
-  const list = {}
-  if (!cookieHeader) return list
-  cookieHeader.split(';').forEach(cookie => {
-    let [name, ...rest] = cookie.split('=')
-    name = name?.trim()
-    if (!name) return
-    const value = rest.join('=').trim()
-    list[name] = decodeURIComponent(value)
-  })
-  return list
-}
-
-async function timingSafeEqualStr(a, b) {
-  if (typeof a !== 'string' || typeof b !== 'string') return false
-  const encoder = new TextEncoder()
-  const aBuf = encoder.encode(a)
-  const bBuf = encoder.encode(b)
-  if (aBuf.byteLength !== bBuf.byteLength) return false
-  let mismatch = 0
-  for (let i = 0; i < aBuf.byteLength; i++) {
-    mismatch |= aBuf[i] ^ bBuf[i]
-  }
-  return mismatch === 0
-}
-
-async function sha256Hex(str) {
-  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str))
-  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('')
-}
-
-async function verifyToken(token, secret) {
-  try {
-    const [payloadB64, signatureB64] = token.split('.')
-    if (!payloadB64 || !signatureB64) return null
-    const payloadJson = atob(payloadB64)
-    const payload = JSON.parse(payloadJson)
-    if (!payload.exp || Date.now() > payload.exp) return null
-
-    // Verify HMAC-SHA256 signature
-    const enc = new TextEncoder()
-    const key = await crypto.subtle.importKey(
-      'raw',
-      enc.encode(secret),
-      { name: 'HMAC', hash: 'SHA-256' },
-      false,
-      ['verify']
-    )
-    const sigBytes = Uint8Array.from(atob(signatureB64), c => c.charCodeAt(0))
-    const valid = await crypto.subtle.verify('HMAC', key, sigBytes, enc.encode(payloadB64))
-    return valid ? payload : null
-  } catch {
-    return null
-  }
-}
-
-async function signToken(payload, secret) {
-  const enc = new TextEncoder()
-  const payloadB64 = btoa(JSON.stringify(payload))
-  const key = await crypto.subtle.importKey(
-    'raw',
-    enc.encode(secret),
-    { name: 'HMAC', hash: 'SHA-256' },
-    false,
-    ['sign']
-  )
-  const sigBuffer = await crypto.subtle.sign('HMAC', key, enc.encode(payloadB64))
-  const sigB64 = btoa(String.fromCharCode(...new Uint8Array(sigBuffer)))
-  return `${payloadB64}.${sigB64}`
-}
-
-export async function onRequestGet(context) {
+export async function onRequestGet() {
   // Fail closed unconditionally: GET /api/auth must NEVER auto-authenticate
-  // Opening /admin with no explicit login action must ALWAYS display the login screen.
-  // There is NO automatic session restoration.
   return new Response(JSON.stringify({ authenticated: false }), {
     headers: {
       'Content-Type': 'application/json',
@@ -98,14 +30,7 @@ export async function onRequestPost(context) {
   const url = new URL(request.url)
   const db = env?.DB
 
-  const targetEmail = (env?.ADMIN_EMAIL || DEFAULT_ADMIN_EMAIL).toLowerCase().trim()
-  const rawExpectedPassword = env?.ADMIN_PASSWORD || DEFAULT_ADMIN_PASSWORD
-  const cleanExpectedPassword = (typeof rawExpectedPassword === 'string' ? rawExpectedPassword : '')
-    .replace(/^["']|["']$/g, '')
-    .trim()
-  const secret = (env?.SESSION_SECRET || env?.ADMIN_SECRET || DEFAULT_SESSION_SECRET)
-    .replace(/^["']|["']$/g, '')
-    .trim()
+  const { targetEmail, expectedPassword, secret } = getEdgeAuthConfig(env)
 
   // Handle Logout
   if (url.searchParams.get('action') === 'logout') {
@@ -124,6 +49,16 @@ export async function onRequestPost(context) {
         'Content-Type': 'application/json',
         'Set-Cookie': `${COOKIE_NAME}=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0; Secure`
       }
+    })
+  }
+
+  // Fail closed if admin credentials or signing secret are not configured in environment
+  if (!expectedPassword || !secret) {
+    return new Response(JSON.stringify({
+      error: 'Administrator authentication is not configured in server environment.'
+    }), {
+      status: 503,
+      headers: { 'Content-Type': 'application/json' }
     })
   }
 
@@ -167,12 +102,12 @@ export async function onRequestPost(context) {
   const receivedPassword = (password && typeof password === 'string') ? password.trim() : ''
 
   const isEmailValid = receivedEmail.length > 0 && receivedEmail === targetEmail
-  const isPasswordValid = receivedPassword.length > 0 && cleanExpectedPassword.length > 0 && (
-    await timingSafeEqualStr(receivedPassword, cleanExpectedPassword)
+  const isPasswordValid = receivedPassword.length > 0 && (
+    await timingSafeEqualStr(receivedPassword, expectedPassword)
   )
 
   if (!isEmailValid || !isPasswordValid) {
-    // Record failed attempt in D1 rate_limits
+    // Record failed attempt in D1 rate_limits (reset count when prior lockout expired)
     if (db) {
       try {
         const now = Date.now()
@@ -181,9 +116,13 @@ export async function onRequestPost(context) {
           INSERT INTO rate_limits (ip_key, attempts, last_attempt_at, locked_until)
           VALUES (?1, 1, ?2, 0)
           ON CONFLICT(ip_key) DO UPDATE SET
-            attempts = attempts + 1,
+            attempts = CASE WHEN locked_until > 0 AND ?2 > locked_until THEN 1 ELSE attempts + 1 END,
             last_attempt_at = ?2,
-            locked_until = CASE WHEN attempts >= ?3 THEN ?4 ELSE 0 END
+            locked_until = CASE
+              WHEN locked_until > 0 AND ?2 > locked_until THEN 0
+              WHEN attempts + 1 >= ?3 THEN ?4
+              ELSE 0
+            END
         `).bind(clientIp, now, MAX_ATTEMPTS, lockoutTime).run()
       } catch {
         // Silent in production
@@ -230,7 +169,8 @@ export async function onRequestPost(context) {
   }
 
   return new Response(JSON.stringify({
-    success: true
+    success: true,
+    user: targetEmail
   }), {
     status: 200,
     headers: {

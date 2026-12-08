@@ -1379,17 +1379,67 @@ body {
    ANIMATED AVATAR COMPANION SYSTEM KEYFRAMES & TRANSITIONS
    ============================================================================== */
 
-/* Transitions between avatar poses (380-420ms smooth morph) */
+/* Transitions between avatar poses (brief 200ms crossfade within 180-250ms specification) */
 .avatar-transition-exit {
   opacity: 0 !important;
-  transform: scale(0.96) translate3d(0, 6px, 0) !important;
-  transition: opacity 0.38s cubic-bezier(0.4, 0, 0.2, 1), transform 0.38s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  transform: scale(0.97) translate3d(0, 3px, 0) !important;
+  transition: opacity 0.20s cubic-bezier(0.4, 0, 0.2, 1), transform 0.20s cubic-bezier(0.4, 0, 0.2, 1) !important;
 }
 
 .avatar-transition-enter {
   opacity: 1 !important;
   transform: scale(1) translate3d(0, 0, 0) !important;
-  transition: opacity 0.42s cubic-bezier(0.16, 1, 0.3, 1), transform 0.42s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  transition: opacity 0.20s cubic-bezier(0.16, 1, 0.3, 1), transform 0.20s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+/* Dynamic Collision Avoidance Placement */
+.avatar-avoidance-default {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+  visibility: visible;
+  transition: transform 0.26s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.20s ease, visibility 0.20s ease;
+}
+
+.avatar-avoidance-shift-up {
+  transform: translate3d(0, -62px, 0);
+  opacity: 1;
+  visibility: visible;
+  transition: transform 0.26s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.20s ease, visibility 0.20s ease;
+}
+
+.avatar-avoidance-shift-left {
+  transform: translate3d(-84px, 0, 0);
+  opacity: 1;
+  visibility: visible;
+  transition: transform 0.26s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.20s ease, visibility 0.20s ease;
+}
+
+.avatar-avoidance-shift-up-left {
+  transform: translate3d(-76px, -58px, 0);
+  opacity: 1;
+  visibility: visible;
+  transition: transform 0.26s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.20s ease, visibility 0.20s ease;
+}
+
+.avatar-avoidance-hidden,
+.avatar-hero-hidden {
+  transform: translate3d(0, 8px, 0) scale(0.95);
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.20s ease, visibility 0.20s ease !important;
+}
+
+@media (max-width: 640px) {
+  .avatar-avoidance-shift-up {
+    transform: translate3d(0, -48px, 0);
+  }
+  .avatar-avoidance-shift-left {
+    transform: translate3d(-58px, 0, 0);
+  }
+  .avatar-avoidance-shift-up-left {
+    transform: translate3d(-52px, -44px, 0);
+  }
 }
 
 /* 1. Home / Hero: Welcoming wave float */
@@ -1509,8 +1559,23 @@ body {
   }
 }
 
+/* Unified subtle companion idle float (imperceptible, no rotation, battery-friendly) */
+@keyframes avatarSubtleFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
+.animate-avatar-float {
+  animation: avatarSubtleFloat 3.6s ease-in-out infinite;
+  will-change: transform;
+}
+
 .animate-avatar-home {
-  animation: avatarFloatHome 4.6s ease-in-out infinite;
+  animation: avatarSubtleFloat 3.6s ease-in-out infinite;
   will-change: transform;
 }
 
@@ -1556,6 +1621,10 @@ body {
 
 /* Mobile amplitude refinement: subtle and battery friendly */
 @media (max-width: 640px) {
+  @keyframes avatarSubtleFloat {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    50% { transform: translate3d(0, -2.5px, 0); }
+  }
   @keyframes avatarFloatHome {
     0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
     30% { transform: translate3d(0, -3px, 0) rotate(0.7deg); }
@@ -1661,12 +1730,39 @@ body {
   }
 }
 
-.animate-fade-in {
+.animate-fade-in,
+.animate-fadeIn {
   animation: fadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .animate-scale-in {
   animation: scaleIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes slideFromTop {
+  from { opacity: 0; transform: translateY(-12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideFromBottom {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-in.fade-in {
+  animation: fadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-in.zoom-in-95 {
+  animation: scaleIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-in.slide-in-from-top {
+  animation: slideFromTop 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-in.slide-in-from-bottom {
+  animation: slideFromBottom 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 /* ==============================================================================

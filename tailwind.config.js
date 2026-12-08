@@ -81,7 +81,23 @@ module.exports = {
         widest: '0.12em',
         micro: '0.18em',
       },
+      spacing: {
+        '0.2': '0.05rem',
+        '4.5': '1.125rem',
+        '5.5': '1.375rem',
+        '7.5': '1.875rem',
+        '8.5': '2.125rem',
+        '13': '3.25rem',
+        '18': '4.5rem',
+      },
+      opacity: {
+        '92': '0.92',
+      },
+      backdropBlur: {
+        xs: '2px',
+      },
       boxShadow: {
+        '2xs': '0 1px 1px 0 rgba(17, 19, 24, 0.03)',
         xs: '0 1px 2px 0 rgba(17, 19, 24, 0.04)',
         subtle: '0 1px 3px 0 rgba(17, 19, 24, 0.05), 0 1px 2px 0 rgba(17, 19, 24, 0.03)',
         card: '0 1px 3px 0 rgba(17, 19, 24, 0.06), 0 4px 12px 0 rgba(17, 19, 24, 0.03)',

@@ -26,7 +26,7 @@ export default function Footer({ profile, onOpenContact }) {
   ]
 
   return (
-    <footer className="w-full bg-white text-[#111318] border-t border-[#E5E7EB] py-10 sm:py-12">
+    <footer id="footer" className="w-full bg-white text-[#111318] border-t border-[#E5E7EB] py-10 sm:py-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         
         {/* Clean Horizontal 3-Column Grid */}
@@ -156,7 +156,10 @@ export default function Footer({ profile, onOpenContact }) {
         </div>
 
         {/* Bottom Sub-Bar */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-[#737984]">
+        <div
+          data-avatar-avoid="true"
+          className="flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-[#737984]"
+        >
           <div className="font-mono">
             © 2026 Vivek Dhoundiyal. All rights reserved.
           </div>

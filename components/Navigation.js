@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
+import { lockBodyScroll, unlockBodyScroll } from '../lib/bodyScrollLock'
 import {
   LinkedInIcon,
   XIcon,
@@ -57,8 +58,9 @@ export default function Navigation({
         for (const sectionId of sections) {
           const el = document.getElementById(sectionId)
           if (el) {
-            const top = el.offsetTop
-            const height = el.offsetHeight
+            const rect = el.getBoundingClientRect()
+            const top = rect.top + window.scrollY
+            const height = rect.height
             if (scrollPosition >= top && scrollPosition < top + height) {
               setActiveSection(sectionId)
               break
@@ -78,12 +80,8 @@ export default function Navigation({
   // Prevent background scroll when mobile menus are open
   useEffect(() => {
     if (mobileMenuOpen || moreDrawerOpen) {
-      document.body.style.overflow = 'hidden'
-    } else {
-      document.body.style.overflow = ''
-    }
-    return () => {
-      document.body.style.overflow = ''
+      lockBodyScroll()
+      return () => unlockBodyScroll()
     }
   }, [mobileMenuOpen, moreDrawerOpen])
 

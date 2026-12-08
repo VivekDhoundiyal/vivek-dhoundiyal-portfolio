@@ -1,0 +1,42 @@
+[
+  {
+    "title": "Outbound Prospecting Engineering for Modern B2B Founders",
+    "slug": "outbound-prospecting-engineering-b2b",
+    "category": "Sales Strategy",
+    "status": "DRAFT",
+    "author": "Vivek Dhoundiyal",
+    "excerpt": "A technical and behavioral approach to modern outbound prospecting: data scraping, signal detection, account-based messaging, and pipeline generation.",
+    "content": "# Outbound Prospecting Engineering\n\nSpray-and-pray email sequences are dead. High-conversion outbound requires engineering signal detection.\n\n## 1. Intent Signals Over Job Titles\nTrack hiring surges, executive job changes, and tech stack installations rather than generic cold outreach lists.\n\n## 2. The 3-Sentence Executive Pitch\nExecutives do not read essays in their inbox. Deliver context, pain point, and a low-friction question.",
+    "searchIntent": "modern b2b outbound prospecting guide",
+    "sources": "Gong Labs Sales Benchmark Study 2024; Apollo Sales Engagement Analytics",
+    "tags": ["Sales Strategy", "Prospecting", "B2B", "Outbound", "Pipeline"],
+    "coverImage": "/images/blog/validation-roadmap.webp",
+    "coverImageAlt": "Outbound prospecting workflow architecture"
+  },
+  {
+    "title": "Margin Expansion in Early-Stage Marketplaces",
+    "slug": "margin-expansion-early-stage-marketplaces",
+    "category": "Revenue Growth",
+    "status": "FACT CHECK",
+    "author": "Vivek Dhoundiyal",
+    "excerpt": "Strategies for shifting take rates, eliminating payment leakages, and introducing high-margin software tiers in two-sided marketplaces.",
+    "content": "# Margin Expansion in Marketplaces\n\nTwo-sided marketplaces often struggle with thin take rates (10–15%) that fail to support customer acquisition costs.\n\n## 1. Value-Added SaaS Layering\nConvert transactional GMV take-rate into recurring subscription revenue for supplier management tools.\n\n## 2. Fintech Embedded Monitization\nOffer instant payouts and factoring to monetize cash velocity.",
+    "searchIntent": "marketplace margin expansion take rate",
+    "sources": "A16z Marketplace 100 Benchmarks; Bill Gurley All Markets Are Not Created Equal",
+    "tags": ["Revenue Growth", "Marketplaces", "Take Rate", "Unit Economics"],
+    "coverImage": "/images/blog/validation-roadmap.webp",
+    "coverImageAlt": "Marketplace monetization breakdown"
+  },
+  {
+    "title": "Duplicate Slug Test Article",
+    "slug": "ai-product-loop",
+    "category": "AI & Future of Work",
+    "status": "IDEA",
+    "author": "Vivek Dhoundiyal",
+    "excerpt": "This article intentionally duplicates existing slug 'ai-product-loop' to test rejection.",
+    "content": "Test body",
+    "searchIntent": "duplicate slug test",
+    "sources": "",
+    "tags": ["Test"]
+  }
+]

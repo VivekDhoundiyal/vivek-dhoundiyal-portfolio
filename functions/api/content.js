@@ -1,7 +1,5 @@
 import defaultSiteContent from '../../data/siteContent.json'
-
-const ADMIN_EMAIL = 'vivekdhoundiyal2901@gmail.com'
-const COOKIE_NAME = 'vd_admin_session'
+import { getEdgeAuthConfig, isSessionActive } from '../../lib/cf-auth.js'
 
 async function ensureTableAndSeed(db, contentJsonStr, adminEmail) {
   try {
@@ -27,79 +25,17 @@ async function ensureTableAndSeed(db, contentJsonStr, adminEmail) {
   }
 }
 
-function parseCookies(cookieHeader) {
-  const list = {}
-  if (!cookieHeader) return list
-  cookieHeader.split(';').forEach(cookie => {
-    let [name, ...rest] = cookie.split('=')
-    name = name?.trim()
-    if (!name) return
-    const value = rest.join('=').trim()
-    list[name] = decodeURIComponent(value)
-  })
-  return list
-}
-
-async function sha256Hex(str) {
-  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str))
-  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('')
-}
-
-async function verifyToken(token, secret) {
-  try {
-    const [payloadB64, signatureB64] = token.split('.')
-    if (!payloadB64 || !signatureB64) return null
-    const payloadJson = atob(payloadB64)
-    const payload = JSON.parse(payloadJson)
-    if (!payload.exp || Date.now() > payload.exp) return null
-
-    const enc = new TextEncoder()
-    const key = await crypto.subtle.importKey(
-      'raw',
-      enc.encode(secret),
-      { name: 'HMAC', hash: 'SHA-256' },
-      false,
-      ['verify']
-    )
-    const sigBytes = Uint8Array.from(atob(signatureB64), c => c.charCodeAt(0))
-    const valid = await crypto.subtle.verify('HMAC', key, sigBytes, enc.encode(payloadB64))
-    return valid ? payload : null
-  } catch {
-    return null
-  }
-}
-
-async function isSessionActive(db, token, targetEmail, secret) {
-  if (!token || !db) return false
-  const verified = await verifyToken(token, secret)
-  if (!verified || verified.email !== targetEmail) return false
-
-  try {
-    const tokenHash = await sha256Hex(token)
-    const sessionRow = await db.prepare('SELECT email, expires_at FROM admin_sessions WHERE token_hash = ?').bind(tokenHash).first()
-    if (sessionRow && sessionRow.expires_at >= Date.now()) {
-      return true
-    }
-  } catch {
-    return false
-  }
-  return false
-}
-
 export async function onRequestGet(context) {
   const { request, env } = context
   const url = new URL(request.url)
   const isPreview = url.searchParams.get('preview') === 'true'
   const isDraftRequest = url.searchParams.get('mode') === 'draft'
   const db = env?.DB
+  const { targetEmail } = getEdgeAuthConfig(env)
 
   // 1. If draft or preview mode is requested, FAIL CLOSED: require valid admin authentication
   if (isPreview || isDraftRequest) {
-    const cookies = parseCookies(request.headers.get('Cookie'))
-    const sessionToken = cookies[COOKIE_NAME]
-    const secret = (env?.SESSION_SECRET || env?.ADMIN_SECRET || 'cf_pages_edge_session_signing_key').replace(/^["']|["']$/g, '').trim()
-    const targetEmail = (env?.ADMIN_EMAIL || ADMIN_EMAIL).toLowerCase().trim()
-    const active = await isSessionActive(db, sessionToken, targetEmail, secret)
+    const active = await isSessionActive(request, env)
 
     if (!active) {
       return new Response(JSON.stringify({ error: 'Unauthorized: Admin authentication required' }), {
@@ -157,10 +93,10 @@ export async function onRequestGet(context) {
           }
         })
       } else {
-        await ensureTableAndSeed(db, JSON.stringify(defaultSiteContent, null, 2), (env?.ADMIN_EMAIL || ADMIN_EMAIL).toLowerCase().trim())
+        await ensureTableAndSeed(db, JSON.stringify(defaultSiteContent, null, 2), targetEmail)
       }
     } catch {
-      await ensureTableAndSeed(db, JSON.stringify(defaultSiteContent, null, 2), (env?.ADMIN_EMAIL || ADMIN_EMAIL).toLowerCase().trim())
+      await ensureTableAndSeed(db, JSON.stringify(defaultSiteContent, null, 2), targetEmail)
     }
   }
 
@@ -178,14 +114,10 @@ export async function onRequestGet(context) {
 export async function onRequestPost(context) {
   const { request, env } = context
   const db = env?.DB
+  const { targetEmail } = getEdgeAuthConfig(env)
 
   // Authenticate Admin
-  const cookies = parseCookies(request.headers.get('Cookie'))
-  const sessionToken = cookies[COOKIE_NAME]
-  const secret = (env?.SESSION_SECRET || env?.ADMIN_SECRET || 'cf_pages_edge_session_signing_key').replace(/^["']|["']$/g, '').trim()
-  const targetEmail = (env?.ADMIN_EMAIL || ADMIN_EMAIL).toLowerCase().trim()
-  const active = await isSessionActive(db, sessionToken, targetEmail, secret)
-
+  const active = await isSessionActive(request, env)
   if (!active) {
     return new Response(JSON.stringify({ error: 'Unauthorized: Admin login required' }), {
       status: 401,
@@ -198,6 +130,13 @@ export async function onRequestPost(context) {
     newDraft = await request.json()
   } catch {
     return new Response(JSON.stringify({ error: 'Invalid JSON payload' }), {
+      status: 400,
+      headers: { 'Content-Type': 'application/json' }
+    })
+  }
+
+  if (!newDraft || typeof newDraft !== 'object' || Array.isArray(newDraft)) {
+    return new Response(JSON.stringify({ error: 'Invalid content object' }), {
       status: 400,
       headers: { 'Content-Type': 'application/json' }
     })

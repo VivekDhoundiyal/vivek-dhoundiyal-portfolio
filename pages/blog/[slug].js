@@ -121,10 +121,9 @@ export default function BlogPostPage({ source, meta, siteData, allPosts = [] }) 
 
       // Check current heading in view
       const headingElements = Array.from(document.querySelectorAll('article h2'))
-      const scrollPos = window.scrollY + 140
       for (let i = headingElements.length - 1; i >= 0; i--) {
         const el = headingElements[i]
-        if (el.offsetTop <= scrollPos) {
+        if (el.getBoundingClientRect().top <= 140) {
           setActiveHeading(el.id)
           break
         }
@@ -164,7 +163,7 @@ export default function BlogPostPage({ source, meta, siteData, allPosts = [] }) 
     <>
       {/* Top Reading Progress Bar */}
       <div
-        className="fixed top-0 left-0 h-1 bg-[#2563EB] z-50 transition-all duration-75"
+        className="fixed top-0 left-0 h-1 bg-[#2563EB] z-[60] transition-all duration-75"
         style={{ width: `${scrollProgress}%` }}
         role="progressbar"
         aria-valuenow={Math.round(scrollProgress)}
@@ -172,7 +171,7 @@ export default function BlogPostPage({ source, meta, siteData, allPosts = [] }) 
         aria-valuemax={100}
       />
 
-      <main className="py-10 sm:py-16 bg-[#FAFAF8] text-[#111318] min-h-screen">
+      <div className="py-10 sm:py-16 bg-[#FAFAF8] text-[#111318] min-h-screen">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-12">
 
           {/* Breadcrumb Navigation & Top Action Bar */}
@@ -182,7 +181,9 @@ export default function BlogPostPage({ source, meta, siteData, allPosts = [] }) 
               <span>/</span>
               <Link href="/blog" className="hover:text-[#2563EB] transition-colors">Blog</Link>
               <span>/</span>
-              <span className="text-[#111318] truncate max-w-[200px] sm:max-w-xs font-semibold">{meta.category}</span>
+              <Link href={`/blog/category/${slugify(meta.category)}/`} className="text-[#111318] hover:text-[#2563EB] transition-colors truncate max-w-[200px] sm:max-w-xs font-semibold">
+                {meta.category}
+              </Link>
             </nav>
 
             <div className="flex items-center gap-2 self-start sm:self-auto">
@@ -257,7 +258,7 @@ export default function BlogPostPage({ source, meta, siteData, allPosts = [] }) 
             <figure className="relative w-full aspect-[16/9] rounded-2xl sm:rounded-3xl overflow-hidden border border-[#E5E7EB] shadow-xs bg-slate-100">
               <Image
                 src={meta.coverImage}
-                alt="Business Idea Validation Roadmap — Step-by-step framework for testing ideas before building"
+                alt={meta.coverImageAlt || meta.title}
                 fill
                 priority
                 sizes="(max-width: 768px) 100vw, (max-width: 1200px) 95vw, 1152px"
@@ -420,10 +421,10 @@ export default function BlogPostPage({ source, meta, siteData, allPosts = [] }) 
               {/* Quick Actions Card */}
               <div className="p-5 rounded-2xl bg-blue-50/60 border border-blue-200/70 space-y-3">
                 <div className="text-xs font-bold text-[#111318]">
-                  Share this Framework
+                  Share this Playbook
                 </div>
                 <p className="text-xs text-[#555B66] leading-relaxed">
-                  Help fellow founders and operators avoid premature execution and validate before building.
+                  Share this article with founders, operators, and commercial leaders in your network.
                 </p>
                 <button
                   type="button"
@@ -438,7 +439,7 @@ export default function BlogPostPage({ source, meta, siteData, allPosts = [] }) 
           </div>
 
         </div>
-      </main>
+      </div>
     </>
   )
 }
@@ -452,16 +453,32 @@ export async function getStaticPaths() {
 }
 
 export async function getStaticProps({ params }) {
-  const siteData = getSiteContent()
+  const fullSiteData = getSiteContent()
+  const siteData = {
+    profile: fullSiteData?.profile || {},
+    modalContact: fullSiteData?.modalContact || {}
+  }
   const post = getPostSource(params.slug)
-  const allPosts = getAllPosts()
 
   if (!post) {
     return { notFound: true }
   }
 
+  // Lightweight projection for related posts to keep page payload minimal
+  const allPosts = getAllPosts().map(p => ({
+    slug: p.slug,
+    title: p.title,
+    category: p.category,
+    readingTime: p.readingTime,
+    coverImage: p.coverImage,
+    coverImageAlt: p.coverImageAlt || p.title,
+    excerpt: p.excerpt,
+    date: p.date
+  }))
+
   const mdxSource = await serialize(post.content)
   const canonicalUrl = `https://vivek-dhoundiyal-portfolio.pages.dev/blog/${params.slug}/`
+  const categorySlug = slugify(post.meta.category || 'Product & Systems')
 
   return {
     props: {
@@ -474,7 +491,7 @@ export async function getStaticProps({ params }) {
         description: post.meta.seoDescription || post.meta.excerpt || "Article by Vivek Dhoundiyal",
         canonical: canonicalUrl,
         ogType: "article",
-        ogImage: post.meta.coverImage || "/images/blog/business-idea-validation-roadmap.png",
+        ogImage: post.meta.coverImage || "/images/vivek-canonical.png",
         article: {
           ...post.meta,
           datePublished: post.meta.date,
@@ -483,6 +500,7 @@ export async function getStaticProps({ params }) {
         breadcrumbs: [
           { name: "Home", url: "https://vivek-dhoundiyal-portfolio.pages.dev/" },
           { name: "Blog", url: "https://vivek-dhoundiyal-portfolio.pages.dev/blog/" },
+          { name: post.meta.category, url: `https://vivek-dhoundiyal-portfolio.pages.dev/blog/category/${categorySlug}/` },
           { name: post.meta.title, url: canonicalUrl }
         ]
       }

@@ -87,49 +87,23 @@ export default function WhatIDo() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-10">
         
         {/* ==================================================== */}
-        {/* SECTION HEADER: Title + Supporting Avatar            */}
+        {/* SECTION HEADER: Title & Subtitle                    */}
         {/* ==================================================== */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 reveal-on-scroll">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-[#E5E7EB] shadow-2xs">
-              <span className="w-2 h-2 rounded-full bg-[#2563EB]" />
-              <span className="text-[10.5px] font-mono uppercase tracking-wider font-semibold text-[#555B66]">
-                02 · CORE CAPABILITIES
-              </span>
-            </div>
-
-            <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#111318] leading-[1.1]">
-              Core Capabilities<br />
-              <span className="text-[#2563EB]">From opportunity to outcome.</span>
-            </h2>
-            <p className="text-sm sm:text-base text-[#555B66] max-w-lg leading-relaxed font-normal pt-1">
-              A five-pillar operational framework blending commercial velocity, product thinking, and system execution rigor.
-            </p>
+        <div className="reveal-on-scroll space-y-2">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-[#E5E7EB] shadow-2xs">
+            <span className="w-2 h-2 rounded-full bg-[#2563EB]" />
+            <span className="text-[10.5px] font-mono uppercase tracking-wider font-semibold text-[#555B66]">
+              02 · CORE CAPABILITIES
+            </span>
           </div>
 
-          {/* Right Callout: Supporting Avatar */}
-          <div className="flex items-center gap-3 bg-white/95 backdrop-blur-md p-3 rounded-2xl border border-[#E5E7EB] shadow-xs self-start lg:self-auto hover:border-blue-300 transition-all">
-            <div className="relative w-14 h-16 sm:w-16 sm:h-20 flex-shrink-0 animate-float-medium">
-              <Image
-                src="/images/avatars/avatar-growth-chart.png"
-                alt="Vivek showing growth chart and commercial outcomes"
-                width={315}
-                height={428}
-                className="object-contain w-full h-full drop-shadow-sm"
-              />
-            </div>
-            <div className="space-y-1 pr-2">
-              <span className="text-[10px] font-mono uppercase tracking-wider text-[#2563EB] font-bold block">
-                Execution Model
-              </span>
-              <div className="text-xs font-bold text-[#111318]">
-                Opportunity → Delivery
-              </div>
-              <p className="text-[11px] text-[#737984]">
-                Compounding commercial leverage
-              </p>
-            </div>
-          </div>
+          <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#111318] leading-[1.1]">
+            Core Capabilities<br />
+            <span className="text-[#2563EB]">From opportunity to outcome.</span>
+          </h2>
+          <p className="text-sm sm:text-base text-[#555B66] max-w-lg leading-relaxed font-normal pt-1">
+            A five-pillar operational framework blending commercial velocity, product thinking, and system execution rigor.
+          </p>
         </div>
 
         {/* ==================================================== */}

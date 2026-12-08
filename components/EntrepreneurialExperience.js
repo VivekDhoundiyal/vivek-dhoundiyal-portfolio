@@ -25,7 +25,9 @@ export default function EntrepreneurialExperience() {
       description: 'Transforms a candidate background into high-conviction opportunities, orchestrating discovery, role alignment, and submission tracking.',
       tags: ['AI Platform', 'Career Intelligence', 'Semantic Matching'],
       href: '/work/hiresway',
-      role: 'Commercial Strategy & Architecture'
+      role: 'Commercial Strategy & Architecture',
+      liveUrl: 'https://hiresway.vivekdhoundiyal6000.workers.dev/#/dashboard',
+      ctaLabel: 'Launch Hiresway →'
     },
     {
       id: 'nuvio',
@@ -42,7 +44,9 @@ export default function EntrepreneurialExperience() {
       description: 'A privacy-first PDF workspace designed to edit, merge, convert, and organize documents on-device with zero server upload.',
       tags: ['Local Sandbox', 'Zero Cloud Egress', 'Client-Side WASM'],
       href: '/work/nuvio',
-      role: 'Product Design & System Architecture'
+      role: 'Product Design & System Architecture',
+      liveUrl: 'https://nuvio.vivekdhoundiyal6000.workers.dev/',
+      ctaLabel: 'Explore NUVIO →'
     },
     {
       id: 'settlemycar',
@@ -258,14 +262,35 @@ export default function EntrepreneurialExperience() {
               </div>
 
               {/* Card Footer Action */}
-              <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
-                <Link
-                  href={proj.href}
-                  className="text-xs font-semibold text-[#2563EB] group-hover:underline flex items-center gap-1"
-                >
-                  <span>View Case Study</span>
-                  <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
-                </Link>
+              <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2.5">
+                {proj.liveUrl ? (
+                  <div className="flex items-center gap-3">
+                    <a
+                      href={proj.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#111318] text-white hover:bg-[#2563EB] transition-colors shadow-2xs cursor-pointer"
+                      title={proj.ctaLabel}
+                    >
+                      <span>{proj.ctaLabel}</span>
+                    </a>
+                    <Link
+                      href={proj.href}
+                      className="text-xs font-semibold text-[#555B66] hover:text-[#2563EB] transition-colors flex items-center gap-1"
+                    >
+                      <span>Case Study</span>
+                      <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+                    </Link>
+                  </div>
+                ) : (
+                  <Link
+                    href={proj.href}
+                    className="text-xs font-semibold text-[#2563EB] group-hover:underline flex items-center gap-1"
+                  >
+                    <span>View Case Study</span>
+                    <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
+                  </Link>
+                )}
 
                 <span className="text-[11px] font-mono text-slate-400">
                   {proj.year}

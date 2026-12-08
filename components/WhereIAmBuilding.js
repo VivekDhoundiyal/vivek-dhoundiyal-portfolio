@@ -40,8 +40,8 @@ export default function WhereIAmBuilding() {
       tags: ['Product Strategy', 'User Experience', 'High Performance', 'Data Reliability'],
       metric: 'Active Product Building',
       links: [
-        { href: '/work/hiresway', label: 'Hiresway →' },
-        { href: '/work/nuvio', label: 'NUVIO →' }
+        { href: 'https://hiresway.vivekdhoundiyal6000.workers.dev/#/dashboard', label: 'Launch Hiresway →', external: true },
+        { href: 'https://nuvio.vivekdhoundiyal6000.workers.dev/', label: 'Explore NUVIO →', external: true }
       ]
     },
     {
@@ -161,13 +161,25 @@ export default function WhereIAmBuilding() {
                     {p.links && (
                       <div className="pt-1.5 flex flex-wrap items-center gap-3">
                         {p.links.map((item) => (
-                          <Link
-                            key={item.href}
-                            href={item.href}
-                            className="inline-flex items-center gap-1 text-xs font-semibold text-[#2563EB] hover:underline"
-                          >
-                            <span>{item.label}</span>
-                          </Link>
+                          item.external ? (
+                            <a
+                              key={item.href}
+                              href={item.href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 text-xs font-semibold text-[#2563EB] hover:underline cursor-pointer"
+                            >
+                              <span>{item.label}</span>
+                            </a>
+                          ) : (
+                            <Link
+                              key={item.href}
+                              href={item.href}
+                              className="inline-flex items-center gap-1 text-xs font-semibold text-[#2563EB] hover:underline"
+                            >
+                              <span>{item.label}</span>
+                            </Link>
+                          )
                         ))}
                       </div>
                     )}

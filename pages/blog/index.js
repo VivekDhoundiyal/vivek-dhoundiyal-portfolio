@@ -3,6 +3,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { getSiteContent } from '../../lib/content'
 import { getAllPosts } from '../../lib/posts'
+import { slugify } from '../../lib/articles'
 import { ArrowRight, ArrowUpRight, SearchIcon } from '../../components/Icons'
 
 export default function BlogIndex({ siteData, posts = [] }) {
@@ -16,7 +17,8 @@ export default function BlogIndex({ siteData, posts = [] }) {
     'Partnerships',
     'Revenue Growth',
     'Business Operations',
-    'Commercial Strategy'
+    'Commercial Strategy',
+    'AI & Future of Work'
   ]
 
   const filteredPosts = posts.filter(post => {
@@ -35,14 +37,14 @@ export default function BlogIndex({ siteData, posts = [] }) {
 
   // Separate featured guide if viewing "All" with no search query
   const isDefaultView = selectedCategory === 'All' && !query.trim()
-  const featuredPost = isDefaultView ? posts.find(p => p.slug === 'validate-business-idea') || posts[0] : null
+  const featuredPost = isDefaultView ? posts.find(p => p.featured) || posts[0] : null
   const gridPosts = isDefaultView && featuredPost ? filteredPosts.filter(p => p.slug !== featuredPost.slug) : filteredPosts
 
   const profile = siteData?.profile || {}
   const ogImage = profile.portraitImage || '/images/vivek-canonical.png'
 
   return (
-    <main className="py-12 sm:py-20 bg-[#FAFAF8] text-[#111318] min-h-screen">
+    <div className="py-12 sm:py-20 bg-[#FAFAF8] text-[#111318] min-h-screen">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 sm:space-y-12">
           
         {/* Header */}
@@ -124,7 +126,7 @@ export default function BlogIndex({ siteData, posts = [] }) {
                   </p>
 
                   <div className="pt-2 flex items-center gap-2 text-xs font-semibold text-[#2563EB] group-hover:underline">
-                    <span>Read Complete 16-Section Guide</span>
+                    <span>Read Featured Guide</span>
                     <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
                   </div>
                 </div>
@@ -167,9 +169,12 @@ export default function BlogIndex({ siteData, posts = [] }) {
                 >
                   <div className="space-y-3">
                     <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-[#737984]">
-                      <span className="px-2.5 py-0.5 rounded-full text-[10px] uppercase font-bold text-[#2563EB] bg-blue-50 border border-blue-100">
+                      <Link
+                        href={`/blog/category/${slugify(post.category)}/`}
+                        className="px-2.5 py-0.5 rounded-full text-[10px] uppercase font-bold text-[#2563EB] bg-blue-50 border border-blue-100 hover:bg-blue-100 transition-colors z-10"
+                      >
                         {post.category}
-                      </span>
+                      </Link>
                       <span>·</span>
                       <span>{post.readingTime}</span>
                     </div>
@@ -252,12 +257,16 @@ export default function BlogIndex({ siteData, posts = [] }) {
         </aside>
 
       </div>
-    </main>
+    </div>
   )
 }
 
 export async function getStaticProps() {
-  const siteData = getSiteContent()
+  const fullSiteData = getSiteContent()
+  const siteData = {
+    profile: fullSiteData?.profile || {},
+    modalContact: fullSiteData?.modalContact || {}
+  }
   const posts = getAllPosts()
 
   return {

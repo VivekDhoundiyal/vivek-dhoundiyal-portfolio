@@ -46,7 +46,12 @@ export default function Home({ siteData: initialData }) {
         .then(res => res.json())
         .then(fresh => {
           if (fresh && !fresh.error && Object.keys(fresh).length > 0) {
-            setData(fresh)
+            setData(prev => ({
+              ...fresh,
+              thinking: (prev?.thinking && prev.thinking.length >= (fresh.thinking?.length || 0))
+                ? prev.thinking
+                : fresh.thinking
+            }))
           }
         })
         .catch(() => {})
@@ -121,12 +126,19 @@ export default function Home({ siteData: initialData }) {
 }
 
 export async function getStaticProps() {
+  const { getAllPosts } = await import('../lib/posts')
   const siteData = getSiteContent()
+  const posts = getAllPosts()
   const seo = siteData?.seo || {}
+
+  const syncedSiteData = {
+    ...siteData,
+    thinking: posts && posts.length > 0 ? posts : (siteData?.thinking || [])
+  }
 
   return {
     props: {
-      siteData,
+      siteData: syncedSiteData,
       seoProps: {
         title: seo.siteTitle || "Vivek Dhoundiyal | Business Development, Growth & Partnerships",
         description: seo.siteDescription || "Explore Vivek Dhoundiyal’s work across business development, revenue growth, strategic partnerships, business operations, and commercial execution.",

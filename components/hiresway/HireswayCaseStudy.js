@@ -2,12 +2,13 @@ import React, { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { ArrowRight, ArrowUpRight, CheckIcon } from '../Icons'
 import { useScrollReveal } from '../../lib/useScrollReveal'
+import { lockBodyScroll, unlockBodyScroll } from '../../lib/bodyScrollLock'
 
 export default function HireswayCaseStudy({ siteData }) {
   useScrollReveal()
 
   // Pull Hiresway content from CMS siteData with complete static defaults
-  const hiresway = siteData?.hiresway || siteData?.hiresway || {}
+  const hiresway = siteData?.hiresway || siteData?.careeros || {}
   const hero = hiresway.hero || {}
   const infographic = hiresway.infographic || {}
   const transition = hiresway.transition || {}
@@ -20,16 +21,21 @@ export default function HireswayCaseStudy({ siteData }) {
   // Interactive Lightbox State
   const [activeLightbox, setActiveLightbox] = useState(null)
 
-  // Close lightbox on Escape key
+  // Close lightbox on Escape key & lock scroll while open
   useEffect(() => {
+    if (!activeLightbox) return
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
         setActiveLightbox(null)
       }
     }
+    lockBodyScroll()
     window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [])
+    return () => {
+      unlockBodyScroll()
+      window.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [activeLightbox])
 
   return (
     <div className="py-12 sm:py-20 min-h-screen bg-[#FAFAF8] text-[#111318] selection:bg-blue-100 selection:text-blue-900">
@@ -89,6 +95,18 @@ export default function HireswayCaseStudy({ siteData }) {
                 <span className="text-[#737984] uppercase mr-1.5">Discipline:</span>
                 <span className="text-[#111318] font-semibold">{hero.role || 'Commercial Strategy & Systems Architecture'}</span>
               </div>
+            </div>
+
+            {/* Live CTA Button */}
+            <div className="pt-2">
+              <a
+                href="https://hiresway.vivekdhoundiyal6000.workers.dev/#/dashboard"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs font-semibold uppercase tracking-wider bg-[#111318] text-white hover:bg-[#2563EB] transition-all shadow-xs cursor-pointer"
+              >
+                <span>Launch Hiresway →</span>
+              </a>
             </div>
 
             {/* Foundational Thesis Box */}

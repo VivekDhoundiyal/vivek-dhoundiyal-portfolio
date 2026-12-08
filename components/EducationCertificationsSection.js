@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import Image from 'next/image'
+import { lockBodyScroll, unlockBodyScroll } from '../lib/bodyScrollLock'
 
 function ArrowUpRightIcon({ className = "w-4 h-4", ...props }) {
   return (
@@ -78,17 +79,14 @@ export default function EducationCertificationsSection({ education = {}, certifi
 
   // ESC key handler for certificate lightbox modal
   useEffect(() => {
+    if (!activeModalCert) return
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') setActiveModalCert(null)
     }
-    if (activeModalCert) {
-      document.body.style.overflow = 'hidden'
-      window.addEventListener('keydown', handleKeyDown)
-    } else {
-      document.body.style.overflow = ''
-    }
+    lockBodyScroll()
+    window.addEventListener('keydown', handleKeyDown)
     return () => {
-      document.body.style.overflow = ''
+      unlockBodyScroll()
       window.removeEventListener('keydown', handleKeyDown)
     }
   }, [activeModalCert])
@@ -212,10 +210,12 @@ export default function EducationCertificationsSection({ education = {}, certifi
                   className="rounded-2xl bg-white border border-[#E5E7EB] shadow-2xs hover:shadow-md hover:border-[#2563EB]/40 transition-all duration-300 p-4 sm:p-4.5 flex flex-col justify-between group"
                 >
                   {/* 1. Actual Certificate Image (Clickable Lightbox Trigger) */}
-                  <div
+                  <button
+                    type="button"
                     onClick={() => setActiveModalCert(cert)}
-                    className="relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-slate-50/80 border border-slate-200/80 flex items-center justify-center cursor-pointer group/thumb hover:border-blue-300 transition-all shadow-2xs"
+                    className="relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-slate-50/80 border border-slate-200/80 flex items-center justify-center cursor-pointer group/thumb hover:border-blue-300 transition-all shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
                     title="Click to view full certificate"
+                    aria-label={`Inspect ${cert.name} certificate`}
                   >
                     <Image
                       src={cert.image}
@@ -231,7 +231,7 @@ export default function EducationCertificationsSection({ education = {}, certifi
                         <span>View</span>
                       </span>
                     </div>
-                  </div>
+                  </button>
 
                   {/* 2. Certificate Name directly below the image & 3. Verify Certificate Link */}
                   <div className="pt-3 flex-1 flex flex-col justify-between gap-2.5">

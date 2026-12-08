@@ -88,7 +88,14 @@ export default function ContactSection({ contact, profile, social, onOpenContact
           {/* Primary Action Buttons */}
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
             <button
-              onClick={onOpenContact}
+              type="button"
+              onClick={() => {
+                if (typeof onOpenContact === 'function') {
+                  onOpenContact()
+                } else if (typeof window !== 'undefined') {
+                  window.dispatchEvent(new CustomEvent('vd:open-contact'))
+                }
+              }}
               className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-xs font-semibold bg-[#2563EB] text-white hover:bg-[#1D4ED8] transition-all shadow-xs cursor-pointer"
             >
               <span>Send a Message</span>

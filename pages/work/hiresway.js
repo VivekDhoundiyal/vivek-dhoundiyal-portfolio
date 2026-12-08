@@ -7,8 +7,13 @@ export default function HireswayWorkPage({ siteData }) {
 }
 
 export async function getStaticProps() {
-  const siteData = getSiteContent()
-  const hiresway = siteData?.hiresway || siteData?.careeros || {}
+  const fullSiteData = getSiteContent()
+  const hiresway = fullSiteData?.hiresway || fullSiteData?.careeros || {}
+  const siteData = {
+    profile: fullSiteData?.profile || {},
+    modalContact: fullSiteData?.modalContact || {},
+    hiresway
+  }
 
   return {
     props: {

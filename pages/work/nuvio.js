@@ -7,8 +7,13 @@ export default function NuvioWorkPage({ siteData }) {
 }
 
 export async function getStaticProps() {
-  const siteData = getSiteContent()
-  const nuvio = siteData?.nuvio || {}
+  const fullSiteData = getSiteContent()
+  const nuvio = fullSiteData?.nuvio || {}
+  const siteData = {
+    profile: fullSiteData?.profile || {},
+    modalContact: fullSiteData?.modalContact || {},
+    nuvio
+  }
 
   return {
     props: {

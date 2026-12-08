@@ -214,7 +214,9 @@
           "value": "7-Dimensional",
           "sub": "profile-aware AI"
         }
-      ]
+      ],
+      "liveUrl": "https://hiresway.vivekdhoundiyal6000.workers.dev/#/dashboard",
+      "ctaLabel": "Launch Hiresway →"
     },
     {
       "id": "nuvio",
@@ -251,7 +253,9 @@
           "value": "Single Source of Truth",
           "sub": "deterministic export"
         }
-      ]
+      ],
+      "liveUrl": "https://nuvio.vivekdhoundiyal6000.workers.dev/",
+      "ctaLabel": "Explore NUVIO →"
     },
     {
       "id": "settlemycar",

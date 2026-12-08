@@ -94,7 +94,9 @@ export default function SeoHead({
       "@type": "BlogPosting",
       "headline": article.title,
       "description": article.excerpt || article.summary,
-      "datePublished": article.date,
+      "image": absoluteOgImage,
+      "datePublished": article.datePublished || article.date,
+      "dateModified": article.dateModified || article.datePublished || article.date,
       "author": {
         "@id": `${SITE_URL}/#person`
       },
@@ -125,6 +127,7 @@ export default function SeoHead({
     <Head>
       <meta charSet="utf-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+      <link key="favicon" rel="icon" href="/favicon.ico" />
       <title key="title">{title}</title>
       <meta key="description" name="description" content={description} />
       {!noIndex && normalizedCanonical && (

@@ -5,7 +5,7 @@ import CaseStudyEngine from '../../components/CaseStudyEngine'
 export default function CorporateExperiencePage({ experience, allExperiences }) {
   if (!experience) return null
 
-  const validExperiences = allExperiences.filter(e => ['collegedunia', 'kreedon'].includes(e.slug))
+  const validExperiences = allExperiences.filter(e => ['collegedunia', 'kreedon', 'supersurge'].includes(e.slug))
   const currentIndex = validExperiences.findIndex(e => e.slug === experience.slug)
   const nextExp = currentIndex >= 0 
     ? validExperiences[(currentIndex + 1) % validExperiences.length] 
@@ -14,8 +14,8 @@ export default function CorporateExperiencePage({ experience, allExperiences }) 
   return (
     <CaseStudyEngine
       item={experience}
-      parentLabel="Corporate Experience"
-      parentHref="/#corporate"
+      parentLabel="Professional Experience"
+      parentHref="/#experience"
       nextItem={nextExp}
       type="corporate"
     />
@@ -23,7 +23,7 @@ export default function CorporateExperiencePage({ experience, allExperiences }) 
 }
 
 export async function getStaticPaths() {
-  const experiences = getCorporateExperience().filter(e => ['collegedunia', 'kreedon'].includes(e.slug))
+  const experiences = getCorporateExperience().filter(e => ['collegedunia', 'kreedon', 'supersurge'].includes(e.slug))
   const paths = experiences.map(e => ({
     params: { slug: e.slug }
   }))

@@ -198,6 +198,11 @@ export async function getStaticPaths() {
 export async function getStaticProps({ params }) {
   const capability = getCapabilityBySlug(params.slug)
   const allCapabilities = getCapabilities()
+
+  if (!capability) {
+    return { notFound: true }
+  }
+
   return {
     props: {
       capability,

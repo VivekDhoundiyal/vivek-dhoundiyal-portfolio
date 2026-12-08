@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
 import { SearchIcon, CloseIcon, ArrowRight } from './Icons'
+import { lockBodyScroll, unlockBodyScroll } from '../lib/bodyScrollLock'
 
 export default function SearchModal({ isOpen, onClose, siteData }) {
   const [query, setQuery] = useState('')
@@ -11,9 +12,11 @@ export default function SearchModal({ isOpen, onClose, siteData }) {
 
   useEffect(() => {
     if (isOpen) {
+      lockBodyScroll()
       setTimeout(() => inputRef.current?.focus(), 50)
       setQuery('')
       setSelectedIndex(0)
+      return () => unlockBodyScroll()
     }
   }, [isOpen])
 
@@ -31,7 +34,7 @@ export default function SearchModal({ isOpen, onClose, siteData }) {
         badge: 'Work',
         category: p.category || 'Venture',
         description: p.summary || p.tagline || '',
-        url: `/work/${p.slug}`,
+        url: `/work/${p.slug}/`,
       })
     })
 
@@ -44,20 +47,20 @@ export default function SearchModal({ isOpen, onClose, siteData }) {
         badge: 'CV',
         category: 'Verified Document',
         description: r.description || '',
-        url: `/resume`,
+        url: `/resume/`,
       })
     })
 
-    // Thinking
+    // Thinking / Blog essays (use canonical /blog/ URL)
     siteData.thinking?.forEach(t => {
       results.push({
         id: `thinking-${t.slug}`,
         title: t.title,
         type: 'Essay',
-        badge: 'Thinking',
+        badge: 'Blog',
         category: t.category || 'Editorial',
         description: t.excerpt || '',
-        url: `/thinking/${t.slug}`,
+        url: `/blog/${t.slug}/`,
       })
     })
 
@@ -96,7 +99,7 @@ export default function SearchModal({ isOpen, onClose, siteData }) {
         badge: 'History',
         category: e.badge || 'Career',
         description: e.summary || e.takeaway || '',
-        url: `/experience`,
+        url: `/experience/`,
       })
     })
 
@@ -122,10 +125,12 @@ export default function SearchModal({ isOpen, onClose, siteData }) {
         onClose()
       } else if (e.key === 'ArrowDown') {
         e.preventDefault()
-        setSelectedIndex(prev => (prev + 1) % (filteredItems.length || 1))
+        if (filteredItems.length === 0) return
+        setSelectedIndex(prev => (prev + 1) % filteredItems.length)
       } else if (e.key === 'ArrowUp') {
         e.preventDefault()
-        setSelectedIndex(prev => (prev - 1 + filteredItems.length) % (filteredItems.length || 1))
+        if (filteredItems.length === 0) return
+        setSelectedIndex(prev => (prev - 1 + filteredItems.length) % filteredItems.length)
       } else if (e.key === 'Enter' && filteredItems[selectedIndex]) {
         e.preventDefault()
         const selected = filteredItems[selectedIndex]

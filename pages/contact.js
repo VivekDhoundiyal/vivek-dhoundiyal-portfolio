@@ -159,7 +159,11 @@ export default function ContactPage({ siteData }) {
 }
 
 export async function getStaticProps() {
-  const siteData = getSiteContent()
+  const fullSiteData = getSiteContent()
+  const siteData = {
+    profile: fullSiteData?.profile || {},
+    modalContact: fullSiteData?.modalContact || {}
+  }
   return {
     props: {
       siteData,

@@ -117,7 +117,7 @@ export function CalculationBlock({
           </div>
         </div>
         <p className="text-xs text-[#555B66] leading-relaxed pt-1">
-          Until reaching 50 customers, each new subscriber pays down fixed infrastructure. Beyond customer 51, every additional account contributes ₹1,300 straight to operational profit.
+          Until reaching {breakEvenCustomers} customers, each new subscriber pays down fixed infrastructure. Beyond customer {breakEvenCustomers + 1}, every additional account contributes ₹{contributionMargin.toLocaleString()} straight to operational profit.
         </p>
       </div>
     </div>
@@ -175,13 +175,18 @@ export function ValidationChecklist() {
           return (
             <label
               key={item.id}
-              onClick={() => toggle(item.id)}
-              className={`p-4 rounded-2xl border transition-all duration-200 flex items-start gap-3.5 cursor-pointer select-none ${
+              className={`p-4 rounded-2xl border transition-all duration-200 flex items-start gap-3.5 cursor-pointer select-none focus-within:ring-2 focus-within:ring-[#2563EB] ${
                 isDone
                   ? 'bg-blue-50/40 border-blue-200'
                   : 'bg-white border-[#E5E7EB] hover:bg-slate-50/80'
               }`}
             >
+              <input
+                type="checkbox"
+                checked={isDone}
+                onChange={() => toggle(item.id)}
+                className="sr-only"
+              />
               <div
                 className={`w-5 h-5 rounded-md flex items-center justify-center flex-shrink-0 mt-0.5 border transition-colors ${
                   isDone

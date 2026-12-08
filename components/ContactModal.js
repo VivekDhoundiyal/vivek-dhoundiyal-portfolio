@@ -1,22 +1,20 @@
 import React, { useEffect } from 'react'
 import { PhoneIcon, WhatsAppIcon, LinkedInIcon, MailIcon, CloseIcon, ArrowUpRight, CopyIcon, CheckIcon } from './Icons'
+import { lockBodyScroll, unlockBodyScroll } from '../lib/bodyScrollLock'
 
 export default function ContactModal({ isOpen, onClose, modalData }) {
   const [copiedEmail, setCopiedEmail] = React.useState(false)
 
-  // Close on Escape key
+  // Close on Escape key & lock scroll while open
   useEffect(() => {
+    if (!isOpen) return
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') onClose()
     }
-    if (isOpen) {
-      document.body.style.overflow = 'hidden'
-      window.addEventListener('keydown', handleKeyDown)
-    } else {
-      document.body.style.overflow = ''
-    }
+    lockBodyScroll()
+    window.addEventListener('keydown', handleKeyDown)
     return () => {
-      document.body.style.overflow = ''
+      unlockBodyScroll()
       window.removeEventListener('keydown', handleKeyDown)
     }
   }, [isOpen, onClose])

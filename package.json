@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build && node scripts/generate_sitemaps.js",
+    "sitemap": "node scripts/generate_sitemaps.js",
     "start": "next start",
     "cms": "node scripts/open-cms.js",
     "deploy": "wrangler pages deploy out --project-name=vivek-dhoundiyal-portfolio",

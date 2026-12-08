@@ -7,6 +7,7 @@ import LivePreviewModal from './LivePreviewModal'
 import PublishModal from './PublishModal'
 import RevisionHistoryModal from './RevisionHistoryModal'
 import CareerOSTab from './CareerOSTab'
+import BlogStudio from './BlogStudio'
 
 export default function CMSPanel({ initialContent, currentUser, csrfToken, onLogout }) {
   const [activeTab, setActiveTab] = useState('sections')
@@ -230,6 +231,7 @@ export default function CMSPanel({ initialContent, currentUser, csrfToken, onLog
   const education = content.education || {}
 
   const navTabs = [
+    { id: 'blog-studio', label: '★ Blog Studio (10k Engine)' },
     { id: 'sections', label: 'Section Architecture (Reorder)' },
     { id: 'dashboard', label: 'Dashboard Overview' },
     { id: 'homepage', label: 'Hero & Master Statement' },
@@ -368,6 +370,15 @@ export default function CMSPanel({ initialContent, currentUser, csrfToken, onLog
             </button>
           ))}
         </div>
+
+        {/* ==================================================== */}
+        {/* TAB: BLOG STUDIO (10k+ ARTICLE PUBLISHING ENGINE)    */}
+        {/* ==================================================== */}
+        {activeTab === 'blog-studio' && (
+          <div className="bg-[#FAFAF8] -mx-4 sm:-mx-6 lg:-mx-8 -my-6 p-6 rounded-3xl border border-[#E5E7EB] mt-4">
+            <BlogStudio csrfToken={csrfToken} currentUser={currentUser} />
+          </div>
+        )}
 
         {/* ==================================================== */}
         {/* TAB: SECTION ARCHITECTURE & REORDERING               */}

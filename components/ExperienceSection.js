@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { ArrowUpRight, ArrowRight } from './Icons'
+import { lockBodyScroll, unlockBodyScroll } from '../lib/bodyScrollLock'
 
 function CloseIcon({ className = "w-5 h-5", ...props }) {
   return (
@@ -116,17 +117,14 @@ export default function ExperienceSection({ experience = {} }) {
 
   // ESC handler for detail drawer modal
   useEffect(() => {
+    if (!activeModalItem) return
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') setActiveModalItem(null)
     }
-    if (activeModalItem) {
-      document.body.style.overflow = 'hidden'
-      window.addEventListener('keydown', handleKeyDown)
-    } else {
-      document.body.style.overflow = ''
-    }
+    lockBodyScroll()
+    window.addEventListener('keydown', handleKeyDown)
     return () => {
-      document.body.style.overflow = ''
+      unlockBodyScroll()
       window.removeEventListener('keydown', handleKeyDown)
     }
   }, [activeModalItem])
