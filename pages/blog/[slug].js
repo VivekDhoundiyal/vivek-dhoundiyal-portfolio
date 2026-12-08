@@ -148,7 +148,7 @@ export default function BlogPostPage({ source, meta, siteData, allPosts = [] }) 
   if (!meta) return null
 
   const profile = siteData?.profile || {}
-  const ogImage = profile.portraitImage || '/images/vivek-canonical.png'
+  const ogImage = '/images/og-vivek-dhoundiyal.webp'
   const relatedPosts = allPosts.filter(p => p.slug !== meta.slug).slice(0, 3)
 
   const handleCopyLink = () => {
@@ -171,7 +171,7 @@ export default function BlogPostPage({ source, meta, siteData, allPosts = [] }) 
         aria-valuemax={100}
       />
 
-      <div className="py-10 sm:py-16 bg-[#FAFAF8] text-[#111318] min-h-screen">
+      <div className="py-10 sm:py-16 bg-[#F8FAFC] text-[#0F172A] min-h-screen">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-12">
 
           {/* Breadcrumb Navigation & Top Action Bar */}
@@ -391,7 +391,7 @@ export default function BlogPostPage({ source, meta, siteData, allPosts = [] }) 
                   <span className="text-xs font-mono uppercase tracking-wider text-[#111318] font-bold">
                     Table of Contents
                   </span>
-                  <span className="text-[11px] font-mono text-[#737984]">
+                  <span className="text-[11px] font-mono text-[#475569]">
                     {headings.length} Sections
                   </span>
                 </div>
@@ -477,7 +477,7 @@ export async function getStaticProps({ params }) {
   }))
 
   const mdxSource = await serialize(post.content)
-  const canonicalUrl = `https://vivek-dhoundiyal-portfolio.pages.dev/blog/${params.slug}/`
+  const canonicalUrl = `https://vivekdhoundiyal.online/blog/${params.slug}/`
   const categorySlug = slugify(post.meta.category || 'Product & Systems')
 
   return {
@@ -491,16 +491,16 @@ export async function getStaticProps({ params }) {
         description: post.meta.seoDescription || post.meta.excerpt || "Article by Vivek Dhoundiyal",
         canonical: canonicalUrl,
         ogType: "article",
-        ogImage: post.meta.coverImage || "/images/vivek-canonical.png",
+        ogImage: post.meta.coverImage || "/images/og-vivek-dhoundiyal.webp",
         article: {
           ...post.meta,
           datePublished: post.meta.date,
           dateModified: post.meta.dateModified || post.meta.date
         },
         breadcrumbs: [
-          { name: "Home", url: "https://vivek-dhoundiyal-portfolio.pages.dev/" },
-          { name: "Blog", url: "https://vivek-dhoundiyal-portfolio.pages.dev/blog/" },
-          { name: post.meta.category, url: `https://vivek-dhoundiyal-portfolio.pages.dev/blog/category/${categorySlug}/` },
+          { name: "Home", url: "https://vivekdhoundiyal.online/" },
+          { name: "Blog", url: "https://vivekdhoundiyal.online/blog/" },
+          { name: post.meta.category, url: `https://vivekdhoundiyal.online/blog/category/${categorySlug}/` },
           { name: post.meta.title, url: canonicalUrl }
         ]
       }

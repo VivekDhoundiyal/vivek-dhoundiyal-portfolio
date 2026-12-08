@@ -1,152 +1,170 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://vivek-dhoundiyal-portfolio.pages.dev/</loc>
-    <lastmod>2026-12-01</lastmod>
+    <loc>https://vivekdhoundiyal.online/</loc>
+    <lastmod>2026-12-08</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://vivek-dhoundiyal-portfolio.pages.dev/blog/</loc>
-    <lastmod>2026-12-01</lastmod>
+    <loc>https://vivekdhoundiyal.online/blog/</loc>
+    <lastmod>2026-12-08</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://vivek-dhoundiyal-portfolio.pages.dev/experience/</loc>
-    <lastmod>2026-12-01</lastmod>
+    <loc>https://vivekdhoundiyal.online/experience/</loc>
+    <lastmod>2026-12-08</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://vivek-dhoundiyal-portfolio.pages.dev/projects/</loc>
-    <lastmod>2026-12-01</lastmod>
+    <loc>https://vivekdhoundiyal.online/projects/</loc>
+    <lastmod>2026-12-08</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://vivek-dhoundiyal-portfolio.pages.dev/resume/</loc>
-    <lastmod>2026-12-01</lastmod>
+    <loc>https://vivekdhoundiyal.online/resume/</loc>
+    <lastmod>2026-12-08</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://vivek-dhoundiyal-portfolio.pages.dev/contact/</loc>
-    <lastmod>2026-12-01</lastmod>
+    <loc>https://vivekdhoundiyal.online/contact/</loc>
+    <lastmod>2026-12-08</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://vivek-dhoundiyal-portfolio.pages.dev/careeros/</loc>
-    <lastmod>2026-12-01</lastmod>
+    <loc>https://vivekdhoundiyal.online/work/kreedon/</loc>
+    <lastmod>2026-12-08</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://vivek-dhoundiyal-portfolio.pages.dev/nuvio/</loc>
-    <lastmod>2026-12-01</lastmod>
+    <loc>https://vivekdhoundiyal.online/work/collegedunia/</loc>
+    <lastmod>2026-12-08</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://vivek-dhoundiyal-portfolio.pages.dev/hiresway/</loc>
-    <lastmod>2026-12-01</lastmod>
+    <loc>https://vivekdhoundiyal.online/work/settlemycar/</loc>
+    <lastmod>2026-12-08</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://vivek-dhoundiyal-portfolio.pages.dev/blog/ai-product-loop/</loc>
+    <loc>https://vivekdhoundiyal.online/tools/pipeline-math/</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://vivekdhoundiyal.online/work/nuvio/</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://vivekdhoundiyal.online/work/hiresway/</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://vivekdhoundiyal.online/blog/ai-product-loop/</loc>
     <lastmod>2026-06-19</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://vivek-dhoundiyal-portfolio.pages.dev/blog/commercial-discipline-in-modern-business/</loc>
+    <loc>https://vivekdhoundiyal.online/blog/commercial-discipline-in-modern-business/</loc>
     <lastmod>2026-06-19</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://vivek-dhoundiyal-portfolio.pages.dev/blog/how-to-build-a-predictable-sales-pipeline/</loc>
+    <loc>https://vivekdhoundiyal.online/blog/how-to-build-a-predictable-sales-pipeline/</loc>
     <lastmod>2026-09-15</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://vivek-dhoundiyal-portfolio.pages.dev/blog/operator-to-product/</loc>
+    <loc>https://vivekdhoundiyal.online/blog/operator-to-product/</loc>
     <lastmod>2026-08-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://vivek-dhoundiyal-portfolio.pages.dev/blog/scaling-business-operations-0-to-1/</loc>
+    <loc>https://vivekdhoundiyal.online/blog/scaling-business-operations-0-to-1/</loc>
     <lastmod>2026-07-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://vivek-dhoundiyal-portfolio.pages.dev/blog/strategic-partnerships-gtm-playbook/</loc>
+    <loc>https://vivekdhoundiyal.online/blog/strategic-partnerships-gtm-playbook/</loc>
     <lastmod>2026-08-20</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://vivek-dhoundiyal-portfolio.pages.dev/blog/systems-that-outlive-builders/</loc>
+    <loc>https://vivekdhoundiyal.online/blog/systems-that-outlive-builders/</loc>
     <lastmod>2026-07-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://vivek-dhoundiyal-portfolio.pages.dev/blog/validate-business-idea/</loc>
+    <loc>https://vivekdhoundiyal.online/blog/validate-business-idea/</loc>
     <lastmod>2026-10-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://vivek-dhoundiyal-portfolio.pages.dev/blog/category/ai-future-of-work/</loc>
-    <lastmod>2026-12-01</lastmod>
+    <loc>https://vivekdhoundiyal.online/blog/category/ai-future-of-work/</loc>
+    <lastmod>2026-12-08</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://vivek-dhoundiyal-portfolio.pages.dev/blog/category/revenue-growth/</loc>
-    <lastmod>2026-12-01</lastmod>
+    <loc>https://vivekdhoundiyal.online/blog/category/revenue-growth/</loc>
+    <lastmod>2026-12-08</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://vivek-dhoundiyal-portfolio.pages.dev/blog/category/sales-strategy/</loc>
-    <lastmod>2026-12-01</lastmod>
+    <loc>https://vivekdhoundiyal.online/blog/category/sales-strategy/</loc>
+    <lastmod>2026-12-08</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://vivek-dhoundiyal-portfolio.pages.dev/blog/category/commercial-strategy/</loc>
-    <lastmod>2026-12-01</lastmod>
+    <loc>https://vivekdhoundiyal.online/blog/category/commercial-strategy/</loc>
+    <lastmod>2026-12-08</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://vivek-dhoundiyal-portfolio.pages.dev/blog/category/business-operations/</loc>
-    <lastmod>2026-12-01</lastmod>
+    <loc>https://vivekdhoundiyal.online/blog/category/business-operations/</loc>
+    <lastmod>2026-12-08</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://vivek-dhoundiyal-portfolio.pages.dev/blog/category/partnerships/</loc>
-    <lastmod>2026-12-01</lastmod>
+    <loc>https://vivekdhoundiyal.online/blog/category/partnerships/</loc>
+    <lastmod>2026-12-08</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://vivek-dhoundiyal-portfolio.pages.dev/blog/category/systems-operations/</loc>
-    <lastmod>2026-12-01</lastmod>
+    <loc>https://vivekdhoundiyal.online/blog/category/systems-operations/</loc>
+    <lastmod>2026-12-08</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://vivek-dhoundiyal-portfolio.pages.dev/blog/category/entrepreneurship-startups/</loc>
-    <lastmod>2026-12-01</lastmod>
+    <loc>https://vivekdhoundiyal.online/blog/category/entrepreneurship-startups/</loc>
+    <lastmod>2026-12-08</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>

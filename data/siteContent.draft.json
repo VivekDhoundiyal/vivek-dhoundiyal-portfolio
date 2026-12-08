@@ -58,8 +58,8 @@
   "profile": {
     "name": "Vivek Dhoundiyal",
     "role": "Entrepreneur · Business Development · Growth Leader",
-    "location": "India / Remote",
-    "availability": "Open for revenue leadership, strategic growth consulting & 0-to-1 ventures",
+    "location": "Delhi, India · Open to Remote",
+    "availability": "Open to full-time remote roles · B2B Sales & Partnerships",
     "email": "vivekdhoundiyal2901@gmail.com",
     "phone": "+91 75030 16766",
     "whatsapp": "+91 75030 16766",
@@ -69,8 +69,8 @@
     "heroEyebrow": "BUSINESS • GROWTH • PARTNERSHIPS",
     "heroHeadline": "I build revenue, relationships and scalable businesses.",
     "heroDescription": "I'm Vivek Dhoundiyal — an entrepreneurial sales, business development and growth professional with 8+ years of experience across enterprise sales, strategic partnerships, revenue operations and scaling businesses from 0→1. I focus on building high-trust commercial relationships, driving repeatable revenue, and executing scalable operations.",
-    "portraitImage": "/images/vivek-tech-creator.png",
-    "avatarImage": "/images/vivek-tech-creator.png",
+    "portraitImage": "/images/vivek-photo.webp",
+    "avatarImage": "/images/vivek-photo.webp",
     "education": "B.Tech in Mechanical Engineering, Manav Rachna International University (2014–2018)",
     "languages": [
       "English",
@@ -94,7 +94,8 @@
         "title": "Commercial Growth · Execution",
         "subtitle": "0→1 Building · Scalable Operations"
       }
-    ]
+    ],
+    "calendlyUrl": "[ADD: calendly URL]"
   },
   "contact": {
     "title": "Let's build something useful.",
@@ -148,8 +149,8 @@
   "site": {
     "title": "Vivek Dhoundiyal — Builder · Systems · Growth",
     "description": "I build products, businesses and systems. 8+ years across entrepreneurship, commercial growth, operations and software.",
-    "logo": "/images/vivek-canonical.png",
-    "profileImage": "/images/vivek-canonical.png",
+    "logo": "/images/og-vivek-dhoundiyal.webp",
+    "profileImage": "/images/og-vivek-dhoundiyal.webp",
     "favicon": "/favicon.ico"
   },
   "hero": {
@@ -160,7 +161,10 @@
     "primaryButtonUrl": "#work",
     "secondaryButtonText": "View Resume",
     "secondaryButtonUrl": "/resume",
-    "titleAlt": "I build revenue, relationships and scalable businesses."
+    "titleAlt": "I build revenue, relationships and scalable businesses.",
+    "headline": "I open doors, run the deal, and close it.",
+    "closedRevenueUsd": "[ADD: e.g. $XXk]",
+    "confirmedClientNames": []
   },
   "resumes": [
     {
@@ -827,11 +831,13 @@
     }
   ],
   "seo": {
-    "siteTitle": "Vivek Dhoundiyal | Business Development, Growth & Partnerships",
-    "siteDescription": "Explore Vivek Dhoundiyal’s work across business development, revenue growth, strategic partnerships, business operations, and commercial execution.",
-    "canonicalUrl": "https://vivek-dhoundiyal-portfolio.pages.dev",
-    "ogImage": "/images/vivek-canonical.png",
-    "twitterHandle": "@Vivek_Dh_"
+    "siteTitle": "Vivek Dhoundiyal · B2B Sales & Partnerships · Remote",
+    "siteDescription": "B2B sales and partnerships professional with 8+ years across enterprise sales, brand partnerships and founding three businesses. Based in Delhi, working remotely with global teams.",
+    "canonicalUrl": "https://vivekdhoundiyal.online/",
+    "ogImage": "/images/og-vivek-dhoundiyal.webp",
+    "twitterHandle": "@Vivek_Dh_",
+    "logo": "/images/og-vivek-dhoundiyal.webp",
+    "profileImage": "/images/og-vivek-dhoundiyal.webp"
   },
   "whatIDo": {
     "eyebrow": "CAPABILITIES",
@@ -1268,7 +1274,7 @@
     "institution": "Manav Rachna International University",
     "location": "Faridabad, India",
     "period": "2014 – 2018",
-    "summary": "Rigorous engineering foundation grounded in physical systems, mathematical modeling, thermodynamics, and modular systems analysis.",
+    "summary": "B.Tech Mechanical Engineering, Manav Rachna International University (2014–2018).",
     "takeaway": "Instilled respect for physical constraints, first-principles logic, and the discipline of clean modular systems."
   },
   "buildingToward": {
@@ -2719,5 +2725,15 @@
         }
       ]
     }
-  }
+  },
+  "dealsMeta": {
+    "kreedonRevenueOrRepeat": "[ADD: revenue or repeat-rate]",
+    "collegeduniaDealsOrAcv": "[ADD: deals closed / ACV in USD]"
+  },
+  "proofMeta": {
+    "outboundLoomUrl": "[ADD: Loom URL]"
+  },
+  "remoteSetup": "[ADD: e.g. dedicated workspace, power + internet backup]",
+  "hubspotUsed": "[ADD: HubSpot if used]",
+  "testimonials": []
 }

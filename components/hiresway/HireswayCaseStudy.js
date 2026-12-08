@@ -38,27 +38,27 @@ export default function HireswayCaseStudy({ siteData }) {
   }, [activeLightbox])
 
   return (
-    <div className="py-12 sm:py-20 min-h-screen bg-[#FAFAF8] text-[#111318] selection:bg-blue-100 selection:text-blue-900">
+    <div className="py-12 sm:py-20 min-h-screen bg-bg text-fg">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16 sm:space-y-24">
         
         {/* ==============================================================================
-            SECTION 01: CAREEROS INTRODUCTION & HERO
+            SECTION 01: HIRESWAY ARCHIVE CASE STUDY
             ============================================================================== */}
         <section id="introduction" className="space-y-10 ">
           {/* Breadcrumb Navigation */}
-          <div className="flex items-center justify-between pb-6 border-b border-[#E5E7EB]">
+          <div className="flex items-center justify-between pb-6 border-b border-border">
             <Link
-              href="/#building"
-              className="inline-flex items-center gap-2 text-xs font-mono text-[#555B66] hover:text-[#2563EB] transition-colors group"
+              href="/#writing"
+              className="inline-flex items-center gap-2 text-xs font-mono text-muted-fg hover:text-accent transition-colors group"
             >
               <span className="transition-transform group-hover:-translate-x-1">←</span>
-              <span>Return to Where I Am Building</span>
+              <span>Return to Archive</span>
             </Link>
 
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="text-xs font-mono text-[#737984]">
-                [ PRODUCT CASE STUDY · SYSTEMS ARCHITECTURE ]
+              <span className="w-2 h-2 rounded-full bg-slate-400" aria-hidden="true" />
+              <span className="text-xs font-mono text-muted-fg">
+                [ ARCHIVE · PAUSED ]
               </span>
             </div>
           </div>
@@ -66,14 +66,14 @@ export default function HireswayCaseStudy({ siteData }) {
           {/* Master Headline Block */}
           <div className="space-y-6">
             <div className="flex flex-wrap items-center gap-3">
-              <span className="px-3.5 py-1 rounded-full text-xs font-mono font-semibold tracking-wider bg-blue-50 text-[#2563EB] border border-blue-200">
-                {hero.eyebrow || 'CASE STUDY / SYSTEMS ARCHITECTURE'}
+              <span className="px-3.5 py-1 rounded-full text-xs font-mono font-semibold tracking-wider bg-accent-soft text-accent border border-accent/20">
+                ARCHIVE · PAUSED PROJECT
               </span>
-              <span className="px-3 py-1 rounded-full text-xs font-mono bg-white text-slate-700 border border-[#E5E7EB]">
+              <span className="px-3 py-1 rounded-full text-xs font-mono bg-card text-fg border border-border">
                 {hero.category || 'Independent Software Product'}
               </span>
-              <span className="px-3 py-1 rounded-full text-xs font-mono bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">
-                {hero.status || 'Product Concept & Systems Architecture'}
+              <span className="px-3 py-1 rounded-full text-xs font-mono bg-card text-muted-fg border border-border font-semibold">
+                Status: Paused
               </span>
             </div>
 
@@ -97,16 +97,11 @@ export default function HireswayCaseStudy({ siteData }) {
               </div>
             </div>
 
-            {/* Live CTA Button */}
+            {/* Archive Notice & Optional Link */}
             <div className="pt-2">
-              <a
-                href="https://hiresway.vivekdhoundiyal6000.workers.dev/#/dashboard"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs font-semibold uppercase tracking-wider bg-[#111318] text-white hover:bg-[#2563EB] transition-all shadow-xs cursor-pointer"
-              >
-                <span>Launch Hiresway →</span>
-              </a>
+              <p className="text-xs font-mono text-muted-fg">
+                Status: Paused archive prototype.
+              </p>
             </div>
 
             {/* Foundational Thesis Box */}
@@ -547,7 +542,7 @@ export default function HireswayCaseStudy({ siteData }) {
             {/* Verified Action Buttons */}
             <div className="flex flex-wrap items-center gap-4 pt-4 border-t border-[#E5E7EB]">
               {(whyIBuilt.actions || [
-                { label: 'Explore Lab Build on Homepage', href: '/#building', primary: true },
+                { label: 'Back to Selected Deals', href: '/#work', primary: true },
                 { label: 'Explore Architecture', href: '#architecture-01', secondary: true },
                 { label: 'Connect with Vivek', href: 'mailto:vivekdhoundiyal2901@gmail.com', external: true }
               ]).map((act, aIdx) => {

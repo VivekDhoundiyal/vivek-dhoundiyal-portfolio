@@ -12,7 +12,7 @@
 const fs = require('fs')
 const path = require('path')
 
-const BASE_URL = 'https://vivek-dhoundiyal-portfolio.pages.dev'
+const BASE_URL = 'https://vivekdhoundiyal.online'
 const MAX_URLS_PER_SITEMAP = 50000
 
 const catalogPath = path.join(__dirname, '..', 'data', 'articles', 'catalog.json')
@@ -120,9 +120,12 @@ function generate() {
     { loc: `${BASE_URL}/projects/`, priority: '0.8', changefreq: 'monthly' },
     { loc: `${BASE_URL}/resume/`, priority: '0.8', changefreq: 'monthly' },
     { loc: `${BASE_URL}/contact/`, priority: '0.7', changefreq: 'monthly' },
-    { loc: `${BASE_URL}/careeros/`, priority: '0.7', changefreq: 'monthly' },
-    { loc: `${BASE_URL}/nuvio/`, priority: '0.7', changefreq: 'monthly' },
-    { loc: `${BASE_URL}/hiresway/`, priority: '0.7', changefreq: 'monthly' }
+    { loc: `${BASE_URL}/work/kreedon/`, priority: '0.8', changefreq: 'monthly' },
+    { loc: `${BASE_URL}/work/collegedunia/`, priority: '0.8', changefreq: 'monthly' },
+    { loc: `${BASE_URL}/work/settlemycar/`, priority: '0.8', changefreq: 'monthly' },
+    { loc: `${BASE_URL}/tools/pipeline-math/`, priority: '0.8', changefreq: 'monthly' },
+    { loc: `${BASE_URL}/work/nuvio/`, priority: '0.5', changefreq: 'yearly' },
+    { loc: `${BASE_URL}/work/hiresway/`, priority: '0.5', changefreq: 'yearly' }
   ]
 
   staticPages.forEach(p => {
@@ -203,6 +206,7 @@ Allow: /
 Disallow: /admin
 Disallow: /admin/
 Disallow: /api/
+Disallow: /proof/
 Disallow: /*?mode=draft
 Disallow: /*?preview=true
 

@@ -211,7 +211,7 @@ export async function getStaticProps({ params }) {
       date: p.date
     }))
 
-  const canonicalUrl = `https://vivek-dhoundiyal-portfolio.pages.dev/blog/category/${params.category}/`
+  const canonicalUrl = `https://vivekdhoundiyal.online/blog/category/${params.category}/`
 
   return {
     props: {
@@ -226,8 +226,8 @@ export async function getStaticProps({ params }) {
         canonical: canonicalUrl,
         ogType: 'website',
         breadcrumbs: [
-          { name: 'Home', url: 'https://vivek-dhoundiyal-portfolio.pages.dev/' },
-          { name: 'Blog', url: 'https://vivek-dhoundiyal-portfolio.pages.dev/blog/' },
+          { name: 'Home', url: 'https://vivekdhoundiyal.online/' },
+          { name: 'Blog', url: 'https://vivekdhoundiyal.online/blog/' },
           { name: categoryName, url: canonicalUrl }
         ]
       }

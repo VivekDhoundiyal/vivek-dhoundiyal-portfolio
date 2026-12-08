@@ -1,158 +1,131 @@
 import React, { useState } from 'react'
+import { Calendar, Mail, Copy, Check, MessageCircle } from 'lucide-react'
+import { LinkedInIcon, XIcon, GitHubIcon } from '../components/Icons'
 import { getSiteContent } from '../lib/content'
-import { LinkedInIcon, XIcon, GitHubIcon, MailIcon, CopyIcon, CheckIcon, ArrowRight, PhoneIcon, WhatsAppIcon } from '../components/Icons'
+import { isUnfilledPlaceholder } from '../lib/placeholders'
+import DevPlaceholder from '../components/DevPlaceholder'
 
 export default function ContactPage({ siteData }) {
   const profile = siteData?.profile || {}
   const [copied, setCopied] = useState(false)
 
-  const email = profile.email || 'vivekdhoundiyal2901@gmail.com'
-  const phone = profile.phone || '+91 75030 16766'
-  const cleanPhone = phone.replace(/[^0-9+]/g, '') || '+917503016766'
-  const whatsappUrl = 'https://wa.me/917503016766?text=Hi%20Vivek%2C%20I%20found%20your%20website%20and%20would%20like%20to%20connect.'
+  const email = profile.email || 'VivekDhoundiyal2901@gmail.com'
+  const calendlyUrl = profile.calendlyUrl || '[ADD: calendly URL]'
+  const hasCalendly = !isUnfilledPlaceholder(calendlyUrl)
+  const whatsappUrl =
+    'https://wa.me/917503016766?text=Hi%20Vivek%2C%20I%20saw%20your%20portfolio%20and%20would%20like%20to%20connect.'
   const linkedin = profile.linkedin || 'https://www.linkedin.com/in/vivekdhoundiyal'
   const xUrl = profile.x || 'https://x.com/Vivek_Dh_'
   const github = profile.github || 'https://github.com/VivekDhoundiyal'
 
-  const handleCopyEmail = () => {
-    navigator.clipboard.writeText(email)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
+  const handleCopyEmail = async () => {
+    try {
+      await navigator?.clipboard?.writeText(email)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    } catch {
+      // ignore
+    }
   }
 
   return (
-    <div className="py-16 sm:py-24 bg-[#FAFAF8] text-[#111318] min-h-screen">
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-        
-        <div>
-          <span className="text-xs uppercase tracking-widest text-blue-600 font-semibold">
-            Direct Contact
-          </span>
-          <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight text-[#111318] mt-2">
-            Let's Talk
-          </h1>
-          <p className="text-base sm:text-lg text-[#555B66] max-w-xl mt-4 leading-relaxed font-normal">
-            Open to conversations around revenue leadership, business development, partnerships, growth advisory, and modern technology workflows.
+    <div className="py-12 sm:py-16 lg:py-20 bg-bg text-fg">
+      <div className="max-w-[780px] mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+        <header className="space-y-3">
+          <p className="text-xs font-medium uppercase tracking-wider text-accent">
+            Contact
           </p>
-        </div>
+          <h1 className="font-heading font-bold text-3xl sm:text-5xl tracking-[-0.02em] text-fg">
+            Hiring for sales or partnerships? Let&apos;s talk.
+          </h1>
+          <p className="text-base sm:text-lg text-muted-fg leading-[1.6]">
+            Open to full-time remote Account Executive, Business Development, and Partnerships roles with US, European, and APAC teams.
+          </p>
+        </header>
 
-        {/* Primary Direct Channels Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          
-          {/* Email */}
-          <div className="p-6 rounded-2xl bg-white border border-[#E5E7EB] shadow-xs space-y-4">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-mono uppercase tracking-wider text-[#737984]">Email</span>
-              <span className="text-xs font-mono text-emerald-600 flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                <span>Active Inbox</span>
-              </span>
-            </div>
-            <div>
-              <div className="text-sm font-semibold text-[#111318] truncate">{email}</div>
-              <div className="text-xs text-[#555B66] mt-1">Direct response within 24 hours</div>
-            </div>
-            <div className="flex items-center gap-2 pt-2">
-              <button
-                onClick={handleCopyEmail}
-                className="px-3 py-1.5 rounded-lg text-xs font-mono bg-[#F4F5F7] hover:bg-slate-100 text-[#111318] border border-[#E5E7EB] flex items-center gap-1.5 transition-colors"
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          {hasCalendly ? (
+            <a
+              href={calendlyUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="p-6 rounded-2xl bg-accent text-accent-fg flex flex-col justify-between space-y-4 hover:opacity-95 transition-opacity"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium uppercase tracking-wider">Schedule</span>
+                <Calendar className="w-5 h-5" aria-hidden="true" />
+              </div>
+              <div>
+                <h2 className="font-heading font-semibold text-xl">Book a 20-min call</h2>
+                <p className="text-sm opacity-90 mt-1">Direct calendar invite via Calendly</p>
+              </div>
+            </a>
+          ) : (
+            <div className="p-6 rounded-2xl bg-card border border-border flex flex-col justify-between space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium uppercase tracking-wider text-muted-fg">LinkedIn</span>
+                <LinkedInIcon className="w-5 h-5 text-accent" width={20} height={20} />
+              </div>
+              <a
+                href={linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-heading font-semibold text-xl text-fg hover:text-accent transition-colors"
               >
-                {copied ? <CheckIcon className="w-3.5 h-3.5 text-emerald-600" /> : <CopyIcon className="w-3.5 h-3.5" />}
-                <span>{copied ? 'Copied' : 'Copy'}</span>
-              </button>
+                Connect on LinkedIn
+              </a>
+              <DevPlaceholder label="[ADD: calendly URL]" />
+            </div>
+          )}
+
+          <div className="p-6 rounded-2xl bg-card border border-border flex flex-col justify-between space-y-4">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium uppercase tracking-wider text-muted-fg">Email</span>
+              <Mail className="w-5 h-5 text-accent" aria-hidden="true" />
+            </div>
+            <div className="text-sm sm:text-base font-mono text-fg break-all select-all">
+              {email}
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
               <a
                 href={`mailto:${email}`}
-                className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#111318] text-white hover:bg-blue-600 transition-colors"
+                className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-xl bg-accent text-accent-fg text-sm font-medium hover:opacity-95"
               >
-                Compose
+                Email me
               </a>
+              <button
+                type="button"
+                onClick={handleCopyEmail}
+                className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-xl bg-bg border border-border hover:border-accent text-sm text-fg cursor-pointer"
+              >
+                {copied ? <Check className="w-4 h-4 text-success" /> : <Copy className="w-4 h-4" />}
+                <span>{copied ? 'Copied' : 'Copy'}</span>
+              </button>
             </div>
-          </div>
-
-          {/* WhatsApp */}
-          <a
-            href={whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="p-6 rounded-2xl bg-white border border-[#E5E7EB] hover:border-emerald-300 shadow-xs hover:shadow-card transition-all flex flex-col justify-between space-y-4 group"
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-mono uppercase tracking-wider text-[#737984]">WhatsApp</span>
-              <span className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                <WhatsAppIcon className="w-4 h-4" />
-              </span>
+            <div role="status" aria-live="polite" className="text-xs text-success">
+              {copied ? 'Copied to clipboard' : ''}
             </div>
-            <div>
-              <div className="text-sm font-semibold text-emerald-700">Chat on WhatsApp</div>
-              <div className="text-xs text-[#555B66] mt-1">Fast direct communication</div>
-            </div>
-            <div className="text-xs font-semibold text-emerald-600 flex items-center gap-1 group-hover:underline">
-              <span>Send Message</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </div>
-          </a>
-
-          {/* Direct Phone */}
-          <a
-            href={`tel:${cleanPhone}`}
-            className="p-6 rounded-2xl bg-white border border-[#E5E7EB] hover:border-amber-300 shadow-xs hover:shadow-card transition-all flex flex-col justify-between space-y-4 group"
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-mono uppercase tracking-wider text-[#737984]">Direct Call</span>
-              <span className="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
-                <PhoneIcon className="w-4 h-4" />
-              </span>
-            </div>
-            <div>
-              <div className="text-sm font-semibold text-[#111318]">{phone}</div>
-              <div className="text-xs text-[#555B66] mt-1">Urgent matters & discussions</div>
-            </div>
-            <div className="text-xs font-semibold text-amber-600 flex items-center gap-1 group-hover:underline">
-              <span>Call Now</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </div>
-          </a>
-
-          {/* LinkedIn */}
-          <a
-            href={linkedin}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="p-6 rounded-2xl bg-white border border-[#E5E7EB] hover:border-blue-300 shadow-xs hover:shadow-card transition-all flex flex-col justify-between space-y-4 group"
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-mono uppercase tracking-wider text-[#737984]">LinkedIn</span>
-              <span className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
-                <LinkedInIcon className="w-4 h-4" />
-              </span>
-            </div>
-            <div>
-              <div className="text-sm font-semibold text-[#111318]">Vivek Dhoundiyal</div>
-              <div className="text-xs text-[#555B66] mt-1">Professional track record</div>
-            </div>
-            <div className="text-xs font-semibold text-blue-600 flex items-center gap-1 group-hover:underline">
-              <span>View Profile</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </div>
-          </a>
-
-        </div>
-
-        {/* Social Links Row */}
-        <div className="pt-4 border-t border-[#E5E7EB] flex items-center justify-between text-xs font-mono text-[#737984]">
-          <span>Additional Profiles:</span>
-          <div className="flex items-center gap-6 text-[#555B66]">
-            <a href={xUrl} target="_blank" rel="noopener noreferrer" className="hover:text-[#111318] flex items-center gap-1.5 transition-colors">
-              <XIcon className="w-3.5 h-3.5" />
-              <span>X / Twitter</span>
-            </a>
-            <a href={github} target="_blank" rel="noopener noreferrer" className="hover:text-[#111318] flex items-center gap-1.5 transition-colors">
-              <GitHubIcon className="w-3.5 h-3.5" />
-              <span>GitHub</span>
-            </a>
           </div>
         </div>
 
+        <div className="pt-6 border-t border-border flex flex-wrap items-center gap-5 text-sm text-muted-fg">
+          <a href={linkedin} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 min-h-[44px] hover:text-accent">
+            <LinkedInIcon className="w-4 h-4" width={16} height={16} />
+            <span>LinkedIn</span>
+          </a>
+          <a href={xUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 min-h-[44px] hover:text-accent">
+            <XIcon className="w-4 h-4" width={16} height={16} />
+            <span>X</span>
+          </a>
+          <a href={github} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 min-h-[44px] hover:text-accent">
+            <GitHubIcon className="w-4 h-4" width={16} height={16} />
+            <span>GitHub</span>
+          </a>
+          <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 min-h-[44px] hover:text-accent">
+            <MessageCircle className="w-4 h-4" aria-hidden="true" />
+            <span>WhatsApp</span>
+          </a>
+        </div>
       </div>
     </div>
   )
@@ -160,18 +133,17 @@ export default function ContactPage({ siteData }) {
 
 export async function getStaticProps() {
   const fullSiteData = getSiteContent()
-  const siteData = {
-    profile: fullSiteData?.profile || {},
-    modalContact: fullSiteData?.modalContact || {}
-  }
   return {
     props: {
-      siteData,
+      siteData: {
+        profile: fullSiteData?.profile || {},
+        modalContact: fullSiteData?.modalContact || {},
+      },
       seoProps: {
-        title: "Contact Vivek Dhoundiyal — Revenue, Business Development & Commercial Builder",
-        description: "Get in touch with Vivek Dhoundiyal for commercial leadership, B2B sales advisory, partnerships, and ventures.",
-        canonical: "https://vivek-dhoundiyal-portfolio.pages.dev/contact/",
-      }
-    }
+        title: 'Contact · Vivek Dhoundiyal · B2B Sales & Partnerships',
+        description: 'Book a call, email, or connect on LinkedIn with Vivek Dhoundiyal.',
+        canonical: 'https://vivekdhoundiyal.online/contact/',
+      },
+    },
   }
 }

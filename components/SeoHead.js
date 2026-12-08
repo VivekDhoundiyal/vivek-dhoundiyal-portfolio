@@ -1,25 +1,25 @@
 import Head from 'next/head'
 
-const SITE_URL = 'https://vivek-dhoundiyal-portfolio.pages.dev'
+const SITE_URL = 'https://vivekdhoundiyal.online'
 
 export default function SeoHead({
-  title = "Vivek Dhoundiyal | Business Development, Growth & Partnerships",
-  description = "Explore Vivek Dhoundiyal’s work across business development, revenue growth, strategic partnerships, business operations, and commercial execution.",
-  canonical = "https://vivek-dhoundiyal-portfolio.pages.dev/",
-  ogType = "website",
-  ogImage = "/images/vivek-canonical.png",
+  title = 'Vivek Dhoundiyal · B2B Sales & Partnerships · Remote',
+  description = 'B2B sales and partnerships professional with 8+ years across enterprise sales, brand partnerships and founding three businesses. Based in Delhi, working remotely with global teams.',
+  canonical = `${SITE_URL}/`,
+  ogType = 'website',
+  ogImage = '/images/og-vivek-dhoundiyal.webp',
   article = null,
   breadcrumbs = null,
   noIndex = false,
 }) {
-  // Normalize canonical URL
   let normalizedCanonical = canonical
   if (normalizedCanonical && !noIndex) {
     if (!normalizedCanonical.startsWith('http')) {
       normalizedCanonical = `${SITE_URL}${normalizedCanonical.startsWith('/') ? '' : '/'}${normalizedCanonical}`
     }
-    normalizedCanonical = normalizedCanonical.replace('https://vivekdhoundiyal.com', SITE_URL)
-    // Ensure trailing slash for paths (avoid file extensions like .png, .xml, .pdf)
+    normalizedCanonical = normalizedCanonical
+      .replace('https://vivek-dhoundiyal-portfolio.pages.dev', SITE_URL)
+      .replace('https://vivekdhoundiyal.com', SITE_URL)
     try {
       const parsed = new URL(normalizedCanonical)
       const hasExtension = /\.[a-z0-9]+$/i.test(parsed.pathname)
@@ -34,7 +34,6 @@ export default function SeoHead({
     }
   }
 
-  // Absolute OpenGraph image URL
   const absoluteOgImage = ogImage.startsWith('http')
     ? ogImage
     : `${SITE_URL}${ogImage.startsWith('/') ? '' : '/'}${ogImage}`
@@ -42,86 +41,92 @@ export default function SeoHead({
   const isHome = normalizedCanonical === `${SITE_URL}/` || normalizedCanonical === SITE_URL
 
   const structuredData = {
-    "@context": "https://schema.org",
-    "@graph": [
+    '@context': 'https://schema.org',
+    '@graph': [
       {
-        "@type": "Person",
-        "@id": `${SITE_URL}/#person`,
-        "name": "Vivek Dhoundiyal",
-        "jobTitle": "Business Development & Growth Leader",
-        "url": `${SITE_URL}/`,
-        "image": `${SITE_URL}/images/vivek-canonical.png`,
-        "sameAs": [
-          "https://www.linkedin.com/in/vivekdhoundiyal",
-          "https://x.com/Vivek_Dh_",
-          "https://github.com/VivekDhoundiyal"
+        '@type': 'Person',
+        '@id': `${SITE_URL}/#person`,
+        name: 'Vivek Dhoundiyal',
+        jobTitle: 'B2B Sales, Business Development & Partnerships',
+        url: `${SITE_URL}/`,
+        image: `${SITE_URL}/images/og-vivek-dhoundiyal.webp`,
+        address: {
+          '@type': 'PostalAddress',
+          addressLocality: 'Delhi',
+          addressCountry: 'IN',
+        },
+        sameAs: [
+          'https://www.linkedin.com/in/vivekdhoundiyal',
+          'https://x.com/Vivek_Dh_',
+          'https://github.com/VivekDhoundiyal',
         ],
-        "description": "B2B sales, revenue growth, and partnerships professional with 8+ years across enterprise sales, operational systems, and business building."
+        description:
+          'B2B sales and partnerships professional with 8+ years across enterprise sales, brand partnerships and founding three businesses. Based in Delhi, working remotely with global teams.',
       },
       {
-        "@type": "WebSite",
-        "@id": `${SITE_URL}/#website`,
-        "url": `${SITE_URL}/`,
-        "name": "Vivek Dhoundiyal Portfolio",
-        "publisher": {
-          "@id": `${SITE_URL}/#person`
-        }
-      }
-    ]
+        '@type': 'WebSite',
+        '@id': `${SITE_URL}/#website`,
+        url: `${SITE_URL}/`,
+        name: 'Vivek Dhoundiyal',
+        publisher: {
+          '@id': `${SITE_URL}/#person`,
+        },
+      },
+    ],
   }
 
   if (!noIndex && normalizedCanonical) {
     const pageSchema = {
-      "@type": isHome ? ["WebPage", "ProfilePage"] : "WebPage",
-      "@id": `${normalizedCanonical}#webpage`,
-      "url": normalizedCanonical,
-      "name": title,
-      "description": description,
-      "isPartOf": {
-        "@id": `${SITE_URL}/#website`
-      }
+      '@type': isHome ? ['WebPage', 'ProfilePage'] : 'WebPage',
+      '@id': `${normalizedCanonical}#webpage`,
+      url: normalizedCanonical,
+      name: title,
+      description,
+      isPartOf: {
+        '@id': `${SITE_URL}/#website`,
+      },
     }
     if (isHome) {
-      pageSchema["mainEntity"] = {
-        "@id": `${SITE_URL}/#person`
+      pageSchema.mainEntity = {
+        '@id': `${SITE_URL}/#person`,
       }
     }
-    structuredData["@graph"].push(pageSchema)
+    structuredData['@graph'].push(pageSchema)
   }
 
   if (article && !noIndex && normalizedCanonical) {
-    structuredData["@graph"].push({
-      "@type": "BlogPosting",
-      "headline": article.title,
-      "description": article.excerpt || article.summary,
-      "image": absoluteOgImage,
-      "datePublished": article.datePublished || article.date,
-      "dateModified": article.dateModified || article.datePublished || article.date,
-      "author": {
-        "@id": `${SITE_URL}/#person`
+    structuredData['@graph'].push({
+      '@type': 'BlogPosting',
+      headline: article.title,
+      description: article.excerpt || article.summary,
+      image: absoluteOgImage,
+      datePublished: article.datePublished || article.date,
+      dateModified: article.dateModified || article.datePublished || article.date,
+      author: {
+        '@id': `${SITE_URL}/#person`,
       },
-      "publisher": {
-        "@id": `${SITE_URL}/#person`
+      publisher: {
+        '@id': `${SITE_URL}/#person`,
       },
-      "mainEntityOfPage": normalizedCanonical
+      mainEntityOfPage: normalizedCanonical,
     })
   }
 
   if (breadcrumbs && breadcrumbs.length > 0) {
-    structuredData["@graph"].push({
-      "@type": "BreadcrumbList",
-      "itemListElement": breadcrumbs.map((crumb, idx) => ({
-        "@type": "ListItem",
-        "position": idx + 1,
-        "name": crumb.name,
-        "item": crumb.url
-      }))
+    structuredData['@graph'].push({
+      '@type': 'BreadcrumbList',
+      itemListElement: breadcrumbs.map((crumb, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        name: crumb.name,
+        item: crumb.url,
+      })),
     })
   }
 
   const robotsContent = noIndex
-    ? "noindex, nofollow"
-    : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+    ? 'noindex, nofollow'
+    : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'
 
   return (
     <Head>
@@ -134,11 +139,6 @@ export default function SeoHead({
         <link key="canonical" rel="canonical" href={normalizedCanonical} />
       )}
       <meta key="robots" name="robots" content={robotsContent} />
-
-      {/* Font Preconnects */}
-      <link rel="preconnect" href="https://fonts.googleapis.com" />
-      <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-      <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
 
       {/* Open Graph */}
       <meta key="og:site_name" property="og:site_name" content="Vivek Dhoundiyal" />
@@ -169,4 +169,3 @@ export default function SeoHead({
     </Head>
   )
 }
-

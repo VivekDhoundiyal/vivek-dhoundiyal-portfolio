@@ -1,0 +1,13 @@
+# Retired route 301 redirects (Cloudflare Pages)
+/capabilities /#what-i-do 301
+/capabilities/* /#what-i-do 301
+/hiresway /work/hiresway/ 301
+/hiresway/* /work/hiresway/ 301
+/nuvio /work/nuvio/ 301
+/nuvio/* /work/nuvio/ 301
+/careeros /work/hiresway/ 301
+/careeros/* /work/hiresway/ 301
+/work/careeros /work/hiresway/ 301
+/work/careeros/* /work/hiresway/ 301
+/thinking /blog/ 301
+/thinking/:slug /blog/:slug/ 301

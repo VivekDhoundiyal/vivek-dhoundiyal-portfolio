@@ -1,14 +1,19 @@
 import React, { useState, useEffect } from 'react'
+import { useRouter } from 'next/router'
 import Navigation from './Navigation'
 import Footer from './Footer'
 import SearchModal from './SearchModal'
 import ContactModal from './ContactModal'
 import SeoHead from './SeoHead'
-import AnimatedAvatarCompanion from './AnimatedAvatarCompanion'
-import { useRouter } from 'next/router'
 import { useScrollReveal } from '../lib/useScrollReveal'
 
-export default function Layout({ children, siteData, seoProps }) {
+export default function Layout({
+  children,
+  siteData,
+  seoProps,
+  theme = 'light',
+  onToggleTheme,
+}) {
   const router = useRouter()
   useScrollReveal([router.asPath])
 
@@ -25,22 +30,25 @@ export default function Layout({ children, siteData, seoProps }) {
   const modalContact = siteData?.modalContact || {}
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAFAF8] text-[#111318] selection:bg-blue-600/10 selection:text-[#111318] font-sans antialiased overflow-x-clip w-full">
+    <div className="min-h-screen flex flex-col bg-bg text-fg font-sans antialiased overflow-x-clip w-full">
       <SeoHead {...seoProps} />
+
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
 
       <Navigation
         onOpenSearch={() => setSearchOpen(true)}
-        onOpenContact={() => setContactOpen(true)}
         profile={profile}
+        theme={theme}
+        onToggleTheme={onToggleTheme}
       />
 
-      <main className="flex-1 w-full pb-20 sm:pb-24 lg:pb-0 overflow-x-clip">
+      <main id="main-content" className="flex-1 w-full overflow-x-clip">
         {children}
       </main>
 
-      <div className="pb-16 lg:pb-0">
-        <Footer profile={profile} onOpenContact={() => setContactOpen(true)} />
-      </div>
+      <Footer profile={profile} />
 
       <SearchModal
         isOpen={searchOpen}
@@ -53,8 +61,6 @@ export default function Layout({ children, siteData, seoProps }) {
         onClose={() => setContactOpen(false)}
         modalData={modalContact}
       />
-
-      <AnimatedAvatarCompanion />
     </div>
   )
 }

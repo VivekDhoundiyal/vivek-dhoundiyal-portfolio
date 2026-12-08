@@ -34,27 +34,27 @@ export default function NuvioCaseStudy({ siteData }) {
   const [activeRoadmapHorizon, setActiveRoadmapHorizon] = useState('NOW')
 
   return (
-    <div className="py-10 sm:py-16 min-h-screen bg-[#FAFAF8] text-[#111318] selection:bg-blue-100 selection:text-blue-900">
+    <div className="py-10 sm:py-16 min-h-screen bg-bg text-fg">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16 sm:space-y-24">
 
         {/* ==============================================================================
-            SECTION 01: CASE STUDY HERO & VISUAL ANIMATION
+            SECTION 01: ARCHIVE CASE STUDY HERO
             ============================================================================== */}
         <section id="hero" className="space-y-8 sm:space-y-12">
-          {/* Top Breadcrumb Navigation & Live Status Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-[#E5E7EB]">
+          {/* Top Breadcrumb Navigation & Archive Status Bar */}
+          <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-border">
             <Link
-              href="/#work"
-              className="inline-flex items-center gap-2 text-xs font-mono font-medium text-[#555B66] hover:text-[#2563EB] transition-colors group"
+              href="/#writing"
+              className="inline-flex items-center gap-2 text-xs font-mono font-medium text-muted-fg hover:text-accent transition-colors group"
             >
               <span className="transition-transform group-hover:-translate-x-1">←</span>
-              <span>Return to Selected Work &amp; Ventures</span>
+              <span>Return to Archive</span>
             </Link>
 
             <div className="flex items-center gap-2.5">
-              <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-mono font-bold uppercase tracking-wider bg-emerald-50 text-emerald-800 border border-emerald-300 shadow-2xs">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                {hero.badge || 'LIVE MVP'} · {hero.statusText || 'Actively Evolving'}
+              <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-mono font-bold uppercase tracking-wider bg-card text-muted-fg border border-border">
+                <span className="w-2 h-2 rounded-full bg-slate-400" aria-hidden="true" />
+                ARCHIVE · PAUSED
               </span>
             </div>
           </div>
@@ -103,16 +103,11 @@ export default function NuvioCaseStudy({ siteData }) {
                 </div>
               </div>
 
-              {/* Live CTA Button */}
+              {/* Archive Notice */}
               <div className="pt-2">
-                <a
-                  href="https://nuvio.vivekdhoundiyal6000.workers.dev/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs font-semibold uppercase tracking-wider bg-[#111318] text-white hover:bg-[#2563EB] transition-all shadow-xs cursor-pointer"
-                >
-                  <span>Explore NUVIO →</span>
-                </a>
+                <p className="text-xs font-mono text-muted-fg">
+                  Status: Paused archive prototype.
+                </p>
               </div>
             </div>
 
@@ -1209,21 +1204,21 @@ export default function NuvioCaseStudy({ siteData }) {
             </div>
 
             {/* Clear, Honest Status Callout (0 Fake Metrics) */}
-            <div className="p-6 rounded-2xl bg-gradient-to-r from-slate-900 to-blue-950 text-white flex flex-wrap items-center justify-between gap-4">
+            <div className="p-6 rounded-2xl bg-slate-900 text-white flex flex-wrap items-center justify-between gap-4">
               <div className="space-y-1">
-                <span className="text-xs font-mono uppercase tracking-wider text-emerald-400 font-bold">
+                <span className="text-xs font-mono uppercase tracking-wider text-slate-300 font-bold">
                   PROJECT POSTURE
                 </span>
                 <div className="text-lg sm:text-xl font-bold">
-                  {outcome.status || 'LIVE MVP · Actively evolving'}
+                  Paused · Archive Case Study
                 </div>
                 <p className="text-xs text-slate-300">
-                  Focusing on core engineering stability and user feedback rather than artificial vanity metrics.
+                  Documented for system architecture reference; active development is paused.
                 </p>
               </div>
 
               <span className="px-4 py-2 rounded-full text-xs font-mono font-bold uppercase tracking-wider bg-white/10 text-white border border-white/20">
-                In Active Iteration
+                Paused
               </span>
             </div>
           </div>
@@ -1250,7 +1245,7 @@ export default function NuvioCaseStudy({ siteData }) {
             {(roadmap.columns || [
               {
                 horizon: 'NOW',
-                badge: 'LIVE MVP · Built',
+                badge: 'Paused · Prototype Built',
                 items: [
                   'Core PDF workflow (Open, Edit, Validate, Export)',
                   'In-place text modifications & annotations',
@@ -1378,10 +1373,10 @@ export default function NuvioCaseStudy({ siteData }) {
         {/* ==============================================================================
             SECTION 17: FINAL CALL TO ACTION & CROSS-NAVIGATION
             ============================================================================== */}
-        <section id="cta" className="text-center space-y-6 py-12 border-t border-[#E5E7EB]">
-          <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-mono font-bold uppercase tracking-wider bg-emerald-50 text-emerald-800 border border-emerald-300">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            {cta.badge || 'LIVE MVP · Actively Evolving'}
+        <section id="cta" className="text-center space-y-6 py-12 border-t border-border">
+          <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-mono font-bold uppercase tracking-wider bg-card text-muted-fg border border-border">
+            <span className="w-2 h-2 rounded-full bg-slate-400" aria-hidden="true" />
+            ARCHIVE · Paused Project
           </span>
 
           <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#111318]">

@@ -150,9 +150,10 @@ export async function getStaticProps() {
     props: {
       siteData,
       seoProps: {
-        title: "Professional Experience & Trajectory — Vivek Dhoundiyal",
-        description: "Verified professional career trajectory of Vivek Dhoundiyal across revenue consulting, enterprise sales, and 0-to-1 venture building.",
-        canonical: "https://vivek-dhoundiyal-portfolio.pages.dev/experience/",
+        title: 'Experience · Vivek Dhoundiyal · B2B Sales & Partnerships',
+        description:
+          '8+ years across SuperSurge, KreedOn, CollegeDunia, and founding three businesses.',
+        canonical: 'https://vivekdhoundiyal.online/experience/',
       }
     }
   }

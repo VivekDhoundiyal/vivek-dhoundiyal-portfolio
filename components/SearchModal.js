@@ -1,8 +1,100 @@
-import React, { useState, useEffect, useRef } from 'react'
-import Link from 'next/link'
+import React, { useState, useEffect, useRef, useMemo } from 'react'
 import { useRouter } from 'next/router'
-import { SearchIcon, CloseIcon, ArrowRight } from './Icons'
+import { Search, ArrowRight, X } from 'lucide-react'
 import { lockBodyScroll, unlockBodyScroll } from '../lib/bodyScrollLock'
+
+const STATIC_SEARCH_ITEMS = [
+  {
+    id: 'case-kreedon',
+    title: 'KreedOn — 20+ Brand Sponsorships & Media Campaigns',
+    type: 'Case Study',
+    badge: 'Work',
+    category: 'Sales & Partnerships',
+    description: 'Media Sales Manager owning outbound pipeline, discovery, proposals, and repeat accounts.',
+    url: '/work/kreedon/',
+  },
+  {
+    id: 'case-collegedunia',
+    title: 'CollegeDunia — Institutional B2B Sales',
+    type: 'Case Study',
+    badge: 'Work',
+    category: 'Edtech · Institutional',
+    description: 'Senior Manager – Business Development selling full-cycle deals to universities and coaching institutes.',
+    url: '/work/collegedunia/',
+  },
+  {
+    id: 'case-settlemycar',
+    title: 'SettleMyCar & Ventures — 50+ Garages, 1,000+ Orders',
+    type: 'Case Study',
+    badge: 'Work',
+    category: '0→1 Founder',
+    description: 'Founded and operated SettleMyCar, Dark Kitchen, and Fixins across B2B sales and ops.',
+    url: '/work/settlemycar/',
+  },
+  {
+    id: 'tool-pipeline-math',
+    title: 'Pipeline Math Calculator',
+    type: 'Tool',
+    badge: 'Calculator',
+    category: 'Interactive Sales Tool',
+    description: 'Convert monthly USD quota, ACV, win rate, and reply rate into required meetings and accounts.',
+    url: '/tools/pipeline-math/',
+  },
+  {
+    id: 'page-resume',
+    title: 'Resume & Downloadable B2B Sales PDF',
+    type: 'Resume',
+    badge: 'CV',
+    category: 'Credentials',
+    description: '8+ years experience across SuperSurge, KreedOn, CollegeDunia, and SettleMyCar.',
+    url: '/resume/',
+  },
+  {
+    id: 'section-remote',
+    title: 'How I Work Remotely & Time-Zone Overlap',
+    type: 'Remote',
+    badge: 'Remote',
+    category: 'Async & Overlap',
+    description: 'Live Delhi IST vs visitor timezone overlap and daily sales stack (Zoho CRM, Apollo, Lusha).',
+    url: '/#how-i-work',
+  },
+  {
+    id: 'page-experience',
+    title: 'Full Experience Timeline',
+    type: 'Experience',
+    badge: 'History',
+    category: 'Track Record',
+    description: 'SuperSurge (Oct 2024–Present) · KreedOn · CollegeDunia · Fixins / Dark Kitchen / SettleMyCar.',
+    url: '/experience/',
+  },
+  {
+    id: 'archive-hiresway',
+    title: 'Hiresway (Paused Archive)',
+    type: 'Archive',
+    badge: 'Paused',
+    category: 'Earlier Side Project',
+    description: 'Archived profile-driven career platform prototype.',
+    url: '/work/hiresway/',
+  },
+  {
+    id: 'archive-nuvio',
+    title: 'NUVIO (Paused Archive)',
+    type: 'Archive',
+    badge: 'Paused',
+    category: 'Earlier Side Project',
+    description: 'Archived client-side PDF workspace prototype.',
+    url: '/work/nuvio/',
+  },
+  {
+    id: 'section-contact',
+    title: 'Book a Call / Contact Vivek Dhoundiyal',
+    type: 'Contact',
+    badge: 'Connect',
+    category: 'Hire / Discuss',
+    description: 'Direct email, LinkedIn, and remote hiring availability.',
+    url: '/#contact',
+  },
+]
 
 export default function SearchModal({ isOpen, onClose, siteData }) {
   const [query, setQuery] = useState('')
@@ -20,104 +112,36 @@ export default function SearchModal({ isOpen, onClose, siteData }) {
     }
   }, [isOpen])
 
-  // Build searchable items
-  const items = React.useMemo(() => {
-    if (!siteData) return []
-    const results = []
-
-    // Projects
-    siteData.projects?.forEach(p => {
-      results.push({
-        id: `project-${p.slug}`,
-        title: p.title,
-        type: 'Project',
-        badge: 'Work',
-        category: p.category || 'Venture',
-        description: p.summary || p.tagline || '',
-        url: `/work/${p.slug}/`,
-      })
-    })
-
-    // Resumes
-    siteData.resumes?.forEach(r => {
-      results.push({
-        id: `resume-${r.id}`,
-        title: r.title,
-        type: 'Resume',
-        badge: 'CV',
-        category: 'Verified Document',
-        description: r.description || '',
-        url: `/resume/`,
-      })
-    })
-
-    // Thinking / Blog essays (use canonical /blog/ URL)
-    siteData.thinking?.forEach(t => {
-      results.push({
-        id: `thinking-${t.slug}`,
+  const items = useMemo(() => {
+    const blogItems = (siteData?.thinking || [])
+      .filter((t) => t && t.slug && t.status !== 'DRAFT' && !t.noindex)
+      .map((t) => ({
+        id: `blog-${t.slug}`,
         title: t.title,
-        type: 'Essay',
-        badge: 'Blog',
-        category: t.category || 'Editorial',
+        type: 'Article',
+        badge: 'Writing',
+        category: t.category || 'Writing',
         description: t.excerpt || '',
         url: `/blog/${t.slug}/`,
-      })
-    })
+      }))
 
-    // Framework
-    siteData.howIThink?.forEach(h => {
-      results.push({
-        id: `framework-${h.stage || h.id}`,
-        title: `${h.stage || ''} ${h.title || ''}: "${h.question || ''}"`,
-        type: 'Methodology',
-        badge: 'How I Think',
-        category: 'Operating System',
-        description: h.lookFor || h.tagline || '',
-        url: `/#thinking-framework`,
-      })
-    })
-
-    // Tools
-    siteData.tools?.forEach(t => {
-      results.push({
-        id: `tool-${t.id}`,
-        title: t.name,
-        type: 'Tool',
-        badge: 'Systems',
-        category: t.category,
-        description: t.desc || '',
-        url: `/#tools`,
-      })
-    })
-
-    // Experience
-    siteData.experience?.nodes?.forEach(e => {
-      results.push({
-        id: `exp-${e.id}`,
-        title: `${e.role} — ${e.company}`,
-        type: 'Experience',
-        badge: 'History',
-        category: e.badge || 'Career',
-        description: e.summary || e.takeaway || '',
-        url: `/experience/`,
-      })
-    })
-
-    return results
+    return [...STATIC_SEARCH_ITEMS, ...blogItems]
   }, [siteData])
 
-  const filteredItems = React.useMemo(() => {
+  const filteredItems = useMemo(() => {
     if (!query.trim()) return items.slice(0, 8)
     const q = query.toLowerCase()
-    return items.filter(item => 
-      (item.title && item.title.toLowerCase().includes(q)) ||
-      (item.description && item.description.toLowerCase().includes(q)) ||
-      (item.category && item.category.toLowerCase().includes(q)) ||
-      (item.type && item.type.toLowerCase().includes(q))
-    ).slice(0, 10)
+    return items
+      .filter(
+        (item) =>
+          item.title?.toLowerCase().includes(q) ||
+          item.description?.toLowerCase().includes(q) ||
+          item.category?.toLowerCase().includes(q) ||
+          item.type?.toLowerCase().includes(q)
+      )
+      .slice(0, 10)
   }, [items, query])
 
-  // Keyboard navigation
   useEffect(() => {
     if (!isOpen) return
     const handleKeyDown = (e) => {
@@ -126,11 +150,11 @@ export default function SearchModal({ isOpen, onClose, siteData }) {
       } else if (e.key === 'ArrowDown') {
         e.preventDefault()
         if (filteredItems.length === 0) return
-        setSelectedIndex(prev => (prev + 1) % filteredItems.length)
+        setSelectedIndex((prev) => (prev + 1) % filteredItems.length)
       } else if (e.key === 'ArrowUp') {
         e.preventDefault()
         if (filteredItems.length === 0) return
-        setSelectedIndex(prev => (prev - 1 + filteredItems.length) % filteredItems.length)
+        setSelectedIndex((prev) => (prev - 1 + filteredItems.length) % filteredItems.length)
       } else if (e.key === 'Enter' && filteredItems[selectedIndex]) {
         e.preventDefault()
         const selected = filteredItems[selectedIndex]
@@ -150,52 +174,58 @@ export default function SearchModal({ isOpen, onClose, siteData }) {
       className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-4 pb-6"
       role="dialog"
       aria-modal="true"
+      aria-label="Search site"
     >
-      {/* Backdrop */}
-      <div 
-        className="fixed inset-0 bg-slate-950/40 backdrop-blur-sm transition-opacity" 
+      <div
+        className="fixed inset-0 bg-black/50 backdrop-blur-xs"
         onClick={onClose}
       />
 
-      {/* Modal Card */}
-      <div className="relative w-full max-w-2xl bg-white border border-slate-200 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[80vh] z-10 text-slate-900">
-        
-        {/* Search Bar Input */}
-        <div className="flex items-center gap-3 px-5 py-4 border-b border-slate-200">
-          <SearchIcon className="w-5 h-5 text-signal-blue flex-shrink-0" />
+      <div className="relative w-full max-w-2xl bg-card border border-border rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[80vh] z-10 text-fg overscroll-contain">
+        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-border focus-within:ring-2 focus-within:ring-accent focus-within:ring-inset">
+          <Search className="w-4 h-4 text-accent flex-shrink-0" aria-hidden="true" />
+          <label htmlFor="site-search-input" className="sr-only">
+            Search pages, case studies, and articles
+          </label>
           <input
+            id="site-search-input"
             ref={inputRef}
             type="text"
             value={query}
-            onChange={e => {
+            onChange={(e) => {
               setQuery(e.target.value)
               setSelectedIndex(0)
             }}
-            placeholder="Search projects, thinking, tools, experience, resumes..."
-            className="w-full bg-transparent text-sm text-slate-900 placeholder-slate-400 focus:outline-none font-sans"
+            placeholder="Search deals, calculator, resume, or articles…"
+            className="w-full bg-transparent text-sm sm:text-base text-fg placeholder:text-muted-fg outline-none"
           />
           {query && (
-            <button 
+            <button
+              type="button"
               onClick={() => setQuery('')}
-              className="text-xs font-mono text-slate-400 hover:text-slate-900"
+              className="text-xs text-muted-fg hover:text-fg px-2 min-h-[44px] cursor-pointer"
             >
               Clear
             </button>
           )}
-          <kbd className="hidden sm:inline-block px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-[10px] font-mono text-slate-600">
-            ESC
-          </kbd>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close search"
+            className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-xl text-muted-fg hover:text-fg cursor-pointer"
+          >
+            <X className="w-4 h-4" aria-hidden="true" />
+          </button>
         </div>
 
-        {/* Results List */}
         <div className="flex-1 overflow-y-auto p-3 space-y-1">
           {filteredItems.length === 0 ? (
-            <div className="py-12 text-center space-y-2">
-              <p className="text-xs font-mono text-slate-500">
-                No matching systems found for "{query}"
+            <div className="py-12 text-center space-y-1.5">
+              <p className="text-sm text-fg">
+                No matching pages for &ldquo;{query}&rdquo;
               </p>
-              <p className="text-[11px] text-slate-400">
-                Try searching for SettleMyCar, Dark Kitchen, B2B sales, n8n, or Apollo
+              <p className="text-xs text-muted-fg">
+                Try KreedOn, CollegeDunia, Pipeline Math, Zoho CRM, or Resume.
               </p>
             </div>
           ) : (
@@ -204,54 +234,60 @@ export default function SearchModal({ isOpen, onClose, siteData }) {
               return (
                 <button
                   key={item.id}
+                  type="button"
                   onClick={() => {
                     onClose()
                     router.push(item.url)
                   }}
                   onMouseEnter={() => setSelectedIndex(idx)}
-                  className={`w-full text-left p-3.5 rounded-2xl transition-all flex items-start justify-between gap-3 ${
-                    isSelected 
-                      ? 'bg-signal-blue text-white shadow-xs' 
-                      : 'hover:bg-slate-50 text-slate-800'
+                  className={`w-full text-left p-3.5 rounded-xl transition-colors flex items-start justify-between gap-3 cursor-pointer ${
+                    isSelected
+                      ? 'bg-accent text-accent-fg'
+                      : 'hover:bg-bg text-fg'
                   }`}
                 >
                   <div className="space-y-1 min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className={`text-[10px] font-mono uppercase font-bold tracking-wider px-2 py-0.5 rounded ${
-                        isSelected 
-                          ? 'bg-white/20 text-white' 
-                          : 'bg-slate-100 border border-slate-200 text-signal-blue'
-                      }`}>
+                      <span
+                        className={`text-[11px] font-medium px-2 py-0.5 rounded ${
+                          isSelected
+                            ? 'bg-white/20 text-accent-fg'
+                            : 'bg-bg border border-border text-accent'
+                        }`}
+                      >
                         {item.badge}
                       </span>
-                      <span className="text-xs font-bold truncate">
+                      <span className="text-sm font-medium truncate">
                         {item.title}
                       </span>
                     </div>
                     {item.description && (
-                      <p className={`text-[11px] truncate ${
-                        isSelected ? 'text-white/80' : 'text-slate-500'
-                      }`}>
+                      <p
+                        className={`text-xs truncate ${
+                          isSelected ? 'opacity-90' : 'text-muted-fg'
+                        }`}
+                      >
                         {item.description}
                       </p>
                     )}
                   </div>
 
-                  <ArrowRight className={`w-3.5 h-3.5 flex-shrink-0 mt-1 ${
-                    isSelected ? 'text-white' : 'text-slate-400'
-                  }`} />
+                  <ArrowRight
+                    className={`w-4 h-4 flex-shrink-0 mt-1 ${
+                      isSelected ? 'text-accent-fg' : 'text-muted-fg'
+                    }`}
+                    aria-hidden="true"
+                  />
                 </button>
               )
             })
           )}
         </div>
 
-        {/* Footer shortcuts */}
-        <div className="px-5 py-3 border-t border-slate-100 flex items-center justify-between text-[11px] font-mono text-slate-500 bg-slate-50">
-          <span>Navigate with ↑ ↓ · Press Enter to inspect</span>
-          <span>{filteredItems.length} result(s)</span>
+        <div className="px-4 py-2.5 border-t border-border flex items-center justify-between text-xs text-muted-fg bg-bg">
+          <span>↑ ↓ to navigate · Enter to open · Esc to close</span>
+          <span className="tabular-nums">{filteredItems.length} results</span>
         </div>
-
       </div>
     </div>
   )

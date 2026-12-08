@@ -19,9 +19,9 @@ export async function getStaticProps() {
     props: {
       siteData,
       seoProps: {
-        title: nuvio.seo?.title || 'NUVIO: Private PDF Editing, Reimagined — Product Case Study | Vivek Dhoundiyal',
-        description: nuvio.seo?.description || 'Comprehensive product case study for NUVIO: private client-side PDF editing workspace.',
-        canonical: 'https://vivek-dhoundiyal-portfolio.pages.dev/work/nuvio/',
+        title: 'NUVIO (Paused Archive) · Vivek Dhoundiyal',
+        description: nuvio.seo?.description || 'Archived product case study for NUVIO (currently paused).',
+        canonical: 'https://vivekdhoundiyal.online/work/nuvio/',
       }
     }
   }
