@@ -9,6 +9,7 @@
     "preview": "astro preview",
     "test": "vitest run",
     "check:markers": "node scripts/check-markers.mjs",
+    "indexnow": "node scripts/ping-indexnow.mjs",
     "deploy": "wrangler pages deploy dist --project-name=vivek-dhoundiyal-portfolio"
   },
   "dependencies": {

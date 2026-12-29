@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const ROOT = process.cwd();
-const SCAN_DIRS = ['src'];
+const SCAN_DIRS = ['src', 'content-plan'];
 const IGNORE_FILES = new Set([path.join('src', 'lib', 'markers.ts')]);
 const MARKER_RE = /\[(ADD|MY STORY):\s*[^\]]+\]/g;
 const STRICT = process.argv.includes('--strict');
