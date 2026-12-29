@@ -1,0 +1,35 @@
+---
+import { ArrowRight, ArrowUpRight, Calendar } from '@lucide/astro';
+import { SITE } from '../../data/site';
+
+export interface Props {
+  toolHref?: string;
+  toolLabel?: string;
+}
+
+const { toolHref = '/tools/', toolLabel = 'Try free sales tools' } = Astro.props;
+---
+
+<aside class="my-10 rounded-2xl border border-line bg-surface p-6 md:p-8 shadow-xs">
+  <p class="font-mono text-xs uppercase tracking-wider text-accent-text">Work with Vivek</p>
+  <h3 class="mt-2 font-display text-xl font-bold text-ink">
+    Hiring for B2B sales, partnerships, or India GTM?
+  </h3>
+  <p class="mt-2 text-sm text-muted">
+    Book a 20-minute intro call directly or check my 30-second recruiter kit.
+  </p>
+  <div class="mt-5 flex flex-wrap gap-3">
+    <a href={SITE.bookingUrl} target="_blank" rel="noopener noreferrer" class="btn-primary">
+      <Calendar class="h-4 w-4" aria-hidden="true" />
+      <span>Book a 20-min call</span>
+      <ArrowUpRight class="h-4 w-4" aria-hidden="true" />
+    </a>
+    <a href="/hire/" class="btn-secondary">
+      <span>Hire me</span>
+      <ArrowRight class="h-4 w-4" aria-hidden="true" />
+    </a>
+    <a href={toolHref} class="btn-secondary">
+      <span>{toolLabel}</span>
+    </a>
+  </div>
+</aside>

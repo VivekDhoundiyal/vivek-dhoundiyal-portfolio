@@ -1,0 +1,30 @@
+---
+import { ArrowRight } from '@lucide/astro';
+
+export interface FaqItem {
+  q: string;
+  a: string;
+}
+
+export interface Props {
+  items: FaqItem[];
+  heading?: string;
+}
+
+const { items, heading = 'Frequently asked questions' } = Astro.props;
+---
+
+<section class="my-10">
+  <h2 class="font-display text-2xl font-bold text-ink">{heading}</h2>
+  <div class="mt-4 space-y-3">
+    {items.map((item) => (
+      <details class="bento-card group p-5">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-base font-semibold text-ink">
+          <span>{item.q}</span>
+          <ArrowRight class="h-4 w-4 shrink-0 text-muted transition-transform group-open:rotate-90" aria-hidden="true" />
+        </summary>
+        <p class="mt-3 text-sm leading-relaxed text-muted">{item.a}</p>
+      </details>
+    ))}
+  </div>
+</section>

@@ -48,7 +48,7 @@ const props = Astro.props;
 
     <Navigation />
 
-    <main id="main-content" tabindex="-1" class="flex-1 focus:outline-none">
+    <main id="main-content" tabindex="-1" class="flex-1 focus:outline-none" data-pagefind-body>
       <slot />
     </main>
 
@@ -163,6 +163,7 @@ const props = Astro.props;
           if (!searchDialog) return;
           if (!searchDialog.open) searchDialog.showModal();
           setTimeout(() => searchInput?.focus(), 10);
+          window.dispatchEvent(new CustomEvent('vd:search-open'));
         }
 
         if (searchTrigger && !searchTrigger.dataset.bound) {

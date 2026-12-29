@@ -1,0 +1,151 @@
+---
+import { getCollection } from 'astro:content';
+import { ArrowLeft, ArrowRight, Calculator } from '@lucide/astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { PILLAR_LIST, type PillarSlug } from '../../data/pillars';
+import { SITE } from '../../data/site';
+
+export function getStaticPaths() {
+  return PILLAR_LIST.map((pillar) => ({
+    params: { pillar: pillar.slug },
+    props: { pillar },
+  }));
+}
+
+interface Props {
+  pillar: (typeof PILLAR_LIST)[number];
+}
+
+const { pillar } = Astro.props;
+
+const posts = (
+  await getCollection('blog', ({ data }) => !data.draft && data.pillar === (pillar.slug as PillarSlug))
+).sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
+
+const HUB_INTROS: Record<PillarSlug, string[]> = {
+  'selling-into-india': [
+    'India looks straightforward from a US or European GTM spreadsheet until your first five enterprise deals stall inside procurement or WhatsApp threads. Buyer budgets exist, engineering and talent teams are global-ready, and software adoption across SaaS, fintech, edtech, and EOR is growing steadily. What trips international teams up is assuming US outbound scripts, standard annual upfront pricing, and email-only follow-ups translate cleanly.',
+    'Indian B2B buyers buy differently across four checkpoints: pricing perception, procurement committees, channel trust, and communication channels. Mid-market founders often expect quarterly or flexible milestone billing before committing to full annual USD contracts. Enterprise universities and regulated businesses route vendor sign-off through finance, legal, and founder offices in parallel, which stretches timelines unless an internal champion drives the file across desks.',
+    'Channel partners and local advisors often shorten the first six months in market. When you sell through trusted agencies, regional implementation partners, or India-based commercial leads who already have stakeholder access, you bypass months of cold domain skepticism. Meanwhile, day-to-day deal momentum frequently moves off formal email threads into WhatsApp check-ins—without replacing the CRM audit trail needed for accurate forecasting.',
+    'This topic hub brings together field playbooks built from selling into Indian universities, agencies, corporate brands, and retail networks—paired with our interactive time-zone planner so global teams can collaborate smoothly with Delhi-based sales talent.',
+  ],
+  'sponsorships-partnerships': [
+    'Paid acquisition gets crowded fast, and enterprise outbound slows down when every buyer inbox receives fifty identical templates a week. Strategic sponsorships and channel partnerships work because you partner with trusted creators, publishers, or service providers who already hold the buyer’s attention.',
+    'In creator media and sports sponsorships—from 9M+ subscriber YouTube channels to niche digital publishers—deals fail when sellers pitch raw impressions instead of business outcomes. Corporate brand heads and media buying agencies evaluate partnerships on three questions: Does this audience overlap cleanly with our target customer? What exact deliverables are included with dates and usage rights? And what happens after the campaign goes live?',
+    'Strong partnership managers remove ambiguity before pricing ever hits the table. They structure crisp three-tier proposals, define approval turnaround SLAs, prevent mismatched expectations between creative teams and commercial buyers, and turn single test campaigns into multi-quarter retainers through transparent post-campaign reporting.',
+    'Below you will find practical guides on structuring B2B distribution agreements, building repeatable sponsorship proposals, and running partner pipelines that actually convert—alongside the free Sponsorship Proposal Builder.',
+  ],
+  'b2b-pipeline': [
+    'When quarterly revenue depends on individual heroics or unpredictable inbound spikes, every leadership review turns into guesswork. Predictable B2B pipeline starts with math before messaging: knowing how many closed deals your quota requires, your historical win rate, your meeting-to-opportunity conversion, and the exact number of target accounts your desk must open each month.',
+    'Once the math is clear, quality depends on account selection and qualification discipline. Broad industry lists ("software companies in North America") guarantee low reply rates and weak discovery calls. Pairing firmographic filters with concrete buying triggers—new funding, leadership transitions, hiring bursts, or seasonal campaign windows—immediately raises conversation quality.',
+    'Good discovery qualifies out bad-fit deals early. Confirming economic pain, speaking directly with decision makers or coaching a true champion, and verifying a real timeline saves weeks of chasing stalled proposals. After discovery, consistent multi-channel follow-ups across email, LinkedIn, and short tailored summaries keep deals moving without annoying busy buyers.',
+    'Explore the playbooks in this cluster along with the free Pipeline Math Calculator to turn annual targets into weekly outbound actions.',
+  ],
+  'remote-career-india': [
+    'More US, European, and APAC companies now hire commercial talent globally—through Employer of Record platforms like Deel, Remote, and Multiplier or direct contractor agreements—yet most Indian B2B candidates still lose international interviews on basics they can control.',
+    'Global hiring managers evaluating a candidate in Delhi usually worry about three practical things: time-zone overlap for live customer and team calls, clear written English for async updates and CRM hygiene, and familiarity with international outbound tools and compliance setups. When your portfolio and application address those three questions in the first 30 seconds, geography stops being a risk and becomes an advantage.',
+    'India’s IST (UTC+5:30) schedule offers full-day collaboration with Europe and APAC plus clean evening overlap with US mornings. Candidates who document how they work asynchronously—written Loom summaries, clean Zoho or HubSpot notes, transparent pipeline reporting, and flexible call windows—consistently outperform applicants who treat remote work as an afterthought.',
+    'This hub gathers practical guides on remote collaboration, EOR vs contractor hiring mechanics, and positioning B2B sales experience for global teams.',
+  ],
+};
+
+const collectionSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: `${pillar.title} · Vivek Dhoundiyal`,
+  url: `${SITE.url}/topics/${pillar.slug}/`,
+  description: pillar.description,
+};
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Writing', item: `${SITE.url}/blog/` },
+    { '@type': 'ListItem', position: 3, name: pillar.title, item: `${SITE.url}/topics/${pillar.slug}/` },
+  ],
+};
+---
+
+<BaseLayout
+  title={`${pillar.title} · Topic Hub`}
+  description={pillar.description}
+  ogImage={`/og/pillar-${pillar.slug}.png`}
+  jsonLd={[collectionSchema, breadcrumbSchema]}
+>
+  <section class="section-pad">
+    <div class="container-editorial max-w-4xl">
+      <a href="/blog/" class="editorial-link font-mono text-xs uppercase tracking-wider text-muted">
+        <ArrowLeft class="h-3.5 w-3.5" aria-hidden="true" />
+        <span>All writing</span>
+      </a>
+
+      <p class="mt-6 font-mono text-xs uppercase tracking-wider text-accent-text">Topic Hub</p>
+      <h1 class="mt-2 text-ink">{pillar.title}</h1>
+      <p class="mt-4 text-lg text-muted">{pillar.description}</p>
+
+      <div class="prose-editorial mt-8 border-t border-line pt-8">
+        {HUB_INTROS[pillar.slug].map((para) => (
+          <p>{para}</p>
+        ))}
+      </div>
+
+      <!-- Recommended Tool -->
+      <div class="mt-10 bento-card flex flex-wrap items-center justify-between gap-4 p-6">
+        <div class="flex items-center gap-3">
+          <Calculator class="h-5 w-5 text-accent-text" aria-hidden="true" />
+          <div>
+            <p class="font-mono text-xs uppercase tracking-wider text-muted">Recommended free tool</p>
+            <p class="font-display text-lg font-bold text-ink">{pillar.recommendedTool.label}</p>
+          </div>
+        </div>
+        <a href={pillar.recommendedTool.href} class="btn-primary">
+          <span>Open tool</span>
+          <ArrowRight class="h-4 w-4" aria-hidden="true" />
+        </a>
+      </div>
+
+      <!-- Posts in Pillar -->
+      <div class="mt-12 border-t border-line pt-10">
+        <h2 class="font-display text-2xl font-bold text-ink">
+          Published articles in {pillar.shortLabel}
+        </h2>
+
+        {posts.length > 0 ? (
+          <div class="mt-6 grid gap-6 md:grid-cols-2">
+            {posts.map((post) => (
+              <a
+                href={`/blog/${post.id}/`}
+                class="bento-card group flex flex-col justify-between p-6 hover:border-accent"
+              >
+                <div>
+                  <p class="font-mono text-xs text-muted tabular-nums">
+                    {post.data.pubDate.toLocaleDateString('en-US', {
+                      year: 'numeric',
+                      month: 'short',
+                      day: 'numeric',
+                    })}
+                    {post.data.readingTime ? ` · ${post.data.readingTime}` : ''}
+                  </p>
+                  <h3 class="mt-2 font-display text-xl font-bold text-ink">{post.data.title}</h3>
+                  <p class="mt-2 text-sm text-muted">{post.data.description}</p>
+                </div>
+                <span class="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-ink">
+                  <span>Read</span>
+                  <ArrowRight class="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                </span>
+              </a>
+            ))}
+          </div>
+        ) : (
+          <div class="mt-6 bento-card p-6 text-sm text-muted">
+            New field playbooks in this pillar are currently in editorial review. Browse{' '}
+            <a href="/blog/" class="editorial-link text-accent-text">all published articles</a> or
+            explore <a href={pillar.recommendedTool.href} class="editorial-link text-accent-text">{pillar.recommendedTool.label}</a>.
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

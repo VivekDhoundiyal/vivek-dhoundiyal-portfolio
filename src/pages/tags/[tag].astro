@@ -1,0 +1,61 @@
+---
+import { getCollection } from 'astro:content';
+import { ArrowLeft, ArrowRight } from '@lucide/astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { PILLARS } from '../../data/pillars';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', ({ data }) => !data.draft);
+  const tagMap = new Map<string, { label: string; posts: typeof posts }>();
+
+  for (const post of posts) {
+    for (const tag of post.data.tags) {
+      const slug = tag.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      if (!slug) continue;
+      if (!tagMap.has(slug)) {
+        tagMap.set(slug, { label: tag, posts: [] });
+      }
+      tagMap.get(slug)!.posts.push(post);
+    }
+  }
+
+  return Array.from(tagMap.entries()).map(([slug, data]) => ({
+    params: { tag: slug },
+    props: { label: data.label, posts: data.posts },
+  }));
+}
+
+const { label, posts } = Astro.props;
+---
+
+<BaseLayout
+  title={`Tag: ${label}`}
+  description={`Articles tagged with ${label} on Vivek Dhoundiyal's writing archive.`}
+  noindex={true}
+>
+  <section class="section-pad">
+    <div class="container-editorial max-w-4xl">
+      <a href="/blog/" class="editorial-link font-mono text-xs uppercase tracking-wider text-muted">
+        <ArrowLeft class="h-3.5 w-3.5" aria-hidden="true" />
+        <span>Back to writing</span>
+      </a>
+      <h1 class="mt-4 text-ink">Tag: #{label}</h1>
+
+      <div class="mt-8 grid gap-6 md:grid-cols-2">
+        {posts.map((post) => (
+          <a href={`/blog/${post.id}/`} class="bento-card flex flex-col justify-between p-6 hover:border-accent">
+            <div>
+              <p class="font-mono text-xs text-accent-text">{PILLARS[post.data.pillar].shortLabel}</p>
+              <h2 class="mt-2 font-display text-xl font-bold text-ink">{post.data.title}</h2>
+              <p class="mt-2 text-sm text-muted">{post.data.description}</p>
+            </div>
+            <span class="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-ink">
+              <span>Read</span>
+              <ArrowRight class="h-4 w-4" aria-hidden="true" />
+            </span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

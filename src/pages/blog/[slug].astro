@@ -1,0 +1,59 @@
+---
+import { getCollection, render } from 'astro:content';
+import BlogPostLayout from '../../layouts/BlogPostLayout.astro';
+import Callout from '../../components/mdx/Callout.astro';
+import KeyTakeaways from '../../components/mdx/KeyTakeaways.astro';
+import ComparisonTable from '../../components/mdx/ComparisonTable.astro';
+import FAQ from '../../components/mdx/FAQ.astro';
+import PostCta from '../../components/mdx/PostCta.astro';
+import MyStory from '../../components/mdx/MyStory.astro';
+
+export async function getStaticPaths() {
+  const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+    (a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime()
+  );
+
+  return posts.map((post, idx) => {
+    const related = posts
+      .filter((p) => p.id !== post.id)
+      .sort((a, b) => {
+        const aSame = a.data.pillar === post.data.pillar ? 1 : 0;
+        const bSame = b.data.pillar === post.data.pillar ? 1 : 0;
+        return bSame - aSame;
+      })
+      .slice(0, 3);
+
+    return {
+      params: { slug: post.id },
+      props: {
+        post,
+        relatedPosts: related,
+        prevPost: idx < posts.length - 1 ? posts[idx + 1] : undefined,
+        nextPost: idx > 0 ? posts[idx - 1] : undefined,
+      },
+    };
+  });
+}
+
+const { post, relatedPosts, prevPost, nextPost } = Astro.props;
+const { Content, headings } = await render(post);
+---
+
+<BlogPostLayout
+  post={post}
+  headings={headings}
+  relatedPosts={relatedPosts}
+  prevPost={prevPost}
+  nextPost={nextPost}
+>
+  <Content
+    components={{
+      Callout,
+      KeyTakeaways,
+      ComparisonTable,
+      FAQ,
+      PostCta,
+      MyStory,
+    }}
+  />
+</BlogPostLayout>

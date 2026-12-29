@@ -159,10 +159,11 @@ function isActive(href: string): boolean {
   </div>
 </div>
 
-<!-- Command Search Dialog (Pagefind wired in Phase 4) -->
+<!-- Command Search Dialog (Pagefind wired) -->
 <dialog
   id="search-dialog"
   aria-label="Search site"
+  data-pagefind-ignore
   class="m-auto w-[min(92vw,38rem)] rounded-2xl border border-line bg-surface p-0 text-ink shadow-2xl backdrop:bg-black/50 backdrop:backdrop-blur-xs"
 >
   <div class="flex items-center gap-3 border-b border-line px-4 py-3">
@@ -185,7 +186,7 @@ function isActive(href: string): boolean {
       Esc
     </button>
   </div>
-  <div id="search-results" class="max-h-[60vh] overflow-y-auto p-4 text-sm">
+  <div id="search-results" aria-live="polite" class="max-h-[60vh] overflow-y-auto p-4 text-sm">
     <p class="mb-3 font-mono text-xs uppercase tracking-wider text-muted">Quick jump</p>
     <ul class="grid gap-1.5 sm:grid-cols-2">
       <li><a href="/hire/" class="flex min-h-[44px] items-center justify-between rounded-lg px-3 hover:bg-paper"><span>Hire me · 30-sec kit</span><ArrowUpRight class="h-4 w-4 text-muted" aria-hidden="true" /></a></li>
@@ -195,3 +196,85 @@ function isActive(href: string): boolean {
     </ul>
   </div>
 </dialog>
+
+<script>
+  let pagefindApi: { search: (q: string) => Promise<{ results: Array<{ data: () => Promise<{ url: string; meta: { title?: string }; excerpt: string }> }> }> } | null = null;
+  let defaultHtml = '';
+
+  async function ensurePagefind() {
+    if (pagefindApi) return pagefindApi;
+    try {
+      const pfPath = '/pagefind/pagefind.js';
+      const mod = await import(/* @vite-ignore */ pfPath);
+      if (mod?.init) await mod.init();
+      pagefindApi = mod;
+    } catch {
+      pagefindApi = null;
+    }
+    return pagefindApi;
+  }
+
+  function escapeHtml(str: string): string {
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function wirePagefindSearch() {
+    const input = document.getElementById('site-search-input') as HTMLInputElement | null;
+    const resultsBox = document.getElementById('search-results');
+    const dialog = document.getElementById('search-dialog') as HTMLDialogElement | null;
+    if (!input || !resultsBox || input.dataset.pfBound) return;
+    input.dataset.pfBound = '1';
+    if (!defaultHtml) defaultHtml = resultsBox.innerHTML;
+
+    window.addEventListener('vd:search-open', () => {
+      ensurePagefind();
+    });
+
+    let debounceTimer: number | undefined;
+    input.addEventListener('input', () => {
+      const query = input.value.trim();
+      if (debounceTimer) window.clearTimeout(debounceTimer);
+      if (!query) {
+        resultsBox.innerHTML = defaultHtml;
+        return;
+      }
+
+      debounceTimer = window.setTimeout(async () => {
+        const pf = await ensurePagefind();
+        if (!pf) {
+          resultsBox.innerHTML =
+            '<p class="text-muted">Search index builds with production builds (<code>npm run build</code>).</p>';
+          return;
+        }
+        const search = await pf.search(query);
+        const top = await Promise.all(search.results.slice(0, 8).map((r) => r.data()));
+        if (!top.length) {
+          resultsBox.innerHTML = `<p class="text-muted">No results for “${escapeHtml(query)}”.</p>`;
+          return;
+        }
+        resultsBox.innerHTML = `<ul class="space-y-2">${top
+          .map(
+            (item) => `
+          <li>
+            <a href="${escapeHtml(item.url)}" class="block rounded-xl border border-line bg-paper p-3 hover:border-accent">
+              <p class="font-display text-sm font-semibold text-ink">${escapeHtml(item.meta?.title || item.url)}</p>
+              <p class="mt-1 text-xs text-muted line-clamp-2">${item.excerpt}</p>
+            </a>
+          </li>`
+          )
+          .join('')}</ul>`;
+
+        resultsBox.querySelectorAll('a').forEach((a) => {
+          a.addEventListener('click', () => dialog?.close());
+        });
+      }, 140);
+    });
+  }
+
+  wirePagefindSearch();
+  document.addEventListener('astro:page-load', wirePagefindSearch);
+</script>

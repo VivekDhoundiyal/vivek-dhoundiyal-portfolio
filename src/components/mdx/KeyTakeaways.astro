@@ -1,0 +1,27 @@
+---
+import { CircleCheck } from '@lucide/astro';
+
+export interface Props {
+  items?: string[];
+  title?: string;
+}
+
+const { items = [], title = 'Key takeaways' } = Astro.props;
+---
+
+{items.length > 0 && (
+  <aside
+    aria-label={title}
+    class="my-8 rounded-2xl border border-line bg-surface p-6 shadow-xs"
+  >
+    <p class="font-mono text-xs uppercase tracking-wider text-accent-text">{title}</p>
+    <ul class="mt-4 space-y-2.5 text-sm leading-relaxed text-ink">
+      {items.map((item) => (
+        <li class="flex items-start gap-2.5">
+          <CircleCheck class="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden="true" />
+          <span>{item}</span>
+        </li>
+      ))}
+    </ul>
+  </aside>
+)}

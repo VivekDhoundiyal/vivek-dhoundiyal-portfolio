@@ -1,0 +1,445 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Calendar, Check, Copy, Share2 } from '@lucide/astro';
+
+import vivekPortrait from '../assets/vivek-portrait.png';
+import BaseLayout from './BaseLayout.astro';
+import KeyTakeaways from '../components/mdx/KeyTakeaways.astro';
+import NewsletterForm from '../components/NewsletterForm.astro';
+import { PILLARS } from '../data/pillars';
+import { SITE } from '../data/site';
+
+export interface HeadingItem {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+export interface Props {
+  post: CollectionEntry<'blog'>;
+  headings: HeadingItem[];
+  relatedPosts: CollectionEntry<'blog'>[];
+  prevPost?: CollectionEntry<'blog'>;
+  nextPost?: CollectionEntry<'blog'>;
+}
+
+const { post, headings, relatedPosts, prevPost, nextPost } = Astro.props;
+const { data, id: slug } = post;
+const pillarInfo = PILLARS[data.pillar];
+
+const postUrl = `${SITE.url}/blog/${slug}/`;
+const ogPath = `/og/blog/${slug}.png`;
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+
+const linkedinShareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(postUrl)}`;
+const xShareUrl = `https://x.com/intent/tweet?url=${encodeURIComponent(postUrl)}&text=${encodeURIComponent(data.title)}`;
+
+const blogPostingSchema: Record<string, unknown> = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: data.title,
+  description: data.description,
+  datePublished: data.pubDate.toISOString(),
+  dateModified: (data.updatedDate ?? data.pubDate).toISOString(),
+  url: postUrl,
+  mainEntityOfPage: postUrl,
+  image: `${SITE.url}${ogPath}`,
+  keywords: [data.primaryKeyword, ...data.tags].join(', '),
+  author: {
+    '@type': 'Person',
+    name: SITE.name,
+    url: SITE.url,
+    sameAs: [SITE.social.linkedin, SITE.social.x],
+  },
+  publisher: {
+    '@type': 'Person',
+    name: SITE.name,
+    url: SITE.url,
+  },
+};
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Writing', item: `${SITE.url}/blog/` },
+    {
+      '@type': 'ListItem',
+      position: 3,
+      name: pillarInfo.title,
+      item: `${SITE.url}/topics/${data.pillar}/`,
+    },
+    { '@type': 'ListItem', position: 4, name: data.title, item: postUrl },
+  ],
+};
+
+const schemas: Record<string, unknown>[] = [blogPostingSchema, breadcrumbSchema];
+
+if (data.faq && data.faq.length > 0) {
+  schemas.push({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: data.faq.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  });
+}
+---
+
+<BaseLayout
+  title={data.seoTitle || data.title}
+  description={data.description}
+  canonicalPath={`/blog/${slug}/`}
+  ogImage={ogPath}
+  ogType="article"
+  noindex={data.draft}
+  publishedTime={data.pubDate.toISOString()}
+  modifiedTime={(data.updatedDate ?? data.pubDate).toISOString()}
+  jsonLd={schemas}
+>
+  <!-- Reading progress bar -->
+  <div
+    aria-hidden="true"
+    class="fixed top-16 left-0 z-40 h-0.5 w-full bg-transparent pointer-events-none"
+  >
+    <div
+      id="reading-progress-bar"
+      class="h-full w-full origin-left scale-x-0 bg-accent transition-transform duration-75"
+    ></div>
+  </div>
+
+  <article class="py-10 md:py-16">
+    <div class="container-editorial max-w-6xl">
+      <!-- Breadcrumbs -->
+      <nav aria-label="Breadcrumb" class="font-mono text-xs text-muted">
+        <ol class="flex flex-wrap items-center gap-2">
+          <li><a href="/" class="hover:text-ink">Home</a></li>
+          <li aria-hidden="true">/</li>
+          <li><a href="/blog/" class="hover:text-ink">Writing</a></li>
+          <li aria-hidden="true">/</li>
+          <li>
+            <a href={`/topics/${data.pillar}/`} class="text-accent-text hover:underline">
+              {pillarInfo.shortLabel}
+            </a>
+          </li>
+        </ol>
+      </nav>
+
+      <!-- Header -->
+      <header class="mt-6 max-w-4xl">
+        <div class="flex flex-wrap items-center gap-3 font-mono text-xs text-muted">
+          <a
+            href={`/topics/${data.pillar}/`}
+            class="rounded-full bg-accent-soft px-3 py-1 font-medium text-accent-text"
+          >
+            {pillarInfo.title}
+          </a>
+          <time datetime={data.pubDate.toISOString()}>
+            Published {data.pubDate.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}
+          </time>
+          {data.updatedDate && (
+            <>
+              <span aria-hidden="true">·</span>
+              <time datetime={data.updatedDate.toISOString()}>
+                Updated {data.updatedDate.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}
+              </time>
+            </>
+          )}
+          {data.readingTime && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>{data.readingTime}</span>
+            </>
+          )}
+        </div>
+
+        <h1 class="mt-4 text-3xl font-bold text-ink md:text-5xl">
+          {data.title}
+        </h1>
+        <p class="mt-4 text-lg text-muted">{data.description}</p>
+
+        <div class="mt-6 overflow-hidden rounded-2xl border border-line bg-surface">
+          <img
+            src={ogPath}
+            alt={data.coverAlt || data.title}
+            width="1200"
+            height="630"
+            loading="eager"
+            transition:name={`post-cover-${slug}`}
+            class="aspect-[1200/630] w-full object-cover"
+          />
+        </div>
+      </header>
+
+      <!-- Content + Sticky Desktop TOC -->
+      <div class="mt-10 grid items-start gap-12 lg:grid-cols-12">
+        <div class="lg:col-span-8 min-w-0">
+          {data.keyTakeaways && data.keyTakeaways.length > 0 && (
+            <KeyTakeaways items={data.keyTakeaways} />
+          )}
+
+          <div class="prose-editorial" id="article-content">
+            <slot />
+          </div>
+
+          <!-- Tags -->
+          {data.tags.length > 0 && (
+            <div class="mt-10 flex flex-wrap items-center gap-2 border-t border-line pt-6">
+              <span class="font-mono text-xs uppercase tracking-wider text-muted mr-1">Tags:</span>
+              {data.tags.map((tag) => (
+                <a
+                  href={`/tags/${tag.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}/`}
+                  class="rounded-full border border-line bg-surface px-3 py-1 font-mono text-xs text-muted hover:border-accent hover:text-ink"
+                >
+                  #{tag}
+                </a>
+              ))}
+            </div>
+          )}
+
+          <!-- Share Links (plain URLs, zero third-party scripts) -->
+          <div class="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-surface p-5">
+            <span class="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-muted">
+              <Share2 class="h-4 w-4 text-accent-text" aria-hidden="true" />
+              <span>Share this playbook</span>
+            </span>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <a
+                href={linkedinShareUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-secondary min-h-[38px] px-3 py-1.5 text-xs"
+              >
+                <span>LinkedIn</span>
+                <ArrowUpRight class="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+              <a
+                href={xShareUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-secondary min-h-[38px] px-3 py-1.5 text-xs"
+              >
+                <span>X / Twitter</span>
+                <ArrowUpRight class="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+              <button
+                type="button"
+                data-copy-link={postUrl}
+                class="btn-secondary min-h-[38px] px-3 py-1.5 text-xs"
+              >
+                <Copy class="h-3.5 w-3.5" data-copy-icon aria-hidden="true" />
+                <Check class="hidden h-3.5 w-3.5 text-success" data-check-icon aria-hidden="true" />
+                <span data-copy-label>Copy URL</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Author Box (required on every post: 64px circle photo, role, one-line proof, LinkedIn) -->
+          <aside class="mt-8 bento-card flex flex-col gap-5 p-6 sm:flex-row sm:items-center">
+            <Image
+              src={vivekPortrait}
+              alt={SITE.photoAlt}
+              width={128}
+              height={128}
+              format="webp"
+              class="h-16 w-16 shrink-0 rounded-full border border-line object-cover object-[50%_25%]"
+            />
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <p class="font-display text-lg font-bold text-ink">{SITE.name}</p>
+                <a
+                  href={SITE.social.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="editorial-link font-mono text-xs text-accent-text"
+                >
+                  <span>LinkedIn</span>
+                  <ArrowUpRight class="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              </div>
+              <p class="mt-0.5 text-xs font-mono text-muted">
+                B2B Sales &amp; Partnerships · Delhi, India (Remote)
+              </p>
+              <p class="mt-2 text-sm text-muted">
+                8+ years selling to universities, brands, and agencies, and building three ventures
+                from scratch. Closed 20+ brand engagements at KreedOn and sponsorships for a 9M+
+                subscriber YouTube channel at SuperSurge.
+              </p>
+            </div>
+          </aside>
+
+          <!-- Prev / Next -->
+          {(prevPost || nextPost) && (
+            <nav aria-label="Post navigation" class="mt-8 grid gap-4 sm:grid-cols-2">
+              {prevPost ? (
+                <a href={`/blog/${prevPost.id}/`} class="bento-card p-5 hover:border-accent">
+                  <span class="inline-flex items-center gap-1 font-mono text-xs text-muted">
+                    <ArrowLeft class="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Previous</span>
+                  </span>
+                  <p class="mt-2 font-display text-base font-semibold text-ink">
+                    {prevPost.data.title}
+                  </p>
+                </a>
+              ) : (
+                <div />
+              )}
+              {nextPost && (
+                <a href={`/blog/${nextPost.id}/`} class="bento-card p-5 text-right hover:border-accent">
+                  <span class="inline-flex items-center justify-end gap-1 font-mono text-xs text-muted">
+                    <span>Next</span>
+                    <ArrowRight class="h-3.5 w-3.5" aria-hidden="true" />
+                  </span>
+                  <p class="mt-2 font-display text-base font-semibold text-ink">
+                    {nextPost.data.title}
+                  </p>
+                </a>
+              )}
+            </nav>
+          )}
+
+          <!-- Newsletter CTA -->
+          <div class="mt-10">
+            <NewsletterForm sourcePage={`/blog/${slug}/`} compact />
+          </div>
+        </div>
+
+        <!-- Sticky Desktop Sidebar: TOC + Hire CTA -->
+        <aside class="lg:col-span-4 space-y-6 lg:sticky lg:top-24">
+          {tocHeadings.length > 0 && (
+            <nav
+              aria-label="Table of contents"
+              class="bento-card p-5"
+              data-toc-nav
+            >
+              <p class="font-mono text-xs uppercase tracking-wider text-muted">On this page</p>
+              <ul class="mt-3 space-y-2 text-sm">
+                {tocHeadings.map((h) => (
+                  <li class:list={[h.depth === 3 && 'pl-3']}>
+                    <a
+                      href={`#${h.slug}`}
+                      data-toc-link={h.slug}
+                      class="block py-0.5 text-muted transition-colors hover:text-ink"
+                    >
+                      {h.text}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
+
+          <div class="bento-card p-5">
+            <p class="font-mono text-xs uppercase tracking-wider text-accent-text">
+              Hiring?
+            </p>
+            <p class="mt-2 font-display text-base font-bold text-ink">
+              Looking for a remote B2B seller or partnerships lead?
+            </p>
+            <div class="mt-4 flex flex-col gap-2">
+              <a
+                href={SITE.bookingUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-primary w-full"
+              >
+                <Calendar class="h-4 w-4" aria-hidden="true" />
+                <span>Book a 20-min call</span>
+              </a>
+              <a href="/hire/" class="btn-secondary w-full">
+                <span>View 30-sec hiring kit</span>
+              </a>
+            </div>
+          </div>
+
+          {relatedPosts.length > 0 && (
+            <div class="bento-card p-5">
+              <p class="font-mono text-xs uppercase tracking-wider text-muted">Related reading</p>
+              <ul class="mt-3 space-y-3">
+                {relatedPosts.map((rp) => (
+                  <li>
+                    <a
+                      href={`/blog/${rp.id}/`}
+                      class="block text-sm font-medium text-ink hover:text-accent-text"
+                    >
+                      {rp.data.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </aside>
+      </div>
+    </div>
+  </article>
+
+  <script>
+    function initArticleChrome() {
+      const bar = document.getElementById('reading-progress-bar');
+      const content = document.getElementById('article-content');
+      if (bar && content) {
+        const updateBar = () => {
+          const rect = content.getBoundingClientRect();
+          const total = Math.max(content.offsetHeight - window.innerHeight * 0.5, 1);
+          const progressed = Math.min(Math.max(-rect.top, 0), total);
+          bar.style.transform = `scaleX(${(progressed / total).toFixed(4)})`;
+        };
+        updateBar();
+        window.addEventListener('scroll', updateBar, { passive: true });
+      }
+
+      // Scroll-spy for TOC
+      const tocLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
+      const headingEls = tocLinks
+        .map((a) => document.getElementById(a.dataset.tocLink || ''))
+        .filter((el): el is HTMLElement => Boolean(el));
+
+      if (headingEls.length && 'IntersectionObserver' in window) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            const visible = entries.find((e) => e.isIntersecting);
+            if (!visible) return;
+            tocLinks.forEach((l) => {
+              const match = l.dataset.tocLink === visible.target.id;
+              l.classList.toggle('text-accent-text', match);
+              l.classList.toggle('font-medium', match);
+              l.classList.toggle('text-muted', !match);
+            });
+          },
+          { rootMargin: '-96px 0px -65% 0px' }
+        );
+        headingEls.forEach((h) => io.observe(h));
+      }
+
+      // Copy link button
+      document.querySelectorAll<HTMLButtonElement>('[data-copy-link]').forEach((btn) => {
+        if (btn.dataset.bound) return;
+        btn.dataset.bound = '1';
+        btn.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(btn.dataset.copyLink || window.location.href);
+          } catch {}
+          const c = btn.querySelector('[data-copy-icon]');
+          const ch = btn.querySelector('[data-check-icon]');
+          const lbl = btn.querySelector('[data-copy-label]');
+          c?.classList.add('hidden');
+          ch?.classList.remove('hidden');
+          if (lbl) lbl.textContent = 'Copied';
+          window.setTimeout(() => {
+            c?.classList.remove('hidden');
+            ch?.classList.add('hidden');
+            if (lbl) lbl.textContent = 'Copy URL';
+          }, 2000);
+        });
+      });
+    }
+
+    initArticleChrome();
+    document.addEventListener('astro:page-load', initArticleChrome);
+  </script>
+</BaseLayout>
