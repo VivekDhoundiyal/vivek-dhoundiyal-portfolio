@@ -41,10 +41,9 @@ export function initHomeAnimations() {
     if (heroHeadline) {
       const split = new SplitText(heroHeadline, { type: 'lines', mask: 'lines' });
       heroTl.from(split.lines, {
-        yPercent: 105,
-        opacity: 0,
-        duration: 0.8,
-        stagger: 0.08,
+        yPercent: 100,
+        duration: 0.55,
+        stagger: 0.05,
         clearProps: 'transform',
       });
     }
@@ -53,13 +52,13 @@ export function initHomeAnimations() {
       heroTl.from(
         heroItems,
         {
-          y: 16,
+          y: 12,
           opacity: 0,
-          duration: 0.5,
-          stagger: 0.06,
-          clearProps: 'transform',
+          duration: 0.35,
+          stagger: 0.04,
+          clearProps: 'transform,opacity',
         },
-        '-=0.45'
+        0.12
       );
     }
 
@@ -74,15 +73,15 @@ export function initHomeAnimations() {
         tl.fromTo(
           flowLines,
           { drawSVG: '0%' },
-          { drawSVG: '100%', duration: 0.65, stagger: 0.16, ease: 'power2.out' }
+          { drawSVG: '100%', duration: 0.45, stagger: 0.1, ease: 'power2.out' }
         );
       }
       if (flowDots.length) {
         tl.fromTo(
           flowDots,
           { scale: 0, opacity: 0, transformOrigin: 'center center' },
-          { scale: 1, opacity: 1, duration: 0.35, stagger: 0.15, ease: 'back.out(2)' },
-          '-=0.45'
+          { scale: 1, opacity: 1, duration: 0.25, stagger: 0.1, ease: 'back.out(2)' },
+          '-=0.35'
         );
       }
       return tl;
@@ -90,7 +89,7 @@ export function initHomeAnimations() {
 
     if (flowLines.length) {
       dealFlowTl = buildDealFlowTimeline();
-      heroTl.add(dealFlowTl, '-=0.25');
+      heroTl.add(dealFlowTl, 0.2);
 
       const replay = () => {
         dealFlowTl?.restart();

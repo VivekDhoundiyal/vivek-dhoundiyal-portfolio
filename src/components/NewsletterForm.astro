@@ -63,10 +63,8 @@ const formId = `newsletter-form-${Math.random().toString(36).slice(2, 7)}`;
     </div>
 
     <div
-      class="cf-turnstile pt-1"
+      class="cf-turnstile-mount pt-1"
       data-sitekey={siteKey}
-      data-mode="managed"
-      data-theme="auto"
     ></div>
 
     <p
@@ -77,17 +75,49 @@ const formId = `newsletter-form-${Math.random().toString(36).slice(2, 7)}`;
   </form>
 </div>
 
-<script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 <script>
-  function syncTurnstileTheme() {
+  declare global {
+    interface Window {
+      turnstile?: {
+        render: (
+          el: HTMLElement,
+          opts: { sitekey: string; theme: 'light' | 'dark'; appearance?: string; 'error-callback'?: () => boolean }
+        ) => string;
+      };
+    }
+  }
+
+  function renderTurnstileWidgets() {
     const isDark = document.documentElement.classList.contains('dark');
-    document.querySelectorAll('.cf-turnstile').forEach((el) => {
-      el.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    const isLocal =
+      window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+
+    document.querySelectorAll<HTMLElement>('.cf-turnstile-mount').forEach((el) => {
+      if (el.dataset.rendered) return;
+      if (!window.turnstile) return;
+      el.dataset.rendered = '1';
+      const configuredKey = el.dataset.sitekey || '0x4AAAAAAHHMqJK6TeZhkvaF';
+      const effectiveKey = isLocal ? '1x00000000000000000000AA' : configuredKey;
+      window.turnstile.render(el, {
+        sitekey: effectiveKey,
+        theme: isDark ? 'dark' : 'light',
+        appearance: 'always',
+        'error-callback': () => true,
+      });
     });
   }
 
   function bindNewsletterForms() {
-    syncTurnstileTheme();
+    renderTurnstileWidgets();
+    if (!window.turnstile) {
+      let tries = 0;
+      const timer = window.setInterval(() => {
+        tries += 1;
+        renderTurnstileWidgets();
+        if (window.turnstile || tries > 20) window.clearInterval(timer);
+      }, 250);
+    }
 
     document.querySelectorAll<HTMLFormElement>('[data-newsletter-form]').forEach((form) => {
       if (form.dataset.bound) return;

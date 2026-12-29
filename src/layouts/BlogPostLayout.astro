@@ -134,7 +134,7 @@ if (data.faq && data.faq.length > 0) {
         <div class="flex flex-wrap items-center gap-3 font-mono text-xs text-muted">
           <a
             href={`/topics/${data.pillar}/`}
-            class="rounded-full bg-accent-soft px-3 py-1 font-medium text-accent-text"
+            class="inline-flex min-h-[44px] items-center rounded-full bg-accent-soft px-3.5 py-1 font-medium text-accent-text"
           >
             {pillarInfo.title}
           </a>
@@ -212,7 +212,7 @@ if (data.faq && data.faq.length > 0) {
                 href={linkedinShareUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="btn-secondary min-h-[38px] px-3 py-1.5 text-xs"
+                class="btn-secondary px-3.5 text-xs"
               >
                 <span>LinkedIn</span>
                 <ArrowUpRight class="h-3.5 w-3.5" aria-hidden="true" />
@@ -221,7 +221,7 @@ if (data.faq && data.faq.length > 0) {
                 href={xShareUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="btn-secondary min-h-[38px] px-3 py-1.5 text-xs"
+                class="btn-secondary px-3.5 text-xs"
               >
                 <span>X / Twitter</span>
                 <ArrowUpRight class="h-3.5 w-3.5" aria-hidden="true" />
@@ -229,7 +229,7 @@ if (data.faq && data.faq.length > 0) {
               <button
                 type="button"
                 data-copy-link={postUrl}
-                class="btn-secondary min-h-[38px] px-3 py-1.5 text-xs"
+                class="btn-secondary px-3.5 text-xs"
               >
                 <Copy class="h-3.5 w-3.5" data-copy-icon aria-hidden="true" />
                 <Check class="hidden h-3.5 w-3.5 text-success" data-check-icon aria-hidden="true" />
