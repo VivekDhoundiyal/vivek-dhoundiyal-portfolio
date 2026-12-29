@@ -3,8 +3,22 @@ Allow: /
 Disallow: /admin
 Disallow: /admin/
 Disallow: /api/
-Disallow: /proof/
-Disallow: /*?mode=draft
-Disallow: /*?preview=true
+Disallow: /tags/
 
-Sitemap: https://vivekdhoundiyal.online/sitemap.xml
+# Explicit allow for major AI search & citation crawlers
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+Sitemap: https://vivekdhoundiyal.online/sitemap-index.xml

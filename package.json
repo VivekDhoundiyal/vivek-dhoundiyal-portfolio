@@ -1,32 +1,37 @@
 {
-  "name": "portfolio",
-  "version": "0.1.0",
+  "name": "vivekdhoundiyal-online",
+  "version": "2.0.0",
   "private": true,
+  "type": "module",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build && node scripts/generate_sitemaps.js",
-    "sitemap": "node scripts/generate_sitemaps.js",
-    "start": "next start",
-    "cms": "node scripts/open-cms.js",
-    "deploy": "wrangler pages deploy out --project-name=vivek-dhoundiyal-portfolio",
-    "pages:deploy": "wrangler pages deploy out --project-name=vivek-dhoundiyal-portfolio"
+    "dev": "astro dev",
+    "build": "node scripts/check-markers.mjs --warn && astro check && astro build && pagefind --site dist",
+    "preview": "astro preview",
+    "test": "vitest run",
+    "check:markers": "node scripts/check-markers.mjs",
+    "deploy": "wrangler pages deploy dist --project-name=vivek-dhoundiyal-portfolio"
   },
   "dependencies": {
-    "gray-matter": "^4.0.3",
-    "lucide-react": "^1.48.0",
-    "next": "13.4.7",
-    "next-mdx-remote": "^4.2.0",
-    "pdf-parse": "^2.4.5",
-    "react": "18.2.0",
-    "react-dom": "18.2.0"
+    "@astrojs/mdx": "^8.2.1",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource-variable/bricolage-grotesque": "^6.0.2",
+    "@fontsource-variable/geist": "^6.0.1",
+    "@fontsource-variable/geist-mono": "^6.0.1",
+    "@lucide/astro": "^1.96.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.5.4",
+    "gsap": "^3.15.1",
+    "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
-    "@imgly/background-removal-node": "^1.4.5",
-    "autoprefixer": "^10.4.14",
-    "ffmpeg-static": "^5.3.0",
-    "postcss": "^8.4.21",
-    "puppeteer-core": "^25.12.0",
-    "tailwindcss": "^3.4.7",
-    "wrangler": "^3.109.2"
+    "@astrojs/check": "latest",
+    "@resvg/resvg-js": "^2.6.2",
+    "pagefind": "^1.6.0",
+    "satori": "^0.67.1",
+    "sharp": "^0.35.6",
+    "typescript": "latest",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
   }
 }

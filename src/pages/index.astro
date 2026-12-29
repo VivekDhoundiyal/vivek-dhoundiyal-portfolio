@@ -1,0 +1,43 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { PERSON_SCHEMA, SITE } from '../data/site';
+
+const webSiteSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: SITE.name,
+  url: SITE.url,
+  description: SITE.defaultDescription,
+};
+---
+
+<BaseLayout jsonLd={[PERSON_SCHEMA, webSiteSchema]}>
+  <section class="section-pad">
+    <div class="container-editorial">
+      <div class="bento-card p-8 md:p-12">
+        <div class="inline-flex items-center gap-2 rounded-full border border-line bg-paper px-3.5 py-1.5 text-sm">
+          <span class="h-2 w-2 rounded-full bg-success" aria-hidden="true"></span>
+          <span class="font-mono text-xs text-muted">CHECKPOINT 1 · ASTRO SHELL</span>
+        </div>
+
+        <h1 class="mt-6 max-w-4xl">
+          Editorial operator design system, ready for build.
+        </h1>
+
+        <p class="mt-6 max-w-2xl text-muted">
+          Typography (<span class="font-display font-semibold text-ink">Bricolage Grotesque</span>,{' '}
+          <span>Geist</span>, and <span class="font-mono text-sm text-ink">Geist Mono</span>),
+          warm paper tokens, saffron accents, navigation, footer, and light/dark theme switching are wired.
+        </p>
+
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href="/hire/" class="btn-primary">Primary action (Ink)</a>
+          <a href="/work/" class="btn-secondary">Secondary action (Surface)</a>
+          <span class="inline-flex items-center rounded-xl bg-accent-soft px-3.5 py-2 text-sm font-medium text-accent-text">
+            Saffron highlight token
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

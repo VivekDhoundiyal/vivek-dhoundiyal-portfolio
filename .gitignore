@@ -9,13 +9,11 @@
 /viewport-tests
 *.log
 
-# Next.js build output
+# Astro & Build Outputs
+/.astro/
+/dist/
 /.next/
 /out/
-
-# Production builds
-build
-dist
 
 # Environment variables & secrets
 .env
