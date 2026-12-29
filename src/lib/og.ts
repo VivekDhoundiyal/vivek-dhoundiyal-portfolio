@@ -72,7 +72,7 @@ export async function renderOgPng({
       flexDirection: 'column',
       justifyContent: 'space-between',
       width: portraitSrc ? '720px' : '1072px',
-      height: '100%',
+      height: '490px',
     },
     [
       el('div', { display: 'flex', alignItems: 'center', gap: '14px' }, [
@@ -177,15 +177,32 @@ export async function renderOgPng({
       width: '1200px',
       height: '630px',
       display: 'flex',
-      flexDirection: 'row',
+      flexDirection: 'column',
       justifyContent: 'space-between',
       backgroundColor: '#F7F5F0',
       color: '#14161A',
-      padding: '56px 64px',
       fontFamily: 'Bricolage',
-      borderBottom: '12px solid #E8590C',
     },
-    rootChildren
+    [
+      el(
+        'div',
+        {
+          display: 'flex',
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          padding: '56px 64px 48px 64px',
+          width: '1200px',
+          height: '616px',
+        },
+        rootChildren
+      ),
+      el('div', {
+        width: '1200px',
+        height: '14px',
+        backgroundColor: '#E8590C',
+      }),
+    ]
   );
 
   const svg = await satori(root as Parameters<typeof satori>[0], {

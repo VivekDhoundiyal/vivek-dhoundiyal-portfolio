@@ -1,0 +1,316 @@
+---
+import { ArrowRight, ArrowUpRight, Calendar } from '@lucide/astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FAQ from '../../components/mdx/FAQ.astro';
+import { SITE } from '../../data/site';
+import { TZ_CONVERSION_PAGES } from '../../data/tzPages';
+import { calculateTimezoneOverlap, formatHourLabel } from '../../lib/timezone';
+
+const defaultOverlap = calculateTimezoneOverlap('America/New_York');
+
+const faqs = [
+  {
+    q: 'Does India Standard Time (IST) change for Daylight Saving Time?',
+    a: 'No. IST stays fixed at UTC+5:30 all year. Whenever US, UK, EU, or Australian clocks move forward or back for DST, the hour difference with India shifts by 1 hour.',
+  },
+  {
+    q: 'Which global regions have the most live overlap with Delhi?',
+    a: 'UAE (Dubai), Singapore, London, Berlin, and Johannesburg share 5 to 8+ continuous overlap hours per day. US East and Central teams share 3 to 4.5 hours of US morning overlap.',
+  },
+];
+
+const webAppSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'India Time-Zone Overlap Planner (IST)',
+  url: `${SITE.url}/tools/time-zone-overlap/`,
+  applicationCategory: 'UtilityApplication',
+  operatingSystem: 'Any',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  author: { '@type': 'Person', name: SITE.name, url: SITE.url },
+};
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Tools', item: `${SITE.url}/tools/` },
+    {
+      '@type': 'ListItem',
+      position: 3,
+      name: 'India Time-Zone Overlap',
+      item: `${SITE.url}/tools/time-zone-overlap/`,
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="India Time-Zone Overlap Planner (IST vs Global Teams)"
+  description="Check DST-aware working hour overlap between Delhi (IST, UTC+5:30) and US, UK, EU, Gulf, Singapore, and Australia time zones."
+  ogImage="/og/tool-time-zone-overlap.png"
+  jsonLd={[webAppSchema, breadcrumbSchema]}
+>
+  <section class="section-pad">
+    <div class="container-editorial max-w-5xl">
+      <p class="font-mono text-xs uppercase tracking-wider text-accent-text">Remote Collaboration Tool</p>
+      <h1 class="mt-3 text-ink">India Time-Zone Overlap Planner</h1>
+      <p class="mt-4 max-w-2xl text-lg text-muted">
+        Compare Delhi working hours (IST, UTC+5:30) against any remote city, accounting automatically
+        for seasonal Daylight Saving Time via browser <code>Intl</code> data.
+      </p>
+
+      <!-- Interactive Planner -->
+      <div class="mt-10 bento-card p-6 md:p-8">
+        <div class="grid gap-4 md:grid-cols-3">
+          <div>
+            <label for="tz-select" class="block font-mono text-xs text-muted mb-1.5">
+              Compare Delhi (IST) against
+            </label>
+            <select
+              id="tz-select"
+              class="min-h-[44px] w-full rounded-xl border border-line bg-paper px-3 py-2 text-sm text-ink"
+            >
+              <option value="America/New_York">New York (EST/EDT)</option>
+              <option value="America/Chicago">Chicago (CST/CDT)</option>
+              <option value="America/Los_Angeles">San Francisco (PST/PDT)</option>
+              <option value="Europe/London">London (GMT/BST)</option>
+              <option value="Europe/Berlin">Berlin / Amsterdam (CET/CEST)</option>
+              <option value="Asia/Dubai">Dubai (GST)</option>
+              <option value="Asia/Singapore">Singapore (SGT)</option>
+              <option value="Australia/Sydney">Sydney (AEST/AEDT)</option>
+            </select>
+          </div>
+          <div>
+            <label for="tz-ist-start" class="block font-mono text-xs text-muted mb-1.5">
+              Delhi start hour (IST)
+            </label>
+            <input
+              id="tz-ist-start"
+              type="number"
+              min="0"
+              max="23"
+              value="13"
+              class="min-h-[44px] w-full rounded-xl border border-line bg-paper px-3 py-2 font-mono text-sm text-ink tabular-nums"
+            />
+          </div>
+          <div>
+            <label for="tz-ist-end" class="block font-mono text-xs text-muted mb-1.5">
+              Delhi end hour (IST)
+            </label>
+            <input
+              id="tz-ist-end"
+              type="number"
+              min="1"
+              max="24"
+              value="22"
+              class="min-h-[44px] w-full rounded-xl border border-line bg-paper px-3 py-2 font-mono text-sm text-ink tabular-nums"
+            />
+          </div>
+        </div>
+
+        <div class="mt-6 rounded-xl border border-line bg-paper p-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p class="font-display text-xl font-bold text-ink tabular-nums" id="tzp-headline">
+                {defaultOverlap.delhiTimeText} Delhi · {defaultOverlap.visitorTimeText} New York
+              </p>
+              <p class="mt-1 text-sm text-muted tabular-nums" id="tzp-window">
+                Best meeting slot: {defaultOverlap.bestWindowText}
+              </p>
+            </div>
+            <span
+              id="tzp-hours"
+              aria-live="polite"
+              class="rounded-full bg-accent-soft px-3.5 py-1.5 font-mono text-xs font-medium text-accent-text tabular-nums"
+            >
+              {defaultOverlap.overlapHours} working hrs overlap
+            </span>
+          </div>
+
+          <div class="mt-5 grid grid-cols-24 gap-1" id="tzp-bar" role="img" aria-label="24-hour overlap bar">
+            {defaultOverlap.slots.map((s) => (
+              <div
+                class:list={[
+                  'h-7 rounded-sm',
+                  s.overlap ? 'bg-accent' : s.vivekActive ? 'bg-ink/25' : 'bg-line/50',
+                ]}
+              />
+            ))}
+          </div>
+        </div>
+
+        <!-- Hour-by-Hour Table -->
+        <div class="mt-6 overflow-x-auto">
+          <table class="w-full min-w-[460px] border-collapse text-left text-xs font-mono tabular-nums">
+            <thead>
+              <tr class="border-b border-line text-muted">
+                <th class="py-2 pr-4">Delhi (IST)</th>
+                <th class="py-2 pr-4" id="tzp-col-target">Target City</th>
+                <th class="py-2">Status</th>
+              </tr>
+            </thead>
+            <tbody id="tzp-table-body" class="divide-y divide-line">
+              {defaultOverlap.slots
+                .filter((s) => s.vivekActive || s.visitorActive)
+                .map((s) => (
+                  <tr>
+                    <td class="py-2 pr-4 text-ink">{formatHourLabel(s.istHour)} IST</td>
+                    <td class="py-2 pr-4 text-muted">{formatHourLabel(s.visitorHour)}</td>
+                    <td class="py-2">
+                      {s.overlap ? (
+                        <span class="rounded bg-accent-soft px-2 py-0.5 text-accent-text">Overlap</span>
+                      ) : s.vivekActive ? (
+                        <span class="text-muted">Delhi active</span>
+                      ) : (
+                        <span class="text-muted">Remote team active</span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Links to 8 dedicated conversion hubs -->
+      <div class="mt-10 grid gap-3 sm:grid-cols-2 md:grid-cols-4">
+        {TZ_CONVERSION_PAGES.map((tz) => (
+          <a href={`/${tz.slug}/`} class="bento-card p-4 hover:border-accent">
+            <p class="font-mono text-xs text-accent-text">IST to {tz.targetCode}</p>
+            <p class="mt-1 font-display text-sm font-bold text-ink">{tz.cityLabel} Guide →</p>
+          </a>
+        ))}
+      </div>
+
+      <!-- 600+ word guide -->
+      <div class="prose-editorial mt-14 max-w-3xl border-t border-line pt-10">
+        <h2>Why India time-zone alignment works cleanly for global B2B teams</h2>
+        <p>
+          Global hiring managers often hesitate on India-based remote hires because they assume a
+          10-to-13-hour flight translates into zero real-time collaboration. In practice, Delhi (IST,
+          UTC+5:30) sits in a productive geographic sweet spot for commercial and partnerships roles.
+        </p>
+        <p>
+          With Europe and the UK, an India-based teammate shares five to six and a half continuous
+          business hours every day without anyone shifting sleep schedules. With Dubai and Singapore,
+          collaboration runs almost lockstep across the full day. And with US East or Central teams,
+          starting at 1:00 PM IST and staying live until 10:00 PM IST creates three to four and a half
+          hours of reliable morning call overlap while giving the US manager an async head start
+          every morning.
+        </p>
+        <h3>How to run an IST + US/EU desk smoothly</h3>
+        <ul>
+          <li>
+            <strong>Front-load research before US/EU mornings:</strong> Enrich accounts, update CRM
+            fields, and send personalized outreach before London or New York starts work so prospects
+            see fresh notes at 9:00 AM local time.
+          </li>
+          <li>
+            <strong>Protect shared overlap hours for live conversations:</strong> Never spend peak
+            overlap slots on administrative cleanup—keep those hours reserved for prospect discovery
+            calls, internal deal reviews, and live partner negotiations.
+          </li>
+          <li>
+            <strong>Write async deal summaries:</strong> End every US/EU overlap window with concise
+            CRM notes and Loom walkthroughs so teammates wake up to zero status ambiguity.
+          </li>
+        </ul>
+      </div>
+
+      <div class="max-w-3xl">
+        <FAQ items={faqs} />
+      </div>
+
+      <div class="mt-10 bento-card flex flex-wrap items-center justify-between gap-4 p-7 max-w-3xl">
+        <div>
+          <p class="font-display text-xl font-bold text-ink">Hiring remote from India?</p>
+          <p class="mt-1 text-sm text-muted">
+            Check my engagement setup or schedule a 20-minute call during your morning window.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <a href={SITE.bookingUrl} target="_blank" rel="noopener noreferrer" class="btn-primary">
+            <Calendar class="h-4 w-4" aria-hidden="true" />
+            <span>Book a call</span>
+            <ArrowUpRight class="h-4 w-4" aria-hidden="true" />
+          </a>
+          <a href="/hire/" class="btn-secondary">
+            <span>Hire me</span>
+            <ArrowRight class="h-4 w-4" aria-hidden="true" />
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    import { calculateTimezoneOverlap, formatHourLabel } from '../../lib/timezone';
+
+    function initTzPlanner() {
+      const sel = document.getElementById('tz-select') as HTMLSelectElement | null;
+      const startEl = document.getElementById('tz-ist-start') as HTMLInputElement | null;
+      const endEl = document.getElementById('tz-ist-end') as HTMLInputElement | null;
+      if (!sel || !startEl || !endEl || sel.dataset.bound) return;
+      sel.dataset.bound = '1';
+
+      const browserTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      if (browserTz && Array.from(sel.options).some((o) => o.value === browserTz)) {
+        sel.value = browserTz;
+      }
+
+      function render() {
+        const tz = sel!.value;
+        const startHour = Math.min(23, Math.max(0, Number(startEl!.value) || 13));
+        const endHour = Math.min(24, Math.max(1, Number(endEl!.value) || 22));
+        const res = calculateTimezoneOverlap(tz, {
+          vivekWindowIst: { startHour, endHour },
+        });
+
+        const headline = document.getElementById('tzp-headline');
+        const winEl = document.getElementById('tzp-window');
+        const hrsEl = document.getElementById('tzp-hours');
+        const barEl = document.getElementById('tzp-bar');
+        const tbody = document.getElementById('tzp-table-body');
+        const colTarget = document.getElementById('tzp-col-target');
+
+        if (headline) headline.textContent = `${res.delhiTimeText} Delhi · ${res.visitorTimeText} ${res.visitorCity}`;
+        if (winEl) winEl.textContent = `Best meeting slot: ${res.bestWindowText}`;
+        if (hrsEl) hrsEl.textContent = `${res.overlapHours} working hrs overlap`;
+        if (colTarget) colTarget.textContent = res.visitorCity;
+
+        if (barEl) {
+          barEl.innerHTML = res.slots
+            .map((s) => {
+              const cls = s.overlap ? 'bg-accent' : s.vivekActive ? 'bg-ink/25' : 'bg-line/50';
+              return `<div class="h-7 rounded-sm ${cls}" title="${String(s.istHour).padStart(2, '0')}:00 IST"></div>`;
+            })
+            .join('');
+        }
+
+        if (tbody) {
+          tbody.innerHTML = res.slots
+            .filter((s) => s.vivekActive || s.visitorActive)
+            .map((s) => {
+              const badge = s.overlap
+                ? '<span class="rounded bg-accent-soft px-2 py-0.5 text-accent-text">Overlap</span>'
+                : s.vivekActive
+                  ? '<span class="text-muted">Delhi active</span>'
+                  : '<span class="text-muted">Remote team active</span>';
+              return `<tr><td class="py-2 pr-4 text-ink">${formatHourLabel(s.istHour)} IST</td><td class="py-2 pr-4 text-muted">${formatHourLabel(s.visitorHour)}</td><td class="py-2">${badge}</td></tr>`;
+            })
+            .join('');
+        }
+      }
+
+      render();
+      sel.addEventListener('change', render);
+      startEl.addEventListener('input', render);
+      endEl.addEventListener('input', render);
+    }
+
+    initTzPlanner();
+    document.addEventListener('astro:page-load', initTzPlanner);
+  </script>
+</BaseLayout>

@@ -1,0 +1,323 @@
+---
+import { ArrowRight, ArrowUpRight, Calendar, Copy, Printer } from '@lucide/astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FAQ from '../../components/mdx/FAQ.astro';
+import { SITE } from '../../data/site';
+
+const faqs = [
+  {
+    q: 'Why does the builder avoid suggesting pricing numbers?',
+    a: 'Sponsorship rates vary widely by niche, buyer intent, usage rights, and exclusivity. This tool builds the exact commercial structure so you can plug in your own real numbers.',
+  },
+  {
+    q: 'How do I export the generated sponsorship proposal?',
+    a: 'Click Copy Markdown for Notion/Google Docs, or Print / Save as PDF to print cleanly with your browser print dialog.',
+  },
+];
+
+const webAppSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'Sponsorship Proposal Builder',
+  url: `${SITE.url}/tools/sponsorship-proposal-builder/`,
+  applicationCategory: 'BusinessApplication',
+  operatingSystem: 'Any',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  author: { '@type': 'Person', name: SITE.name, url: SITE.url },
+};
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Tools', item: `${SITE.url}/tools/` },
+    {
+      '@type': 'ListItem',
+      position: 3,
+      name: 'Sponsorship Proposal Builder',
+      item: `${SITE.url}/tools/sponsorship-proposal-builder/`,
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="Sponsorship Proposal Builder (Free)"
+  description="Generate a structured, brand-ready sponsorship proposal outline with audience fit, deliverables, timeline, and approval checkpoints. Copy or print to PDF."
+  ogImage="/og/tool-sponsorship-proposal-builder.png"
+  jsonLd={[webAppSchema, breadcrumbSchema]}
+>
+  <section class="section-pad">
+    <div class="container-editorial max-w-5xl">
+      <p class="font-mono text-xs uppercase tracking-wider text-accent-text">Partnerships Tool</p>
+      <h1 class="mt-3 text-ink">Sponsorship Proposal Builder</h1>
+      <p class="mt-4 max-w-2xl text-lg text-muted">
+        Turn sponsor details, audience fit, deliverables, and goals into a clean proposal outline to
+        copy into Docs/Notion or print directly to PDF.
+      </p>
+
+      <div class="mt-10 grid gap-8 lg:grid-cols-12">
+        <form
+          id="sp-form"
+          class="bento-card lg:col-span-5 p-6 space-y-4 print:hidden"
+          onsubmit="return false;"
+        >
+          <h2 class="font-display text-lg font-bold text-ink">Campaign inputs</h2>
+
+          <div>
+            <label for="sp-brand" class="block font-mono text-xs text-muted mb-1">
+              Sponsor / Brand name
+            </label>
+            <input
+              id="sp-brand"
+              name="brand"
+              type="text"
+              value="Acme Fintech"
+              class="min-h-[44px] w-full rounded-xl border border-line bg-paper px-3.5 py-2 text-sm text-ink"
+            />
+          </div>
+
+          <div>
+            <label for="sp-creator" class="block font-mono text-xs text-muted mb-1">
+              Publisher / Creator property
+            </label>
+            <input
+              id="sp-creator"
+              name="property"
+              type="text"
+              value="Creator Channel / Sports Media Desk"
+              class="min-h-[44px] w-full rounded-xl border border-line bg-paper px-3.5 py-2 text-sm text-ink"
+            />
+          </div>
+
+          <div>
+            <label for="sp-audience" class="block font-mono text-xs text-muted mb-1">
+              Audience profile
+            </label>
+            <input
+              id="sp-audience"
+              name="audience"
+              type="text"
+              value="Working professionals aged 22–38 in Tier-1 Indian metros"
+              class="min-h-[44px] w-full rounded-xl border border-line bg-paper px-3.5 py-2 text-sm text-ink"
+            />
+          </div>
+
+          <div>
+            <label for="sp-goal" class="block font-mono text-xs text-muted mb-1">
+              Primary campaign goal
+            </label>
+            <select
+              id="sp-goal"
+              name="goal"
+              class="min-h-[44px] w-full rounded-xl border border-line bg-paper px-3 py-2 text-sm text-ink"
+            >
+              <option value="Brand awareness & category trust">Brand awareness &amp; category trust</option>
+              <option value="Product launch & waitlist signups">Product launch &amp; waitlist signups</option>
+              <option value="Direct conversions & tracked signups">Direct conversions &amp; tracked signups</option>
+              <option value="Multi-quarter category exclusivity">Multi-quarter category exclusivity</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="sp-deliverables" class="block font-mono text-xs text-muted mb-1">
+              Deliverables (comma-separated)
+            </label>
+            <textarea
+              id="sp-deliverables"
+              name="deliverables"
+              rows="3"
+              class="w-full rounded-xl border border-line bg-paper px-3.5 py-2 text-sm text-ink"
+            >2 dedicated video integrations, 4 pinned CTA comments, 2 vertical short-form cutdowns</textarea>
+          </div>
+
+          <div>
+            <label for="sp-timeline" class="block font-mono text-xs text-muted mb-1">
+              Campaign timeline
+            </label>
+            <input
+              id="sp-timeline"
+              name="timeline"
+              type="text"
+              value="4 weeks (Q1 campaign flight)"
+              class="min-h-[44px] w-full rounded-xl border border-line bg-paper px-3.5 py-2 text-sm text-ink"
+            />
+          </div>
+        </form>
+
+        <div class="bento-card lg:col-span-7 p-6 md:p-8 flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-4">
+              <p class="font-mono text-xs uppercase tracking-wider text-accent-text">
+                Generated Proposal Outline
+              </p>
+              <div class="flex flex-wrap gap-2 print:hidden">
+                <button type="button" id="sp-copy-md" class="btn-primary min-h-[38px] px-3 py-1.5 text-xs">
+                  <Copy class="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Copy Markdown</span>
+                </button>
+                <button
+                  type="button"
+                  id="sp-print-btn"
+                  class="btn-secondary min-h-[38px] px-3 py-1.5 text-xs"
+                >
+                  <Printer class="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Print / PDF</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="sp-preview" aria-live="polite" class="prose-editorial mt-5 text-sm"></div>
+            <p id="sp-toast" aria-live="polite" class="mt-3 text-xs text-success"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 600+ word guide -->
+      <div class="prose-editorial mt-14 max-w-3xl border-t border-line pt-10 print:hidden">
+        <h2>What brands and media agencies look for inside a sponsorship proposal</h2>
+        <p>
+          Most creator and sports media sponsorship decks get ignored because they lead with twenty
+          slides of channel history and zero clarity on deliverables, timeline, or next steps. When
+          a brand manager or agency buyer reviews pitches between meetings, they want a crisp,
+          structured outline they can forward directly to procurement and creative teams.
+        </p>
+        <h3>1. Anchor the pitch on audience overlap</h3>
+        <p>
+          Raw subscriber or follower counts rarely close budgets alone. Explain specifically who watches
+          or reads, which geographies they live in, and why your audience naturally buys the sponsor's
+          product category.
+        </p>
+        <h3>2. Remove ambiguity in deliverables and turnaround SLAs</h3>
+        <p>
+          List exact formats, placements, pinned comment or link-in-bio inclusion, script approval rules,
+          and go-live dates. Clear execution terms protect both creative quality and sponsor confidence.
+        </p>
+        <h3>3. Present three commercial options cleanly</h3>
+        <p>
+          Offer a low-friction starter test package alongside a core multi-asset campaign and a
+          longer retainer option. Having clear tiers prevents endless custom negotiation on first calls.
+          For deeper context, read{' '}
+          <a href="/blog/strategic-partnerships-gtm-playbook/">
+            the strategic partnerships &amp; sponsorships playbook
+          </a>.
+        </p>
+      </div>
+
+      <div class="max-w-3xl print:hidden">
+        <FAQ items={faqs} />
+      </div>
+
+      <div class="mt-10 bento-card flex flex-wrap items-center justify-between gap-4 p-7 max-w-3xl print:hidden">
+        <div>
+          <p class="font-display text-xl font-bold text-ink">Hiring a partnerships lead?</p>
+          <p class="mt-1 text-sm text-muted">
+            Check my SuperSurge &amp; KreedOn sponsorship work or book a 20-minute intro call.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <a href={SITE.bookingUrl} target="_blank" rel="noopener noreferrer" class="btn-primary">
+            <Calendar class="h-4 w-4" aria-hidden="true" />
+            <span>Book a call</span>
+            <ArrowUpRight class="h-4 w-4" aria-hidden="true" />
+          </a>
+          <a href="/hire/" class="btn-secondary">
+            <span>Hire me</span>
+            <ArrowRight class="h-4 w-4" aria-hidden="true" />
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    function initSponsorshipBuilder() {
+      const form = document.getElementById('sp-form') as HTMLFormElement | null;
+      const preview = document.getElementById('sp-preview');
+      if (!form || !preview || form.dataset.bound) return;
+      form.dataset.bound = '1';
+
+      let currentMarkdown = '';
+
+      function esc(s: string) {
+        return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      function render() {
+        const val = (name: string) =>
+          ((form!.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement)?.value || '').trim();
+
+        const brand = val('brand') || 'Partner Brand';
+        const prop = val('property') || 'Media Property';
+        const audience = val('audience') || 'Target B2B/Consumer Audience';
+        const goal = val('goal') || 'Brand awareness';
+        const timeline = val('timeline') || '4 weeks';
+        const delivList = val('deliverables')
+          .split(',')
+          .map((d) => d.trim())
+          .filter(Boolean);
+
+        currentMarkdown = [
+          `# Partnership Proposal: ${brand} × ${prop}`,
+          '',
+          `## 1. Objective`,
+          `- Primary goal: ${goal}`,
+          `- Flight window: ${timeline}`,
+          '',
+          `## 2. Audience Fit`,
+          `- Core audience: ${audience}`,
+          '',
+          `## 3. Proposed Deliverables`,
+          ...delivList.map((d) => `- ${d}`),
+          '',
+          `## 4. Suggested Commercial Tiers (Insert Real Rates)`,
+          `- **Starter Test:** Single integration / placement to validate creative fit and click-through.`,
+          `- **Core Campaign:** Full deliverables listed above across ${timeline}.`,
+          `- **Quarter Partner:** Multi-flight retainer with category exclusivity and priority slots.`,
+          '',
+          `## 5. Execution & Reporting Cadence`,
+          `- Draft concept / talking points shared for brand approval 5 business days before publish.`,
+          `- Tracked UTM link / promo code setup verified prior to launch.`,
+          `- Post-campaign recap shared within 7 days of final deliverable.`,
+        ].join('\n');
+
+        preview!.innerHTML = `
+          <h3 class="!mt-0 text-xl font-bold">${esc(brand)} × ${esc(prop)}</h3>
+          <p><strong>Objective:</strong> ${esc(goal)} · <strong>Timeline:</strong> ${esc(timeline)}</p>
+          <p><strong>Audience Fit:</strong> ${esc(audience)}</p>
+          <h4>Deliverables</h4>
+          <ul>${delivList.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>
+          <h4>Commercial Structure</h4>
+          <ul>
+            <li><strong>Option A — Starter Test:</strong> Single integration to validate audience fit and response.</li>
+            <li><strong>Option B — Core Campaign:</strong> Complete scope listed above across ${esc(timeline)}.</li>
+            <li><strong>Option C — Quarterly Retainer:</strong> Multi-drop series with category exclusivity.</li>
+          </ul>
+          <h4>Execution &amp; Reporting SLAs</h4>
+          <ul>
+            <li>Concept &amp; script review submitted 5 business days ahead of publish date.</li>
+            <li>Dedicated UTM / coupon tracking verified before campaign launch.</li>
+            <li>Post-campaign summary delivered within 7 days of completion.</li>
+          </ul>
+        `;
+      }
+
+      render();
+      form.addEventListener('input', render);
+
+      document.getElementById('sp-print-btn')?.addEventListener('click', () => window.print());
+
+      document.getElementById('sp-copy-md')?.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(currentMarkdown);
+          const t = document.getElementById('sp-toast');
+          if (t) t.textContent = 'Markdown proposal outline copied to clipboard';
+        } catch {}
+      });
+    }
+
+    initSponsorshipBuilder();
+    document.addEventListener('astro:page-load', initSponsorshipBuilder);
+  </script>
+</BaseLayout>

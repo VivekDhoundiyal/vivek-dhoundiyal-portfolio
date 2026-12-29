@@ -1,0 +1,485 @@
+---
+import { ArrowRight, ArrowUpRight, Calendar, Copy, Link } from '@lucide/astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FAQ from '../../components/mdx/FAQ.astro';
+import { SITE } from '../../data/site';
+import { calculatePipelineMath, DEFAULT_PIPELINE_INPUTS } from '../../lib/pipelineMath';
+
+const initial = calculatePipelineMath(DEFAULT_PIPELINE_INPUTS);
+
+const faqs = [
+  {
+    q: 'What is a healthy B2B pipeline coverage ratio?',
+    a: 'Your coverage ratio equals 100 divided by your close win rate. A 25% close rate requires 4.0x qualified pipeline coverage, adjusted upward when sales cycles exceed 30 days.',
+  },
+  {
+    q: 'Should I increase email volume or improve reply conversion first?',
+    a: 'Fix target-account selection and message relevance first. Lifting positive reply rate from 3% to 6% cuts required monthly account prospecting in half without hurting domain reputation.',
+  },
+  {
+    q: 'Does this calculator save or upload my company numbers?',
+    a: 'No. Every calculation runs locally in your browser. Inputs only appear in your own browser address bar when you click Copy share link.',
+  },
+];
+
+const webAppSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'B2B Pipeline Math Calculator',
+  url: `${SITE.url}/tools/pipeline-calculator/`,
+  applicationCategory: 'BusinessApplication',
+  operatingSystem: 'Any',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  author: { '@type': 'Person', name: SITE.name, url: SITE.url },
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Tools', item: `${SITE.url}/tools/` },
+    {
+      '@type': 'ListItem',
+      position: 3,
+      name: 'Pipeline Math Calculator',
+      item: `${SITE.url}/tools/pipeline-calculator/`,
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="B2B Pipeline Math Calculator (Free)"
+  description="Reverse-engineer your monthly USD quota into required deals, qualified opportunities, discovery calls, replies, and accounts to prospect."
+  ogImage="/og/tool-pipeline-calculator.png"
+  jsonLd={[webAppSchema, faqSchema, breadcrumbSchema]}
+>
+  <section class="section-pad">
+    <div class="container-editorial max-w-5xl">
+      <p class="font-mono text-xs uppercase tracking-wider text-accent-text">Free B2B Tool</p>
+      <h1 class="mt-3 text-ink">Pipeline Math Calculator</h1>
+      <p class="mt-4 max-w-2xl text-lg text-muted">
+        Turn any monthly USD revenue quota into exact weekly outbound targets, discovery volume, and
+        pipeline coverage—100% client-side with shareable URL parameters.
+      </p>
+
+      <!-- Interactive Calculator -->
+      <div class="mt-10 grid gap-8 lg:grid-cols-12" id="pipeline-calc">
+        <form
+          id="pipeline-form"
+          class="bento-card lg:col-span-5 p-6 space-y-4"
+          onsubmit="return false;"
+        >
+          <h2 class="font-display text-lg font-bold text-ink">Your baseline assumptions</h2>
+
+          <div>
+            <label for="pc-quota" class="block font-mono text-xs text-muted mb-1">
+              Monthly quota (USD)
+            </label>
+            <input
+              id="pc-quota"
+              name="monthlyQuotaUsd"
+              type="number"
+              inputmode="numeric"
+              min="100"
+              step="500"
+              value={DEFAULT_PIPELINE_INPUTS.monthlyQuotaUsd}
+              class="min-h-[44px] w-full rounded-xl border border-line bg-paper px-3.5 py-2 font-mono text-sm text-ink tabular-nums"
+            />
+          </div>
+
+          <div>
+            <label for="pc-acv" class="block font-mono text-xs text-muted mb-1">
+              Average deal size / ACV (USD)
+            </label>
+            <input
+              id="pc-acv"
+              name="averageDealSizeUsd"
+              type="number"
+              inputmode="numeric"
+              min="100"
+              step="250"
+              value={DEFAULT_PIPELINE_INPUTS.averageDealSizeUsd}
+              class="min-h-[44px] w-full rounded-xl border border-line bg-paper px-3.5 py-2 font-mono text-sm text-ink tabular-nums"
+            />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="pc-win" class="block font-mono text-xs text-muted mb-1">
+                Win rate (%)
+              </label>
+              <input
+                id="pc-win"
+                name="winRatePct"
+                type="number"
+                inputmode="decimal"
+                min="1"
+                max="100"
+                step="1"
+                value={DEFAULT_PIPELINE_INPUTS.winRatePct}
+                class="min-h-[44px] w-full rounded-xl border border-line bg-paper px-3.5 py-2 font-mono text-sm text-ink tabular-nums"
+              />
+            </div>
+            <div>
+              <label for="pc-opp" class="block font-mono text-xs text-muted mb-1">
+                Meeting → Opp (%)
+              </label>
+              <input
+                id="pc-opp"
+                name="oppFromMeetingPct"
+                type="number"
+                inputmode="decimal"
+                min="1"
+                max="100"
+                step="1"
+                value={DEFAULT_PIPELINE_INPUTS.oppFromMeetingPct}
+                class="min-h-[44px] w-full rounded-xl border border-line bg-paper px-3.5 py-2 font-mono text-sm text-ink tabular-nums"
+              />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="pc-mtg" class="block font-mono text-xs text-muted mb-1">
+                Reply → Meeting (%)
+              </label>
+              <input
+                id="pc-mtg"
+                name="meetingFromReplyPct"
+                type="number"
+                inputmode="decimal"
+                min="1"
+                max="100"
+                step="1"
+                value={DEFAULT_PIPELINE_INPUTS.meetingFromReplyPct}
+                class="min-h-[44px] w-full rounded-xl border border-line bg-paper px-3.5 py-2 font-mono text-sm text-ink tabular-nums"
+              />
+            </div>
+            <div>
+              <label for="pc-reply" class="block font-mono text-xs text-muted mb-1">
+                Reply rate (%)
+              </label>
+              <input
+                id="pc-reply"
+                name="replyRatePct"
+                type="number"
+                inputmode="decimal"
+                min="0.5"
+                max="100"
+                step="0.5"
+                value={DEFAULT_PIPELINE_INPUTS.replyRatePct}
+                class="min-h-[44px] w-full rounded-xl border border-line bg-paper px-3.5 py-2 font-mono text-sm text-ink tabular-nums"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label for="pc-cycle" class="block font-mono text-xs text-muted mb-1">
+              Sales cycle length (days)
+            </label>
+            <input
+              id="pc-cycle"
+              name="salesCycleDays"
+              type="number"
+              inputmode="numeric"
+              min="1"
+              max="365"
+              step="5"
+              value={DEFAULT_PIPELINE_INPUTS.salesCycleDays}
+              class="min-h-[44px] w-full rounded-xl border border-line bg-paper px-3.5 py-2 font-mono text-sm text-ink tabular-nums"
+            />
+          </div>
+        </form>
+
+        <div class="bento-card lg:col-span-7 p-6 md:p-8 flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="font-display text-lg font-bold text-ink">Monthly funnel targets</h2>
+              <span
+                id="pc-coverage-badge"
+                class="rounded-full bg-accent-soft px-3 py-1 font-mono text-xs font-medium text-accent-text tabular-nums"
+              >
+                {initial.coverageRatio}x coverage ratio
+              </span>
+            </div>
+
+            <div class="mt-6 space-y-4">
+              {[
+                { id: 'accounts', label: 'Accounts to prospect / mo', val: initial.accountsToContactPerMonth, pct: 100 },
+                { id: 'replies', label: 'Positive replies / mo', val: initial.repliesPerMonth, pct: 68 },
+                { id: 'meetings', label: 'Discovery meetings / mo', val: initial.meetingsPerMonth, pct: 48 },
+                { id: 'opps', label: 'Qualified opportunities / mo', val: initial.opportunitiesPerMonth, pct: 32 },
+                { id: 'deals', label: 'Closed-won deals / mo', val: initial.dealsPerMonth, pct: 18 },
+              ].map((stage) => (
+                <div>
+                  <div class="mb-1 flex items-center justify-between text-sm">
+                    <span class="text-muted">{stage.label}</span>
+                    <strong
+                      id={`pc-val-${stage.id}`}
+                      class="font-mono text-base font-bold text-ink tabular-nums"
+                    >
+                      {stage.val.toLocaleString('en-US')}
+                    </strong>
+                  </div>
+                  <div class="h-3 w-full overflow-hidden rounded-full bg-paper border border-line">
+                    <div
+                      id={`pc-bar-${stage.id}`}
+                      class="h-full origin-left rounded-full bg-accent transition-transform duration-300"
+                      style={`transform: scaleX(${(stage.pct / 100).toFixed(2)});`}
+                    ></div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div class="mt-6 grid gap-3 sm:grid-cols-2">
+              <div class="rounded-xl border border-line bg-paper p-4">
+                <p class="font-mono text-xs text-muted">Daily outreach pace (22 workdays)</p>
+                <p id="pc-daily-pace" class="mt-1 font-display text-2xl font-bold text-ink tabular-nums">
+                  {initial.dailyOutreachPerWorkday} accounts/day
+                </p>
+              </div>
+              <div class="rounded-xl border border-line bg-paper p-4">
+                <p class="font-mono text-xs text-muted">Cycle-adjusted open pipeline needed</p>
+                <p id="pc-open-pipe" class="mt-1 font-display text-2xl font-bold text-ink tabular-nums">
+                  ${initial.requiredOpenPipelineUsd.toLocaleString('en-US')}
+                </p>
+              </div>
+            </div>
+
+            <p id="pc-live-summary" aria-live="polite" class="sr-only">
+              To hit $50,000 per month at $12,500 ACV, close {initial.dealsPerMonth} deals from{' '}
+              {initial.opportunitiesPerMonth} opportunities and {initial.accountsToContactPerMonth} accounts.
+            </p>
+          </div>
+
+          <div class="mt-6 flex flex-wrap gap-3 border-t border-line pt-5">
+            <button type="button" id="pc-copy-results" class="btn-primary text-xs">
+              <Copy class="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Copy results</span>
+            </button>
+            <button type="button" id="pc-copy-link" class="btn-secondary text-xs">
+              <Link class="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Copy share link</span>
+            </button>
+            <span id="pc-toast" aria-live="polite" class="inline-flex items-center gap-1 text-xs text-success"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 600-900 Word Guide -->
+      <div class="prose-editorial mt-14 max-w-3xl border-t border-line pt-10">
+        <h2>How to use B2B pipeline math to hit quota without guessing</h2>
+        <p>
+          Sales teams miss revenue targets more often from bad math at the start of the quarter than
+          from weak closing skills at the end of the quarter. When an Account Executive or founder picks
+          an arbitrary daily outreach number without checking conversion ratios across stages, the
+          calendar fills up with low-intent chats or runs empty two weeks before quarter close.
+        </p>
+        <p>
+          Working backwards turns your monthly revenue quota into concrete weekly execution. Start
+          with two numbers you already control: your target monthly bookings in USD and your typical
+          annual or initial contract size (ACV). Dividing quota by ACV tells you exactly how many
+          signed deals must close each month. From there, every upstream conversion rate scales your
+          workload cleanly.
+        </p>
+        <h3>1. Why win rate drives pipeline coverage</h3>
+        <p>
+          If your desk closes one out of every four qualified opportunities (a 25% win rate), you
+          cannot survive with 2x pipeline coverage. Mathematically, closing 25% requires at least 4.0x
+          in active stage-qualified deals. When your average sales cycle stretches beyond 30 days—say
+          45 to 60 days for mid-market SaaS or university procurement—your active pipeline balance needs
+          extra buffer so deals closing next month replace deals won this month.
+        </p>
+        <h3>2. The highest-leverage conversion rates to audit</h3>
+        <ul>
+          <li>
+            <strong>Positive reply rate (accounts to replies):</strong> Low reply rates usually signal
+            overly broad targeting rather than bad copy. Tightening your firmographic filters and
+            anchoring outreach on active hiring, funding, or seasonal triggers cuts wasted sends fast.
+          </li>
+          <li>
+            <strong>Meeting-to-opportunity rate:</strong> If fewer than half of your discovery calls
+            become genuine pipeline opportunities, tighten your pre-call qualification criteria and send
+            a clear agenda before buyers accept calendar invites.
+          </li>
+          <li>
+            <strong>Win rate:</strong> Weak win rates late in the funnel often trace back to unverified
+            decision authority or surprises in legal, security, and billing terms.
+          </li>
+        </ul>
+        <h3>3. Turn monthly totals into daily discipline</h3>
+        <p>
+          Divide monthly accounts to contact by roughly 22 working days. Knowing you need 35 to 50
+          researched target accounts each morning turns an intimidating quarterly quota into a calm,
+          repeatable daily routine. Pair this math with the frameworks in{' '}
+          <a href="/blog/how-to-build-a-predictable-sales-pipeline/">
+            how to build a predictable B2B sales pipeline
+          </a>.
+        </p>
+      </div>
+
+      <div class="max-w-3xl">
+        <FAQ items={faqs} />
+      </div>
+
+      <div class="mt-10 bento-card flex flex-wrap items-center justify-between gap-4 p-7 max-w-3xl">
+        <div>
+          <p class="font-display text-xl font-bold text-ink">
+            Need someone who builds and runs this pipeline daily?
+          </p>
+          <p class="mt-1 text-sm text-muted">
+            See my 30-second recruiter kit or book a 20-minute call.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <a href={SITE.bookingUrl} target="_blank" rel="noopener noreferrer" class="btn-primary">
+            <Calendar class="h-4 w-4" aria-hidden="true" />
+            <span>Book a call</span>
+            <ArrowUpRight class="h-4 w-4" aria-hidden="true" />
+          </a>
+          <a href="/hire/" class="btn-secondary">
+            <span>Hire me</span>
+            <ArrowRight class="h-4 w-4" aria-hidden="true" />
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    import {
+      buildPipelineQuery,
+      calculatePipelineMath,
+      parsePipelineParams,
+      type PipelineInputs,
+    } from '../../lib/pipelineMath';
+
+    function initPipelineCalculator() {
+      const form = document.getElementById('pipeline-form') as HTMLFormElement | null;
+      if (!form || form.dataset.bound) return;
+      form.dataset.bound = '1';
+
+      const fields: (keyof PipelineInputs)[] = [
+        'monthlyQuotaUsd',
+        'averageDealSizeUsd',
+        'winRatePct',
+        'oppFromMeetingPct',
+        'meetingFromReplyPct',
+        'replyRatePct',
+        'salesCycleDays',
+      ];
+
+      function applyInputsToDom(inputs: PipelineInputs) {
+        fields.forEach((f) => {
+          const el = form?.elements.namedItem(f) as HTMLInputElement | null;
+          if (el) el.value = String(inputs[f]);
+        });
+      }
+
+      function readInputs(): PipelineInputs {
+        const readNum = (name: keyof PipelineInputs, fallback: number) => {
+          const el = form?.elements.namedItem(name) as HTMLInputElement | null;
+          const v = Number(el?.value);
+          return Number.isFinite(v) && v > 0 ? v : fallback;
+        };
+        return {
+          monthlyQuotaUsd: readNum('monthlyQuotaUsd', 50000),
+          averageDealSizeUsd: readNum('averageDealSizeUsd', 12500),
+          winRatePct: readNum('winRatePct', 25),
+          oppFromMeetingPct: readNum('oppFromMeetingPct', 60),
+          meetingFromReplyPct: readNum('meetingFromReplyPct', 40),
+          replyRatePct: readNum('replyRatePct', 6),
+          salesCycleDays: readNum('salesCycleDays', 45),
+        };
+      }
+
+      let latestSummaryText = '';
+
+      function render(updateUrl: boolean) {
+        const inputs = readInputs();
+        const out = calculatePipelineMath(inputs);
+        const maxStage = Math.max(out.accountsToContactPerMonth, 1);
+
+        const setStage = (id: string, val: number, minScale = 0.08) => {
+          const valEl = document.getElementById(`pc-val-${id}`);
+          const barEl = document.getElementById(`pc-bar-${id}`);
+          if (valEl) valEl.textContent = val.toLocaleString('en-US');
+          if (barEl) {
+            const ratio = Math.min(1, Math.max(minScale, val / maxStage));
+            barEl.style.transform = `scaleX(${ratio.toFixed(3)})`;
+          }
+        };
+
+        setStage('accounts', out.accountsToContactPerMonth, 1);
+        setStage('replies', out.repliesPerMonth, 0.14);
+        setStage('meetings', out.meetingsPerMonth, 0.1);
+        setStage('opps', out.opportunitiesPerMonth, 0.08);
+        setStage('deals', out.dealsPerMonth, 0.06);
+
+        const badge = document.getElementById('pc-coverage-badge');
+        const daily = document.getElementById('pc-daily-pace');
+        const pipe = document.getElementById('pc-open-pipe');
+        const live = document.getElementById('pc-live-summary');
+
+        if (badge) badge.textContent = `${out.coverageRatio}x coverage ratio`;
+        if (daily) daily.textContent = `${out.dailyOutreachPerWorkday} accounts/day`;
+        if (pipe) pipe.textContent = `$${out.requiredOpenPipelineUsd.toLocaleString('en-US')}`;
+
+        latestSummaryText =
+          `Monthly Quota: $${inputs.monthlyQuotaUsd.toLocaleString('en-US')} | ACV: $${inputs.averageDealSizeUsd.toLocaleString('en-US')} | ` +
+          `Deals: ${out.dealsPerMonth}/mo | Opps: ${out.opportunitiesPerMonth}/mo | Meetings: ${out.meetingsPerMonth}/mo | ` +
+          `Replies: ${out.repliesPerMonth}/mo | Accounts to Prospect: ${out.accountsToContactPerMonth}/mo (${out.dailyOutreachPerWorkday}/day) | ` +
+          `Coverage: ${out.coverageRatio}x ($${out.requiredOpenPipelineUsd.toLocaleString('en-US')})`;
+
+        if (live) live.textContent = latestSummaryText;
+
+        if (updateUrl) {
+          const qs = buildPipelineQuery(inputs);
+          window.history.replaceState(null, '', `?${qs}`);
+        }
+      }
+
+      if (window.location.search) {
+        applyInputsToDom(parsePipelineParams(window.location.search));
+      }
+      render(false);
+
+      form.addEventListener('input', () => render(true));
+
+      const toast = document.getElementById('pc-toast');
+      const copyResultsBtn = document.getElementById('pc-copy-results');
+      const copyLinkBtn = document.getElementById('pc-copy-link');
+
+      copyResultsBtn?.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(latestSummaryText);
+          if (toast) toast.textContent = 'Results copied';
+        } catch {}
+      });
+
+      copyLinkBtn?.addEventListener('click', async () => {
+        render(true);
+        try {
+          await navigator.clipboard.writeText(window.location.href);
+          if (toast) toast.textContent = 'Shareable URL copied';
+        } catch {}
+      });
+    }
+
+    initPipelineCalculator();
+    document.addEventListener('astro:page-load', initPipelineCalculator);
+  </script>
+</BaseLayout>
