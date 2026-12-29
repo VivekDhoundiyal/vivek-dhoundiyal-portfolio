@@ -1,0 +1,168 @@
+---
+import { SITE } from '../data/site';
+import { isDevMarker } from '../lib/markers';
+import { calculateTimezoneOverlap, IST_TIMEZONE } from '../lib/timezone';
+
+export interface Props {
+  mode: 'pill' | 'widget';
+}
+
+const { mode } = Astro.props;
+const ssrDefault = calculateTimezoneOverlap(IST_TIMEZONE, {
+  vivekWindowIst: SITE.defaultWorkingWindowIst,
+});
+const hasHoursMarker = isDevMarker(SITE.workingHoursIst);
+---
+
+{mode === 'pill' ? (
+  <div
+    data-tz-pill
+    class="inline-flex flex-wrap items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-1.5 text-xs sm:text-sm text-ink shadow-xs"
+  >
+    <span class="h-2 w-2 shrink-0 rounded-full bg-success" aria-hidden="true"></span>
+    <span>Open to remote roles</span>
+    <span class="text-muted" aria-hidden="true">·</span>
+    <span class="font-mono tabular-nums text-muted" data-tz-delhi>
+      Delhi, {SITE.timezoneLabel}
+    </span>
+    <span class="font-mono tabular-nums text-accent-text hidden" data-tz-overlap-pill></span>
+  </div>
+) : (
+  <div
+    data-tz-widget
+    class="bento-card p-6 md:p-7"
+    aria-label="Live Delhi and visitor time-zone overlap"
+  >
+    <div class="flex flex-wrap items-start justify-between gap-4">
+      <div>
+        <p class="font-mono text-xs uppercase tracking-wider text-muted">
+          Live Time-Zone Overlap
+        </p>
+        <p class="mt-2 font-display text-xl font-semibold text-ink tabular-nums" data-tz-headline>
+          {ssrDefault.delhiTimeText} in Delhi · {SITE.timezoneLabel}
+        </p>
+        <p class="mt-1 text-sm text-muted tabular-nums" data-tz-subline>
+          My working window: 1:00 PM – 10:00 PM IST (flexible for US, EU, and APAC calls).
+          {hasHoursMarker && <span class="dev-marker ml-2">{SITE.workingHoursIst}</span>}
+        </p>
+      </div>
+      <span
+        data-tz-badge
+        class="inline-flex items-center rounded-full bg-accent-soft px-3 py-1 font-mono text-xs font-medium text-accent-text tabular-nums"
+      >
+        Detecting local time…
+      </span>
+    </div>
+
+    <div class="mt-6">
+      <div class="mb-2 flex items-center justify-between font-mono text-[11px] text-muted tabular-nums">
+        <span>00:00 IST</span>
+        <span>06:00</span>
+        <span>12:00</span>
+        <span>18:00</span>
+        <span>24:00</span>
+      </div>
+      <div
+        class="grid grid-cols-24 gap-1 rounded-xl border border-line bg-paper p-2"
+        data-tz-bar
+        role="img"
+        aria-label="24-hour overlap chart comparing Delhi IST hours with your local working hours"
+      >
+        {ssrDefault.slots.map((slot) => (
+          <div
+            data-slot-hour={slot.istHour}
+            class:list={[
+              'h-7 rounded-sm transition-colors',
+              slot.vivekActive ? 'bg-ink/25 dark:bg-ink/30' : 'bg-line/50',
+            ]}
+            title={`${String(slot.istHour).padStart(2, '0')}:00 IST`}
+          />
+        ))}
+      </div>
+      <div class="mt-3 flex flex-wrap items-center gap-4 text-xs text-muted">
+        <span class="inline-flex items-center gap-1.5">
+          <span class="h-2.5 w-2.5 rounded-xs bg-accent" aria-hidden="true"></span>
+          <span>Shared overlap window</span>
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="h-2.5 w-2.5 rounded-xs bg-ink/25 dark:bg-ink/30" aria-hidden="true"></span>
+          <span>Delhi (13:00–22:00 IST)</span>
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="h-2.5 w-2.5 rounded-xs border border-ink/30 bg-surface" aria-hidden="true"></span>
+          <span>Your hours (09:00–18:00 local)</span>
+        </span>
+      </div>
+    </div>
+  </div>
+)}
+
+<script>
+  import { calculateTimezoneOverlap } from '../lib/timezone';
+
+  function updateAllTimezoneWidgets() {
+    const visitorTz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata';
+    const data = calculateTimezoneOverlap(visitorTz);
+
+    document.querySelectorAll('[data-tz-pill]').forEach((pill) => {
+      const delhiEl = pill.querySelector('[data-tz-delhi]');
+      const overlapEl = pill.querySelector('[data-tz-overlap-pill]');
+      if (delhiEl) {
+        delhiEl.textContent = `${data.delhiTimeText} in Delhi`;
+      }
+      if (overlapEl) {
+        if (visitorTz === 'Asia/Kolkata') {
+          overlapEl.textContent = '· Same time zone';
+        } else {
+          overlapEl.textContent = `· ${data.overlapHours}h overlap with you`;
+        }
+        overlapEl.classList.remove('hidden');
+      }
+    });
+
+    document.querySelectorAll('[data-tz-widget]').forEach((widget) => {
+      const headline = widget.querySelector('[data-tz-headline]');
+      const subline = widget.querySelector('[data-tz-subline]');
+      const badge = widget.querySelector('[data-tz-badge]');
+      const bar = widget.querySelector('[data-tz-bar]');
+
+      if (headline) {
+        headline.textContent = `${data.delhiTimeText} for me in Delhi · ${data.visitorTimeText} for you in ${data.visitorCity}`;
+      }
+      if (subline) {
+        subline.textContent = `Best live meeting slot: ${data.bestWindowText} (and flexible for US/EU calls outside standard hours).`;
+      }
+      if (badge) {
+        badge.textContent = `${data.overlapHours} working hrs overlap`;
+      }
+      if (bar) {
+        const children = bar.querySelectorAll('[data-slot-hour]');
+        data.slots.forEach((slot, idx) => {
+          const cell = children[idx] as HTMLElement | undefined;
+          if (!cell) return;
+          cell.className = 'h-7 rounded-sm transition-colors';
+          if (slot.overlap) {
+            cell.classList.add('bg-accent');
+          } else if (slot.vivekActive) {
+            cell.classList.add('bg-ink/25', 'dark:bg-ink/30');
+          } else if (slot.visitorActive) {
+            cell.classList.add('bg-surface', 'border', 'border-ink/25');
+          } else {
+            cell.classList.add('bg-line/50');
+          }
+          cell.title = `${String(slot.istHour).padStart(2, '0')}:00 IST (${String(slot.visitorHour).padStart(2, '0')}:00 ${data.visitorCity})`;
+        });
+      }
+    });
+  }
+
+  let tzInterval: number | undefined;
+  function mountTimezoneLoop() {
+    updateAllTimezoneWidgets();
+    if (tzInterval) window.clearInterval(tzInterval);
+    tzInterval = window.setInterval(updateAllTimezoneWidgets, 60000);
+  }
+
+  mountTimezoneLoop();
+  document.addEventListener('astro:page-load', mountTimezoneLoop);
+</script>

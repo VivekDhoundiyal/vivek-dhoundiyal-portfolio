@@ -17,6 +17,7 @@
 
 # Environment variables & secrets
 .env
+.dev.vars
 .env.local
 .env.development.local
 .env.test.local

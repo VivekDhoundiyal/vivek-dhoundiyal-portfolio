@@ -54,6 +54,14 @@ const props = Astro.props;
 
     <Footer />
 
+    {import.meta.env.PROD && (
+      <script
+        defer
+        src="https://static.cloudflareinsights.com/beacon.min.js"
+        data-cf-beacon='{"token": "2989ce2335d643c99bcb831d0a0689f0"}'
+      ></script>
+    )}
+
     <script>
       function initChrome() {
         const root = document.documentElement;

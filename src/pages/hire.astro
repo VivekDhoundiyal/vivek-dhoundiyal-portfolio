@@ -1,0 +1,212 @@
+---
+import { ArrowRight, ArrowUpRight, Calendar, Clock, FileText, Globe, Mail, ShieldCheck } from '@lucide/astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import TimezoneOverlap from '../components/TimezoneOverlap.astro';
+import { PERSON_SCHEMA, SITE } from '../data/site';
+
+const faqs = [
+  {
+    q: 'What roles are you targeting right now?',
+    a: 'Full-time international remote roles in B2B sales, business development, strategic partnerships, or growth/revenue—such as Account Executive, Business Development / Partnerships Manager, or founding GTM lead.',
+  },
+  {
+    q: 'Which industries fit your background best?',
+    a: 'EOR / HR-tech, fintech, edtech, B2B SaaS, and media or creator economy businesses—especially teams selling across India, APAC, Europe, or North America.',
+  },
+  {
+    q: 'How do your time zones work from Delhi, India?',
+    a: 'Delhi (IST, UTC+5:30) gives full-day overlap with Europe, Middle East, and APAC, and clean morning overlap with US East and West Coast teams. I work 1:00 PM–10:00 PM IST by default and adjust for live buyer or team calls.',
+  },
+  {
+    q: 'How can an international company hire and pay you?',
+    a: 'Through an Employer of Record (Deel, Remote, Multiplier, Oyster), an independent contractor agreement, or a local Indian entity if you already operate one.',
+  },
+  {
+    q: 'What is your compensation expectation?',
+    a: 'Compensation is discussed directly on a call based on role scope, quota structure, and base/variable split.',
+  },
+  {
+    q: 'How soon can you start, and what is your notice period?',
+    a: 'I currently consult with SuperSurge and can transition smoothly with clear notice and handover timelines discussed on an intro call.',
+  },
+];
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.a,
+    },
+  })),
+};
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Hire Me', item: `${SITE.url}/hire/` },
+  ],
+};
+---
+
+<BaseLayout
+  title="Hire Vivek Dhoundiyal · B2B Sales & Partnerships (Remote)"
+  description="30-second recruiter kit for Vivek Dhoundiyal: B2B sales, partnerships, target roles, time-zone overlap from Delhi, engagement options, and resume."
+  jsonLd={[PERSON_SCHEMA, faqSchema, breadcrumbSchema]}
+>
+  <section class="section-pad">
+    <div class="container-editorial max-w-4xl">
+      <div class="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-1.5 text-xs font-mono text-ink">
+        <span class="h-2 w-2 rounded-full bg-success" aria-hidden="true"></span>
+        <span>30-SECOND RECRUITER KIT</span>
+      </div>
+
+      <h1 class="mt-6 text-ink">
+        Hire Vivek Dhoundiyal for B2B sales or partnerships.
+      </h1>
+
+      <p class="mt-5 text-lg text-muted">
+        8+ years selling to universities, corporate brands, and agencies, and running three B2B and
+        service businesses from zero. Based in Delhi, ready for full-time international remote teams.
+      </p>
+
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a
+          href={SITE.bookingUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-primary"
+        >
+          <Calendar class="h-4 w-4" aria-hidden="true" />
+          <span>Book a 20-min call</span>
+          <ArrowUpRight class="h-4 w-4" aria-hidden="true" />
+        </a>
+
+        <a href={`mailto:${SITE.email}`} class="btn-secondary">
+          <Mail class="h-4 w-4" aria-hidden="true" />
+          <span>{SITE.email}</span>
+        </a>
+
+        <a
+          href={SITE.resumePdfUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-secondary"
+        >
+          <FileText class="h-4 w-4" aria-hidden="true" />
+          <span>Download Resume (PDF)</span>
+        </a>
+      </div>
+
+      <!-- Summary Bento -->
+      <div class="mt-12 grid gap-6 md:grid-cols-2">
+        <div class="bento-card p-6">
+          <h2 class="font-display text-lg font-bold text-ink">Target roles</h2>
+          <ul class="mt-3 space-y-2 text-sm text-muted">
+            <li>· Account Executive (Mid-market / Commercial)</li>
+            <li>· Business Development / Partnerships Manager</li>
+            <li>· Founding GTM / Revenue Lead</li>
+          </ul>
+        </div>
+
+        <div class="bento-card p-6">
+          <h2 class="font-display text-lg font-bold text-ink">Target sectors</h2>
+          <ul class="mt-3 space-y-2 text-sm text-muted">
+            <li>· EOR / HR-tech &amp; Global Remote Infrastructure</li>
+            <li>· B2B SaaS &amp; Fintech</li>
+            <li>· EdTech &amp; Creator / Media Economy</li>
+          </ul>
+        </div>
+
+        <div class="bento-card p-6">
+          <div class="flex items-center gap-2 text-accent-text">
+            <Globe class="h-4 w-4" aria-hidden="true" />
+            <h2 class="font-display text-lg font-bold text-ink">Engagement &amp; payroll</h2>
+          </div>
+          <p class="mt-3 text-sm text-muted">
+            Full-time remote via Employer of Record (Deel, Remote, Multiplier), contractor agreement,
+            or India payroll entity. Open to USD-denominated full-time remote compensation.
+          </p>
+          <p class="mt-3 font-mono text-xs text-ink">
+            Compensation: discussed directly on a call.
+          </p>
+        </div>
+
+        <div class="bento-card p-6">
+          <div class="flex items-center gap-2 text-accent-text">
+            <ShieldCheck class="h-4 w-4" aria-hidden="true" />
+            <h2 class="font-display text-lg font-bold text-ink">Quick verification</h2>
+          </div>
+          <ul class="mt-3 space-y-2 text-sm">
+            <li>
+              <a href="/work/" class="editorial-link text-ink">Read 4 work case studies →</a>
+            </li>
+            <li>
+              <a href="/resume/" class="editorial-link text-ink">View full HTML resume →</a>
+            </li>
+            <li>
+              <a href={SITE.social.linkedin} target="_blank" rel="noopener noreferrer" class="editorial-link text-ink">
+                LinkedIn profile ↗
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Time-zone overlap -->
+      <div class="mt-8">
+        <TimezoneOverlap mode="widget" />
+      </div>
+
+      <!-- 6-Question FAQ -->
+      <div class="mt-14">
+        <div class="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-accent-text">
+          <Clock class="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Hiring FAQ</span>
+        </div>
+        <h2 class="mt-2 text-2xl font-bold text-ink md:text-3xl">
+          Common questions from recruiters and founders.
+        </h2>
+
+        <div class="mt-6 space-y-4">
+          {faqs.map((item) => (
+            <details class="bento-card group p-6">
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-lg font-semibold text-ink">
+                <span>{item.q}</span>
+                <ArrowRight class="h-4 w-4 shrink-0 text-muted transition-transform group-open:rotate-90" aria-hidden="true" />
+              </summary>
+              <p class="mt-3 text-sm leading-relaxed text-muted">{item.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+
+      <!-- Closing CTA -->
+      <div class="mt-12 bento-card flex flex-wrap items-center justify-between gap-6 p-8">
+        <div>
+          <h2 class="font-display text-2xl font-bold text-ink">Ready for a quick intro?</h2>
+          <p class="mt-1 text-sm text-muted">20 minutes on Google Calendar, or send an email anytime.</p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <a
+            href={SITE.bookingUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-primary"
+          >
+            <span>Book a 20-min call</span>
+            <ArrowUpRight class="h-4 w-4" aria-hidden="true" />
+          </a>
+          <a href={`mailto:${SITE.email}`} class="btn-secondary">
+            <span>Email me</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

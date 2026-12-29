@@ -1,0 +1,68 @@
+---
+import { ArrowRight, Calendar } from '@lucide/astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../data/site';
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Now', item: `${SITE.url}/now/` },
+  ],
+};
+---
+
+<BaseLayout
+  title="Now · What Vivek Dhoundiyal Is Focused On"
+  description="Current focus for Vivek Dhoundiyal: open to full-time international remote B2B sales and partnerships roles, SuperSurge partnerships, and free sales tools."
+  jsonLd={breadcrumbSchema}
+>
+  <section class="section-pad">
+    <div class="container-editorial max-w-3xl">
+      <p class="font-mono text-xs uppercase tracking-wider text-accent-text">
+        Last updated · December 2026
+      </p>
+      <h1 class="mt-3 text-ink">What I’m focused on now.</h1>
+
+      <div class="mt-10 space-y-6">
+        <div class="bento-card p-6 md:p-8">
+          <h2 class="font-display text-xl font-bold text-ink">1. Looking for my next full-time remote role</h2>
+          <p class="mt-2.5 text-muted">
+            Based in Delhi, I’m talking to international B2B SaaS, EOR/HR-tech, fintech, edtech, and
+            media teams hiring an Account Executive or Business Development / Partnerships Manager in
+            USD-denominated remote setups.
+          </p>
+          <div class="mt-4 flex flex-wrap gap-3">
+            <a href="/hire/" class="editorial-link text-sm font-semibold text-accent-text">
+              <span>View 30-sec hiring kit</span>
+              <ArrowRight class="h-4 w-4" aria-hidden="true" />
+            </a>
+            <a href={SITE.bookingUrl} target="_blank" rel="noopener noreferrer" class="editorial-link text-sm font-semibold">
+              <Calendar class="h-4 w-4" aria-hidden="true" />
+              <span>Book a 20-min call</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="bento-card p-6 md:p-8">
+          <h2 class="font-display text-xl font-bold text-ink">2. SuperSurge brand &amp; creator sponsorships</h2>
+          <p class="mt-2.5 text-muted">
+            Running outbound prospecting, sponsorship packaging, and agency negotiations, including
+            brand partnerships for a 9M+ subscriber YouTube channel.
+          </p>
+        </div>
+
+        <div class="bento-card p-6 md:p-8">
+          <h2 class="font-display text-xl font-bold text-ink">3. Publishing practical sales tools &amp; India GTM notes</h2>
+          <p class="mt-2.5 text-muted">
+            Building free calculators (<a href="/tools/pipeline-calculator/" class="editorial-link text-accent-text">Pipeline Math</a>,{' '}
+            <a href="/tools/time-zone-overlap/" class="editorial-link text-accent-text">IST Time-Zone Overlap</a>, and{' '}
+            <a href="/tools/sponsorship-proposal-builder/" class="editorial-link text-accent-text">Sponsorship Proposal Builder</a>)
+            and documenting real playbooks from my sales work.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,92 @@
+---
+/**
+ * Signature hero "deal-flow" SVG:
+ * Prospect -> Discovery -> Proposal -> Won
+ * Lines draw in via GSAP DrawSVGPlugin on load with deal dots gliding along.
+ * Replays on hover/focus; static final state under prefers-reduced-motion or without JS.
+ */
+---
+
+<div
+  class="mt-4 rounded-2xl border border-line bg-surface p-4 shadow-xs"
+  data-deal-flow-wrap
+  tabindex="0"
+  aria-label="Full-cycle sales workflow: Prospect, Discovery, Proposal, Won. Hover or focus to replay."
+>
+  <div class="mb-2 flex items-center justify-between text-[11px] font-mono uppercase tracking-wider text-muted">
+    <span>Full-cycle deal flow</span>
+    <span class="text-accent-text">Own every stage</span>
+  </div>
+
+  <svg
+    viewBox="0 0 420 96"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    class="w-full h-auto overflow-visible"
+    data-deal-flow-svg
+  >
+    <!-- Connecting Bezier Paths (drawn once on load via DrawSVGPlugin) -->
+    <path
+      data-flow-line
+      d="M 54 38 C 82 14, 114 14, 146 38"
+      stroke="var(--accent)"
+      stroke-width="2"
+      stroke-linecap="round"
+    />
+    <path
+      data-flow-line
+      d="M 168 38 C 196 62, 228 62, 258 38"
+      stroke="var(--accent)"
+      stroke-width="2"
+      stroke-linecap="round"
+    />
+    <path
+      data-flow-line
+      d="M 280 38 C 310 14, 340 14, 370 38"
+      stroke="var(--accent)"
+      stroke-width="2"
+      stroke-linecap="round"
+    />
+
+    <!-- Subtle moving deal indicators -->
+    <circle data-flow-dot="0" cx="100" cy="20" r="3.5" fill="var(--ink)" />
+    <circle data-flow-dot="1" cx="213" cy="56" r="3.5" fill="var(--ink)" />
+    <circle data-flow-dot="2" cx="325" cy="20" r="3.5" fill="var(--accent)" />
+
+    <!-- Stage 1: Prospect -->
+    <g data-flow-node transform="translate(42, 38)">
+      <circle r="11" fill="var(--paper)" stroke="var(--ink)" stroke-width="2" />
+      <circle r="3.5" fill="var(--ink)" />
+      <text y="32" text-anchor="middle" fill="var(--ink)" font-size="11" font-family="var(--font-mono)" font-weight="600">
+        Prospect
+      </text>
+    </g>
+
+    <!-- Stage 2: Discovery -->
+    <g data-flow-node transform="translate(157, 38)">
+      <circle r="11" fill="var(--paper)" stroke="var(--ink)" stroke-width="2" />
+      <circle r="3.5" fill="var(--ink)" />
+      <text y="32" text-anchor="middle" fill="var(--ink)" font-size="11" font-family="var(--font-mono)" font-weight="600">
+        Discovery
+      </text>
+    </g>
+
+    <!-- Stage 3: Proposal -->
+    <g data-flow-node transform="translate(269, 38)">
+      <circle r="11" fill="var(--paper)" stroke="var(--ink)" stroke-width="2" />
+      <circle r="3.5" fill="var(--ink)" />
+      <text y="32" text-anchor="middle" fill="var(--ink)" font-size="11" font-family="var(--font-mono)" font-weight="600">
+        Proposal
+      </text>
+    </g>
+
+    <!-- Stage 4: Won -->
+    <g data-flow-node transform="translate(381, 38)">
+      <circle r="12" fill="var(--accent)" stroke="var(--accent)" stroke-width="2" />
+      <path d="M -4 0 L -1 3 L 5 -3" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      <text y="32" text-anchor="middle" fill="var(--accent-text)" font-size="11" font-family="var(--font-mono)" font-weight="700">
+        Won
+      </text>
+    </g>
+  </svg>
+</div>

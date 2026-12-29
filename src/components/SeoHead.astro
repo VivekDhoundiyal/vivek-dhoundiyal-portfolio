@@ -43,7 +43,6 @@ const ogImageUrl = ogImage.startsWith('http') ? ogImage : new URL(ogImage, SITE.
 
 const gscCode = resolveValue(SITE.verification.gsc);
 const bingCode = resolveValue(SITE.verification.bing);
-const cfToken = resolveValue(SITE.analytics.cfToken);
 
 const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 ---
@@ -99,11 +98,3 @@ const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 {jsonLdList.map((schema) => (
   <script type="application/ld+json" set:html={JSON.stringify(schema)} />
 ))}
-
-{cfToken && !cfToken.startsWith('[') && (
-  <script
-    defer
-    src="https://static.cloudflareinsights.com/beacon.min.js"
-    data-cf-beacon={JSON.stringify({ token: cfToken })}
-  />
-)}

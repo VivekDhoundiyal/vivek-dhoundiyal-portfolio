@@ -1,0 +1,70 @@
+media:
+  input: src/assets/blog
+  output: /blog-media
+
+content:
+  - name: blog
+    label: Blog Posts & Playbooks
+    path: src/content/blog
+    type: collection
+    view:
+      fields: [title, pillar, pubDate, draft, featured]
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: seoTitle
+        label: SEO Title (<= 60 chars)
+        type: string
+      - name: description
+        label: Meta Description (<= 155 chars)
+        type: string
+        required: true
+      - name: pubDate
+        label: Publish Date
+        type: date
+        required: true
+      - name: updatedDate
+        label: Updated Date
+        type: date
+      - name: pillar
+        label: Topic Pillar
+        type: select
+        required: true
+        options:
+          values:
+            - value: selling-into-india
+              label: Selling into India
+            - value: sponsorships-partnerships
+              label: Sponsorships & Partnerships
+            - value: b2b-pipeline
+              label: B2B Pipeline & Outbound
+            - value: remote-career-india
+              label: Remote Careers from India
+      - name: tags
+        label: Tags
+        type: string
+        list: true
+      - name: primaryKeyword
+        label: Primary Keyword
+        type: string
+        required: true
+      - name: readingTime
+        label: Reading Time
+        type: string
+      - name: keyTakeaways
+        label: Key Takeaways (top summary box)
+        type: string
+        list: true
+      - name: draft
+        label: Draft (keep unpublished / noindex)
+        type: boolean
+        default: true
+      - name: featured
+        label: Featured on Homepage
+        type: boolean
+        default: false
+      - name: body
+        label: Article Body (MDX)
+        type: rich-text

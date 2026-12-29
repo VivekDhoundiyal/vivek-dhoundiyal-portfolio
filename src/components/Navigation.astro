@@ -127,19 +127,29 @@ function isActive(href: string): boolean {
       </a>
     ))}
     <a
-      href="/hire/"
+      href={SITE.bookingUrl}
+      target="_blank"
+      rel="noopener noreferrer"
       data-mobile-link
       class="mt-4 btn-primary w-full justify-between px-4 py-3.5 text-base"
     >
-      <span>Hire me · Book a call</span>
+      <span>Book a 20-min call</span>
       <ArrowUpRight class="h-5 w-5" aria-hidden="true" />
     </a>
     <a
-      href="/resume/"
+      href="/hire/"
       data-mobile-link
       class="mt-2 btn-secondary w-full justify-between px-4 py-3.5 text-base"
     >
-      <span>Resume (HTML + PDF)</span>
+      <span>Hire me · 30-sec kit</span>
+      <ArrowUpRight class="h-5 w-5" aria-hidden="true" />
+    </a>
+    <a
+      href={`mailto:${SITE.email}`}
+      data-mobile-link
+      class="mt-2 btn-secondary w-full justify-between px-4 py-3.5 text-base"
+    >
+      <span>Email Vivek</span>
       <ArrowUpRight class="h-5 w-5" aria-hidden="true" />
     </a>
   </nav>

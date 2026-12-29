@@ -1,0 +1,165 @@
+---
+export interface Props {
+  sourcePage?: string;
+  compact?: boolean;
+}
+
+const { sourcePage = Astro.url.pathname, compact = false } = Astro.props;
+const siteKey =
+  import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '0x4AAAAAAHHMqJK6TeZhkvaF';
+const formId = `newsletter-form-${Math.random().toString(36).slice(2, 7)}`;
+---
+
+<div class:list={['bento-card p-6', !compact && 'md:p-8']} data-newsletter-container>
+  <p class="font-mono text-xs uppercase tracking-wider text-accent-text">
+    Monthly Sales Note
+  </p>
+  <h3 class="mt-2 font-display text-xl font-semibold text-ink">
+    One practical B2B sales note a month.
+  </h3>
+  <p class="mt-1.5 text-sm text-muted">
+    Real outbound teardowns, sponsorship structures, and India GTM notes. Zero spam.
+  </p>
+
+  <form
+    id={formId}
+    data-newsletter-form
+    class="mt-5 space-y-3"
+    novalidate
+  >
+    <input type="hidden" name="sourcePage" value={sourcePage} />
+
+    <!-- Honeypot anti-bot trap -->
+    <div class="sr-only" aria-hidden="true">
+      <label for={`${formId}-company`}>Company</label>
+      <input
+        id={`${formId}-company`}
+        type="text"
+        name="company"
+        tabindex="-1"
+        autocomplete="off"
+      />
+    </div>
+
+    <div class="flex flex-col gap-2.5 sm:flex-row sm:items-end">
+      <div class="flex-1">
+        <label for={`${formId}-email`} class="block font-mono text-xs text-muted mb-1.5">
+          Work or personal email
+        </label>
+        <input
+          id={`${formId}-email`}
+          type="email"
+          name="email"
+          required
+          autocomplete="email"
+          spellcheck="false"
+          placeholder="you@company.com…"
+          class="min-h-[44px] w-full rounded-xl border border-line bg-paper px-3.5 py-2 text-base text-ink placeholder:text-muted focus:border-accent focus:outline-none"
+        />
+      </div>
+      <button type="submit" class="btn-primary shrink-0">
+        Subscribe
+      </button>
+    </div>
+
+    <div
+      class="cf-turnstile pt-1"
+      data-sitekey={siteKey}
+      data-mode="managed"
+      data-theme="auto"
+    ></div>
+
+    <p
+      data-newsletter-status
+      aria-live="polite"
+      class="min-h-[1.25rem] text-sm text-muted"
+    ></p>
+  </form>
+</div>
+
+<script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<script>
+  function syncTurnstileTheme() {
+    const isDark = document.documentElement.classList.contains('dark');
+    document.querySelectorAll('.cf-turnstile').forEach((el) => {
+      el.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    });
+  }
+
+  function bindNewsletterForms() {
+    syncTurnstileTheme();
+
+    document.querySelectorAll<HTMLFormElement>('[data-newsletter-form]').forEach((form) => {
+      if (form.dataset.bound) return;
+      form.dataset.bound = '1';
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const statusEl = form.querySelector('[data-newsletter-status]');
+        const submitBtn = form.querySelector('button[type="submit"]') as HTMLButtonElement | null;
+        const emailInput = form.querySelector('input[name="email"]') as HTMLInputElement | null;
+        const honeypot = form.querySelector('input[name="company"]') as HTMLInputElement | null;
+        const sourceInput = form.querySelector('input[name="sourcePage"]') as HTMLInputElement | null;
+        const turnstileInput = form.querySelector('input[name="cf-turnstile-response"]') as HTMLInputElement | null;
+
+        const email = emailInput?.value.trim() || '';
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          if (statusEl) {
+            statusEl.textContent = 'Please enter a valid email address.';
+            statusEl.className = 'min-h-[1.25rem] text-sm text-accent-text';
+          }
+          emailInput?.focus();
+          return;
+        }
+
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Subscribing…';
+        }
+        if (statusEl) {
+          statusEl.textContent = 'Verifying and saving…';
+          statusEl.className = 'min-h-[1.25rem] text-sm text-muted';
+        }
+
+        try {
+          const res = await fetch('/api/newsletter', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              email,
+              company: honeypot?.value || '',
+              sourcePage: sourceInput?.value || window.location.pathname,
+              turnstileToken: turnstileInput?.value || '',
+            }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (res.ok && data.ok) {
+            if (statusEl) {
+              statusEl.textContent = data.message || 'Subscribed. Thanks for reading.';
+              statusEl.className = 'min-h-[1.25rem] text-sm text-success';
+            }
+            form.reset();
+          } else {
+            if (statusEl) {
+              statusEl.textContent = data.error || 'Could not subscribe right now. Please try again.';
+              statusEl.className = 'min-h-[1.25rem] text-sm text-accent-text';
+            }
+          }
+        } catch {
+          if (statusEl) {
+            statusEl.textContent = 'Network error. You can also email VivekDhoundiyal2901@gmail.com.';
+            statusEl.className = 'min-h-[1.25rem] text-sm text-accent-text';
+          }
+        } finally {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Subscribe';
+          }
+        }
+      });
+    });
+  }
+
+  bindNewsletterForms();
+  document.addEventListener('astro:page-load', bindNewsletterForms);
+</script>
