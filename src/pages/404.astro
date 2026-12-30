@@ -1,6 +1,7 @@
 ---
 import { ArrowRight, Search } from '@lucide/astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
 ---
 
 <BaseLayout
@@ -8,30 +9,32 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   description="That page could not be found on vivekdhoundiyal.online."
   noindex={true}
 >
+  <PageHero
+    breadcrumbs={[{ label: 'Home', href: '/' }, { label: '404' }]}
+    title="That page moved or doesn’t exist."
+    italicWord="doesn’t exist."
+    subtitle="Try searching the site or jump directly to one of the main sections below."
+    metaTag="404 · Not found"
+  >
+    <div slot="actions" class="mt-7 flex flex-wrap gap-3">
+      <button
+        type="button"
+        onclick="document.getElementById('search-trigger')?.click()"
+        class="btn-pill-lime"
+      >
+        <Search class="h-4 w-4" aria-hidden="true" />
+        <span>Search site (⌘K)</span>
+      </button>
+      <a href="/" class="btn-pill-outline-dark">
+        <span>Back to homepage</span>
+        <ArrowRight class="h-4 w-4" aria-hidden="true" />
+      </a>
+    </div>
+  </PageHero>
+
   <section class="section-pad bg-bone">
     <div class="container-editorial max-w-3xl">
-      <p class="font-mono text-xs uppercase tracking-wider text-cobalt">404 · Not found</p>
-      <h1 class="mt-3 section-headline text-ink">That page moved or doesn’t exist.</h1>
-      <p class="mt-4 text-graphite">
-        Try searching the site or jump directly to one of the main sections below.
-      </p>
-
-      <div class="mt-8 flex flex-wrap gap-3">
-        <button
-          type="button"
-          onclick="document.getElementById('search-trigger')?.click()"
-          class="btn-primary"
-        >
-          <Search class="h-4 w-4" aria-hidden="true" />
-          <span>Search site (⌘K)</span>
-        </button>
-        <a href="/" class="btn-secondary">
-          <span>Back to homepage</span>
-          <ArrowRight class="h-4 w-4" aria-hidden="true" />
-        </a>
-      </div>
-
-      <ul class="mt-12 divide-y divide-hairline border-y border-hairline">
+      <ul class="divide-y divide-hairline border-y border-hairline">
         <li><a href="/hire/" class="flex items-center justify-between py-4 text-base font-medium text-ink hover:text-cobalt"><span>Hire me · 30-sec kit</span><ArrowRight class="h-4 w-4 text-graphite" aria-hidden="true" /></a></li>
         <li><a href="/work/" class="flex items-center justify-between py-4 text-base font-medium text-ink hover:text-cobalt"><span>Work &amp; case studies</span><ArrowRight class="h-4 w-4 text-graphite" aria-hidden="true" /></a></li>
         <li><a href="/blog/" class="flex items-center justify-between py-4 text-base font-medium text-ink hover:text-cobalt"><span>Writing &amp; playbooks</span><ArrowRight class="h-4 w-4 text-graphite" aria-hidden="true" /></a></li>

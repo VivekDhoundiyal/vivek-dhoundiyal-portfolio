@@ -1,6 +1,7 @@
 ---
 import { ArrowLeft, ArrowRight, ArrowUpRight, Calendar } from '@lucide/astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import WorkChapterArt from '../../components/WorkChapterArt.astro';
 import { SITE } from '../../data/site';
 import { WORK_CASES, type WorkCaseStudy } from '../../data/work';
 import { hasMarker, resolveValue } from '../../lib/markers';
@@ -17,6 +18,16 @@ interface Props {
 }
 
 const { entry } = Astro.props;
+
+// Match chapter numbers & stages directly with homepage Film-Reel chapters
+const CHAPTER_META: Record<string, { num: string; stage: string }> = {
+  ventures: { num: '01', stage: 'PROSPECT' },
+  collegedunia: { num: '02', stage: 'DISCOVERY' },
+  kreedon: { num: '03', stage: 'PROPOSAL' },
+  supersurge: { num: '04', stage: 'WON' },
+};
+
+const meta = CHAPTER_META[entry.slug] || { num: '01', stage: 'CASE' };
 
 const visibleResults = entry.results
   .map((r) => resolveValue(r))
@@ -43,32 +54,61 @@ const breadcrumbSchema = {
   description={entry.summary}
   jsonLd={breadcrumbSchema}
 >
-  <article class="section-pad bg-bone">
-    <div class="container-editorial max-w-4xl">
-      <a href="/work/" class="editorial-link text-xs font-semibold uppercase tracking-widest text-graphite">
-        <ArrowLeft class="h-3.5 w-3.5" aria-hidden="true" />
-        <span>All case studies</span>
-      </a>
-
-      <div class="mt-6 flex flex-wrap items-center gap-3 font-mono text-xs text-graphite">
-        <span class="text-cobalt">{entry.sector}</span>
-        <span aria-hidden="true">·</span>
-        <span class="tabular-nums">{entry.period}</span>
+  <!-- Matching Ink Header with Homepage Chapter Number, Stage Tag & Deal Line -->
+  <section class="surface-ink border-b border-white/10 pt-32 pb-16 md:pt-36 md:pb-20">
+    <div class="container-editorial max-w-6xl">
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+        <nav aria-label="Breadcrumb" class="mono-label text-[#A3A7AF]">
+          <ol class="flex flex-wrap items-center gap-2">
+            <li><a href="/" class="hover:text-[#C5F82A]">Home</a></li>
+            <li aria-hidden="true">/</li>
+            <li><a href="/work/" class="hover:text-[#C5F82A]">Work</a></li>
+            <li aria-hidden="true">/</li>
+            <li class="text-[#C5F82A]">{meta.num} {meta.stage}</li>
+          </ol>
+        </nav>
+        <span class="mono-label text-[#A3A7AF] tabular-nums">{entry.period}</span>
       </div>
 
-      <h1 class="mt-3 section-headline text-ink">{entry.company}</h1>
-      <p class="mt-2 font-display text-2xl font-semibold text-cobalt">{entry.role}</p>
-      <p class="mt-4 text-xl text-graphite">{entry.headline}</p>
+      <div class="grid gap-10 lg:grid-cols-12 lg:items-center">
+        <div class="lg:col-span-7">
+          <p class="mono-label text-[#C5F82A] mb-3">
+            Chapter {meta.num} · {meta.stage} · {entry.sector}
+          </p>
+          <h1 class="section-headline text-[#F1EFEA]">{entry.company}</h1>
+          <p class="mt-4 font-display text-2xl font-semibold text-[#C5F82A]">{entry.role}</p>
+          <p class="mt-4 text-lg text-[#A3A7AF] max-w-2xl">{entry.headline}</p>
 
-      <div class="mt-12 divide-y divide-hairline border-y border-hairline">
+          <div class="mt-8 flex items-center max-w-sm" aria-hidden="true">
+            <div class="h-[2px] flex-1 bg-[#C5F82A]"></div>
+            <div class="h-2.5 w-2.5 rounded-full bg-[#C5F82A]"></div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5">
+          <WorkChapterArt slug={entry.slug} />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Case Details on Bone -->
+  <article class="section-pad bg-bone">
+    <div class="container-editorial max-w-4xl">
+      <a href="/work/" class="editorial-link mono-label text-lime-deep font-semibold">
+        <ArrowLeft class="h-3.5 w-3.5" aria-hidden="true" />
+        <span>Back to all case studies</span>
+      </a>
+
+      <div class="mt-8 divide-y divide-line-light border-y border-line-light">
         <section class="py-8">
           <h2 class="font-display text-2xl font-semibold text-ink">Situation</h2>
-          <p class="mt-3 text-graphite">{entry.situation}</p>
+          <p class="mt-3 text-graphite leading-relaxed">{entry.situation}</p>
         </section>
 
         <section class="py-8">
           <h2 class="font-display text-2xl font-semibold text-ink">My role</h2>
-          <p class="mt-3 text-graphite">{entry.myRole}</p>
+          <p class="mt-3 text-graphite leading-relaxed">{entry.myRole}</p>
         </section>
 
         <section class="py-8">
@@ -76,7 +116,7 @@ const breadcrumbSchema = {
           <ul class="mt-3 space-y-2.5 text-graphite">
             {entry.whatIDid.map((step) => (
               <li class="flex items-start gap-2.5">
-                <span class="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-cobalt" aria-hidden="true" />
+                <span class="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-lime-deep" aria-hidden="true" />
                 <span>{step}</span>
               </li>
             ))}
@@ -88,7 +128,7 @@ const breadcrumbSchema = {
           <ul class="mt-3 space-y-2.5 text-ink">
             {visibleResults.map((res) => (
               <li class="flex items-start gap-2.5">
-                <span class="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-success" aria-hidden="true" />
+                <span class="mt-2.5 h-2 w-2 shrink-0 rounded-full bg-[#C5F82A] ring-1 ring-[#0B0C0E]/30" aria-hidden="true" />
                 <span class:list={[hasMarker(res) && 'dev-marker']}>{res}</span>
               </li>
             ))}
@@ -97,23 +137,23 @@ const breadcrumbSchema = {
 
         <section class="py-8">
           <h2 class="font-display text-2xl font-semibold text-ink">What I’d do differently</h2>
-          <p class="mt-3 text-graphite">{entry.differently}</p>
+          <p class="mt-3 text-graphite leading-relaxed">{entry.differently}</p>
         </section>
       </div>
 
-      <div class="mt-12 border-y border-hairline bg-paper flex flex-wrap items-center justify-between gap-4 p-8">
+      <div class="mt-12 rounded-3xl bg-[#0B0C0E] text-[#F1EFEA] flex flex-wrap items-center justify-between gap-6 p-8 md:p-10">
         <div>
-          <p class="font-display text-2xl font-semibold text-ink">Want to talk through how I run a desk?</p>
-          <p class="text-sm text-graphite">Book a 20-minute call or open my recruiter kit.</p>
+          <p class="font-display text-2xl font-semibold text-[#F1EFEA]">Want to talk through how I run a desk?</p>
+          <p class="mt-1 text-sm text-[#A3A7AF]">Book a 20-minute call or open my recruiter kit.</p>
         </div>
         <div class="flex flex-wrap gap-3">
-          <a href={SITE.bookingUrl} target="_blank" rel="noopener noreferrer" data-magnetic class="btn-primary">
+          <a href={SITE.bookingUrl} target="_blank" rel="noopener noreferrer" data-magnetic class="btn-pill-lime">
             <Calendar class="h-4 w-4" aria-hidden="true" />
             <span>Book a call</span>
             <ArrowUpRight class="h-4 w-4" aria-hidden="true" />
           </a>
           {entry.relatedTool && (
-            <a href={entry.relatedTool.href} class="btn-secondary">
+            <a href={entry.relatedTool.href} class="btn-pill-outline-dark">
               <span>{entry.relatedTool.label}</span>
               <ArrowRight class="h-4 w-4" aria-hidden="true" />
             </a>

@@ -1,6 +1,7 @@
 ---
 import { ArrowUpRight, FileText, Printer } from '@lucide/astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
 import { CERTIFICATES, EDUCATION, EXPERIENCE_TIMELINE, PERSON_SCHEMA, REMOTE_TOOLS, SITE } from '../data/site';
 
 const breadcrumbSchema = {
@@ -18,40 +19,39 @@ const breadcrumbSchema = {
   description="B2B sales, business development, and partnerships resume for Vivek Dhoundiyal (8+ years, Delhi, remote-ready). View in HTML or download PDF."
   jsonLd={[PERSON_SCHEMA, breadcrumbSchema]}
 >
+  <PageHero
+    breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Resume' }]}
+    title={SITE.name}
+    italicWord="Dhoundiyal"
+    subtitle={`B2B Sales, Business Development & Partnerships · ${SITE.location} (Remote-ready)`}
+    metaTag="HTML + PDF"
+  >
+    <div slot="actions" class="mt-7 flex flex-wrap gap-3 print:hidden">
+      <a
+        href={SITE.resumePdfUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-magnetic
+        class="btn-pill-lime"
+      >
+        <FileText class="h-4 w-4" aria-hidden="true" />
+        <span>Download PDF</span>
+        <ArrowUpRight class="h-4 w-4" aria-hidden="true" />
+      </a>
+      <button
+        type="button"
+        onclick="window.print()"
+        class="btn-pill-outline-dark"
+      >
+        <Printer class="h-4 w-4" aria-hidden="true" />
+        <span>Print</span>
+      </button>
+    </div>
+  </PageHero>
+
   <section class="section-pad bg-bone">
     <div class="container-editorial max-w-4xl">
-      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-hairline pb-8">
-        <div>
-          <p class="text-xs font-semibold uppercase tracking-widest text-cobalt">Resume</p>
-          <h1 class="mt-2 section-headline text-ink">{SITE.name}</h1>
-          <p class="mt-2 text-graphite">
-            B2B Sales, Business Development &amp; Partnerships · {SITE.location} (Remote-ready)
-          </p>
-        </div>
-        <div class="flex flex-wrap gap-3 print:hidden">
-          <a
-            href={SITE.resumePdfUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            data-magnetic
-            class="btn-primary"
-          >
-            <FileText class="h-4 w-4" aria-hidden="true" />
-            <span>Download PDF</span>
-            <ArrowUpRight class="h-4 w-4" aria-hidden="true" />
-          </a>
-          <button
-            type="button"
-            onclick="window.print()"
-            class="btn-secondary"
-          >
-            <Printer class="h-4 w-4" aria-hidden="true" />
-            <span>Print</span>
-          </button>
-        </div>
-      </div>
-
-      <div class="mt-8 grid gap-4 border-b border-hairline pb-8 text-sm text-graphite sm:grid-cols-2">
+      <div class="grid gap-4 border-b border-hairline pb-8 text-sm text-graphite sm:grid-cols-2">
         <div>
           <p><strong class="text-ink">Email:</strong> {SITE.email}</p>
           <p><strong class="text-ink">Location:</strong> {SITE.location} ({SITE.timezoneLabel})</p>

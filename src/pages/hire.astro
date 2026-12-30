@@ -1,6 +1,7 @@
 ---
 import { ArrowRight, ArrowUpRight, Calendar, Clock, FileText, Globe, Mail, ShieldCheck } from '@lucide/astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
 import TimezoneOverlap from '../components/TimezoneOverlap.astro';
 import { PERSON_SCHEMA, SITE } from '../data/site';
 
@@ -59,52 +60,45 @@ const breadcrumbSchema = {
   description="30-second recruiter kit for Vivek Dhoundiyal: B2B sales, partnerships, target roles, time-zone overlap from Delhi, engagement options, and resume."
   jsonLd={[PERSON_SCHEMA, faqSchema, breadcrumbSchema]}
 >
+  <PageHero
+    breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Hire me' }]}
+    title="Hire Vivek Dhoundiyal for B2B sales or partnerships."
+    italicWord="sales"
+    subtitle="8+ years selling to universities, corporate brands, and agencies, and running three B2B and service businesses from zero. Based in Delhi, ready for full-time international remote teams."
+    metaTag="30-Second Recruiter Kit"
+  >
+    <div slot="actions" class="mt-8 flex flex-wrap gap-3">
+      <a
+        href={SITE.bookingUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-magnetic
+        class="btn-pill-lime"
+      >
+        <Calendar class="h-4 w-4" aria-hidden="true" />
+        <span>Book a 20-min call</span>
+        <ArrowUpRight class="h-4 w-4" aria-hidden="true" />
+      </a>
+
+      <a href={`mailto:${SITE.email}`} class="btn-pill-outline-dark">
+        <Mail class="h-4 w-4" aria-hidden="true" />
+        <span>{SITE.email}</span>
+      </a>
+
+      <a
+        href={SITE.resumePdfUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn-pill-outline-dark"
+      >
+        <FileText class="h-4 w-4" aria-hidden="true" />
+        <span>Download Resume (PDF)</span>
+      </a>
+    </div>
+  </PageHero>
+
   <section class="section-pad bg-bone">
     <div class="container-editorial max-w-5xl">
-      <div class="border-b border-hairline pb-10">
-        <div class="inline-flex items-center gap-2 rounded-full border border-hairline bg-paper px-3.5 py-1.5 text-xs font-medium uppercase tracking-wider text-ink">
-          <span class="h-2 w-2 rounded-full bg-success" aria-hidden="true"></span>
-          <span>30-Second Recruiter Kit</span>
-        </div>
-
-        <h1 class="mt-6 section-headline text-ink">
-          Hire Vivek Dhoundiyal for B2B <span class="font-serif-italic text-cobalt">sales</span> or partnerships.
-        </h1>
-
-        <p class="mt-6 max-w-3xl text-lg md:text-xl text-graphite">
-          8+ years selling to universities, corporate brands, and agencies, and running three B2B and
-          service businesses from zero. Based in Delhi, ready for full-time international remote teams.
-        </p>
-
-        <div class="mt-8 flex flex-wrap gap-3">
-          <a
-            href={SITE.bookingUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            data-magnetic
-            class="btn-primary"
-          >
-            <Calendar class="h-4 w-4" aria-hidden="true" />
-            <span>Book a 20-min call</span>
-            <ArrowUpRight class="h-4 w-4" aria-hidden="true" />
-          </a>
-
-          <a href={`mailto:${SITE.email}`} class="btn-secondary">
-            <Mail class="h-4 w-4" aria-hidden="true" />
-            <span>{SITE.email}</span>
-          </a>
-
-          <a
-            href={SITE.resumePdfUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="btn-secondary"
-          >
-            <FileText class="h-4 w-4" aria-hidden="true" />
-            <span>Download Resume (PDF)</span>
-          </a>
-        </div>
-      </div>
 
       <!-- Hairline Summary Grid (no boxed cards) -->
       <div class="grid gap-10 border-b border-hairline py-12 md:grid-cols-2">

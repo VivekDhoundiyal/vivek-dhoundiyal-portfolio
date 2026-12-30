@@ -12,14 +12,14 @@ const { items = [], title = 'Key takeaways' } = Astro.props;
 {items.length > 0 && (
   <aside
     aria-label={title}
-    class="my-8 border-y border-hairline bg-paper py-6 px-5 md:px-6"
+    class="my-8 rounded-2xl bg-[#C5F82A] py-7 px-6 md:px-8 text-[#0B0C0E]"
   >
-    <p class="text-xs font-semibold uppercase tracking-widest text-cobalt">{title}</p>
-    <ul class="mt-4 space-y-2.5 text-sm leading-relaxed text-ink">
+    <p class="mono-label font-semibold text-[#0B0C0E]">{title}</p>
+    <ul class="mt-4 space-y-2.5 text-sm leading-relaxed text-[#0B0C0E]">
       {items.map((item) => (
         <li class="flex items-start gap-2.5">
-          <CircleCheck class="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden="true" />
-          <span>{item}</span>
+          <CircleCheck class="mt-0.5 h-4 w-4 shrink-0 text-[#0B0C0E]" aria-hidden="true" />
+          <span class="font-medium">{item}</span>
         </li>
       ))}
     </ul>

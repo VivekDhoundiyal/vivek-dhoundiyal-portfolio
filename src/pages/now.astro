@@ -1,6 +1,7 @@
 ---
 import { ArrowRight, Calendar } from '@lucide/astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
 import { SITE } from '../data/site';
 
 const breadcrumbSchema = {
@@ -18,16 +19,16 @@ const breadcrumbSchema = {
   description="Current focus for Vivek Dhoundiyal: open to full-time international remote B2B sales and partnerships roles, SuperSurge partnerships, and free sales tools."
   jsonLd={breadcrumbSchema}
 >
+  <PageHero
+    breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Now' }]}
+    title="What I’m focused on now."
+    italicWord="now."
+    metaTag="Last updated · December 2026"
+  />
+
   <section class="section-pad bg-bone">
     <div class="container-editorial max-w-4xl">
-      <p class="font-mono text-xs uppercase tracking-wider text-cobalt">
-        Last updated · December 2026
-      </p>
-      <h1 class="mt-3 section-headline text-ink">
-        What I’m focused on <span class="font-serif-italic text-cobalt">now.</span>
-      </h1>
-
-      <div class="mt-12 divide-y divide-hairline border-y border-hairline">
+      <div class="divide-y divide-hairline border-y border-hairline">
         <div class="py-8">
           <h2 class="font-display text-2xl font-semibold text-ink">1. Looking for my next full-time remote role</h2>
           <p class="mt-3 max-w-2xl text-graphite">

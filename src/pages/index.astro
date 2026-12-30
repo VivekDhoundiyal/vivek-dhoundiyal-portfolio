@@ -1,10 +1,23 @@
 ---
 import { getCollection } from 'astro:content';
 import { Picture } from 'astro:assets';
-import { ArrowDownRight, ArrowUpRight, Calendar } from '@lucide/astro';
+import {
+  ArrowDownRight,
+  ArrowRight,
+  ArrowUpRight,
+  Calculator,
+  Calendar,
+  Clock,
+  FileSpreadsheet,
+} from '@lucide/astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import WorkChapterArt from '../components/WorkChapterArt.astro';
+import WorldMapOverlap from '../components/WorldMapOverlap.astro';
+import NewsletterForm from '../components/NewsletterForm.astro';
 import vivekCutout from '../assets/vivek-cutout.png';
-import { SITE } from '../data/site';
+import { PILLARS } from '../data/pillars';
+import { SITE, TOOLS_LIST } from '../data/site';
+import { WORK_CASES } from '../data/work';
 import {
   calculateTimezoneOverlap,
   formatTimeInZone,
@@ -15,11 +28,90 @@ const allPosts = await getCollection('blog', ({ data }) => !data.draft);
 const publishedPosts = allPosts.sort(
   (a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime()
 );
+const featuredPost = publishedPosts[0];
+const otherPosts = publishedPosts.slice(1, 5);
 
 const initialDelhiTime = formatTimeInZone(IST_TIMEZONE, new Date());
 const nyInitial = calculateTimezoneOverlap('America/New_York', {
   vivekWindowIst: SITE.defaultWorkingWindowIst,
 });
+
+// Chrono deal-stage chapters per visual brief (01 PROSPECT -> 02 DISCOVERY -> 03 PROPOSAL -> 04 WON)
+const caseBySlug = new Map(WORK_CASES.map((c) => [c.slug, c]));
+const CHAPTERS = [
+  {
+    num: '01',
+    stage: 'PROSPECT',
+    slug: 'ventures',
+    years: '2017–2023',
+    company: 'Founder years · Fixins, Dark Kitchen & SettleMyCar',
+    result: '100+ retailers, 50+ service centers, 1,000+ transactions.',
+    href: '/work/ventures/',
+  },
+  {
+    num: '02',
+    stage: 'DISCOVERY',
+    slug: 'collegedunia',
+    years: '2023',
+    company: 'CollegeDunia Web Pvt. Ltd.',
+    result: 'Full-cycle VP & CXO discovery with Indian universities and coaching institutes.',
+    href: '/work/collegedunia/',
+  },
+  {
+    num: '03',
+    stage: 'PROPOSAL',
+    slug: 'kreedon',
+    years: '2023–24',
+    company: 'KreedOn',
+    result: '20+ sponsorship and media engagements sold to consumer brands and agencies.',
+    href: '/work/kreedon/',
+  },
+  {
+    num: '04',
+    stage: 'WON',
+    slug: 'supersurge',
+    years: '2024–NOW',
+    company: 'SuperSurge',
+    result: 'Creator sponsorships closed for a 9M+ subscriber YouTube channel.',
+    href: '/work/supersurge/',
+  },
+] as const;
+
+const NUMBERS = [
+  { target: 8, suffix: '+', label: 'Years selling & building in B2B' },
+  { target: 9, suffix: 'M+', label: 'Subscriber YouTube sponsorships' },
+  { target: 20, suffix: '+', label: 'Brand campaigns sold at KreedOn' },
+  { target: 100, suffix: '+', label: 'Retail partners onboarded at Fixins' },
+] as const;
+
+const MANIFESTO_TOKENS = [
+  { text: 'I', serif: false },
+  { text: 'find', serif: false },
+  { text: 'the', serif: false },
+  { text: 'right', serif: false },
+  { text: 'accounts,', serif: false },
+  { text: 'earn', serif: false },
+  { text: 'the', serif: false },
+  { text: 'first', serif: false },
+  { text: 'meeting,', serif: false },
+  { text: 'and', serif: false },
+  { text: 'carry', serif: false },
+  { text: 'every', serif: false },
+  { text: 'deal', serif: false },
+  { text: 'to', serif: false },
+  { text: 'signature.', serif: true },
+  { text: 'For', serif: false },
+  { text: 'eight', serif: false },
+  { text: 'years,', serif: false },
+  { text: 'across', serif: false },
+  { text: 'universities,', serif: false },
+  { text: 'brands,', serif: false },
+  { text: 'agencies', serif: false },
+  { text: 'and', serif: false },
+  { text: 'my', serif: true },
+  { text: 'own', serif: true },
+  { text: 'companies.', serif: true },
+] as const;
 
 const personSchema = {
   '@context': 'https://schema.org',
@@ -93,7 +185,6 @@ const personSchema = {
     <div
       class="pointer-events-none relative lg:absolute inset-x-0 bottom-0 z-10 flex justify-center h-[38dvh] sm:h-[46dvh] lg:h-[86dvh] items-end mt-2 lg:mt-0"
     >
-      <!-- Soft Signal Lime radial rim light behind shoulders -->
       <div
         aria-hidden="true"
         class="absolute bottom-[10%] h-[280px] w-[280px] sm:h-[380px] sm:w-[380px] lg:h-[580px] lg:w-[580px] rounded-full"
@@ -114,7 +205,6 @@ const personSchema = {
         />
       </div>
 
-      <!-- Ink gradient vignette at bottom for razor-sharp foreground contrast -->
       <div
         aria-hidden="true"
         class="absolute inset-x-0 bottom-0 z-20 h-24 lg:h-64 bg-gradient-to-t from-[#0B0C0E] via-[#0B0C0E]/75 to-transparent"
@@ -140,7 +230,7 @@ const personSchema = {
             </span>
           </h1>
 
-          <!-- THE DEAL LINE starts under H1 and runs flush off the bottom edge -->
+          <!-- THE DEAL LINE starts under H1 and drops off bottom edge -->
           <div class="relative mt-4 h-10 md:h-12" aria-hidden="true">
             <div
               data-hero-deal-line
@@ -151,7 +241,6 @@ const personSchema = {
         </div>
 
         <div class="lg:col-span-5 flex flex-col items-start lg:items-end justify-end gap-4 pb-1">
-          <!-- Live Delhi Time + Visitor Overlap Pill -->
           <div
             data-hero-reveal
             class="inline-flex flex-wrap sm:flex-nowrap items-center gap-2 rounded-full border border-white/15 bg-[#16181C]/90 px-3.5 py-2 text-[11px] font-mono text-[#F1EFEA] backdrop-blur-sm"
@@ -189,17 +278,345 @@ const personSchema = {
     </div>
   </section>
 
-  <!-- Checkpoint 2 placeholder scaffold (replaced cleanly in Checkpoint 2 & 3) -->
-  <section id="chapters" class="surface-bone section-pad border-t border-line-light">
+  <!-- 2. MANIFESTO (Bone #F1EFEA) -->
+  <section id="manifesto" data-lazy-sections class="surface-bone relative section-pad border-y border-line-light">
     <div class="container-editorial">
-      <p class="mono-label text-lime-deep">Next · Checkpoint 2</p>
-      <h2 class="section-headline mt-3 text-ink">
-        Manifesto, Chapters &amp; <span class="font-serif-italic">Numbers</span> coming next.
-      </h2>
-      <p class="mt-4 max-w-xl text-base text-graphite">
-        Full career chapters (<a href="/work/" class="editorial-link font-semibold text-lime-deep">see work cases</a>) and
-        <a href="/blog/" class="editorial-link font-semibold text-lime-deep">{publishedPosts.length} published guides</a> remain live on inner routes.
-      </p>
+      <div class="grid gap-8 lg:grid-cols-12 items-start">
+        <div class="lg:col-span-3 flex items-center gap-3">
+          <span class="h-2.5 w-2.5 rounded-full bg-[#C5F82A] ring-1 ring-[#0B0C0E]/20" aria-hidden="true"></span>
+          <p class="mono-label text-lime-deep font-semibold">Thesis</p>
+        </div>
+
+        <div class="lg:col-span-9">
+          <p class="section-headline text-ink !leading-[1.04]">
+            {MANIFESTO_TOKENS.map((t, i) => (
+              <>
+                <span
+                  data-manifesto-word
+                  class:list={[t.serif && 'font-serif-italic font-normal text-[#4D6B00]']}
+                >
+                  {t.text}
+                </span>
+                {i < MANIFESTO_TOKENS.length - 1 ? ' ' : ''}
+              </>
+            ))}
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. CHAPTERS (Ink #0B0C0E, Pinned Film-Reel on Desktop / Vertical Stack on Mobile & No-JS) -->
+  <section id="chapters" class="surface-ink relative overflow-hidden">
+    <div data-chapters-stage class="container-editorial py-16 md:py-24 lg:min-h-[100dvh] lg:flex lg:flex-col lg:justify-center">
+      <div class="flex flex-wrap items-end justify-between gap-4 pb-8 border-b border-white/10">
+        <div>
+          <p class="mono-label text-[#C5F82A]">Track Record · Stage by Stage</p>
+          <h2 class="section-headline mt-3 text-[#F1EFEA]">
+            Four deals in <span class="font-serif-italic text-[#C5F82A]">motion.</span>
+          </h2>
+        </div>
+        <a href="/work/" class="editorial-link mono-label text-[#F1EFEA] hover:text-[#C5F82A]">
+          <span>All case studies</span>
+          <ArrowRight class="h-4 w-4" aria-hidden="true" />
+        </a>
+      </div>
+
+      <div class="mt-8 grid gap-8 lg:grid-cols-12 lg:items-center">
+        <!-- Left Vertical Deal Line Spine (Desktop only) -->
+        <aside aria-label="Sales cycle progression" class="hidden lg:flex lg:col-span-3 flex-col relative pl-6 py-4">
+          <div class="absolute left-[7px] top-6 bottom-6 w-[2px] bg-white/15" aria-hidden="true"></div>
+          <div
+            data-spine-fill
+            class="absolute left-[7px] top-6 bottom-6 w-[2px] origin-top bg-[#C5F82A] scale-y-[0.1]"
+            aria-hidden="true"
+          ></div>
+
+          <ul class="space-y-9 relative">
+            {CHAPTERS.map((ch) => (
+              <li data-spine-node class="relative flex items-center gap-4">
+                <span
+                  data-node-dot
+                  class:list={[
+                    'relative -ml-6 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 transition-transform duration-200',
+                    ch.num === '04' ? 'border-[#C5F82A]/50 bg-[#16181C]' : 'border-white/25 bg-[#16181C]',
+                  ]}
+                  aria-hidden="true"
+                >
+                  {ch.num === '04' && (
+                    <svg viewBox="0 0 12 12" class="h-2.5 w-2.5" fill="none" aria-hidden="true">
+                      <path
+                        data-won-check
+                        d="M2.2 6.2L4.8 8.8L9.8 3.4"
+                        stroke="#0B0C0E"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                  )}
+                </span>
+                <div>
+                  <span data-node-label class="mono-label block text-[#A3A7AF] transition-colors">
+                    {ch.num} {ch.stage}
+                  </span>
+                  <span class="text-xs text-[#A3A7AF]/75 font-mono">{ch.years}</span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </aside>
+
+        <!-- Chapter Panels Stack -->
+        <div
+          data-chapters-stack
+          class="lg:col-span-9 divide-y divide-white/10 lg:divide-y-0"
+        >
+          {CHAPTERS.map((ch) => {
+            const caseData = caseBySlug.get(ch.slug);
+            return (
+              <article
+                data-chapter-slide
+                class="bg-[#0B0C0E] py-10 lg:py-8 lg:rounded-3xl lg:border lg:border-white/10 lg:bg-[#16181C]/95 lg:px-10 grid gap-8 md:grid-cols-12 md:items-center"
+              >
+                <div class="md:col-span-7 space-y-5">
+                  <div class="flex items-baseline gap-4">
+                    <span class="hero-outline-text font-display text-6xl sm:text-7xl font-semibold tracking-tight tabular-nums leading-none">
+                      {ch.num}
+                    </span>
+                    <span class="mono-label text-[#C5F82A]">
+                      {ch.stage} · {ch.years}
+                    </span>
+                  </div>
+
+                  <h3 class="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold text-[#F1EFEA] tracking-[-0.03em] leading-[1.02]">
+                    {ch.company}
+                  </h3>
+
+                  <p class="text-base sm:text-lg text-[#A3A7AF] leading-relaxed max-w-xl">
+                    {ch.result}
+                  </p>
+
+                  {caseData && (
+                    <p class="text-sm text-[#A3A7AF]/80 max-w-xl">
+                      {caseData.summary}
+                    </p>
+                  )}
+
+                  <div class="pt-2">
+                    <a
+                      href={ch.href}
+                      data-cursor="view"
+                      class="editorial-link inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.08em] text-[#C5F82A] font-semibold"
+                    >
+                      <span>Read case</span>
+                      <ArrowRight class="h-4 w-4" aria-hidden="true" />
+                    </a>
+                  </div>
+                </div>
+
+                <div class="md:col-span-5" data-cursor="view">
+                  <a href={ch.href} aria-label={`Inspect ${ch.company} case study`} class="block">
+                    <WorkChapterArt slug={ch.slug} />
+                  </a>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. NUMBERS (Full Signal Lime #C5F82A, Ink #0B0C0E text, Ink Deal Line crossing) -->
+  <section id="numbers" class="surface-lime relative overflow-hidden py-20 md:py-28">
+    <!-- The Deal Line crosses this section as an Ink line -->
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 hidden lg:flex items-center px-6"
+    >
+      <div class="h-[2px] flex-1 bg-[#0B0C0E]/20"></div>
+      <div class="h-2.5 w-2.5 rounded-full bg-[#0B0C0E]"></div>
+    </div>
+
+    <div class="container-editorial relative z-10">
+      <div class="flex flex-wrap items-baseline justify-between gap-4 border-b border-[#0B0C0E]/20 pb-6 mb-12">
+        <h2 class="font-display text-3xl sm:text-5xl font-semibold text-[#0B0C0E]">
+          Verified proof in plain figures.
+        </h2>
+        <span class="mono-label text-[#0B0C0E]/80">2017 — Present · Real numbers only</span>
+      </div>
+
+      <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+        {NUMBERS.map((stat) => (
+          <div class="border-l-2 border-[#0B0C0E] pl-5 py-1">
+            <p
+              data-countup
+              data-target={stat.target}
+              data-suffix={stat.suffix}
+              class="font-display text-6xl sm:text-7xl lg:text-8xl font-semibold tracking-[-0.04em] leading-none text-[#0B0C0E] tabular-nums"
+            >
+              {stat.target}{stat.suffix}
+            </p>
+            <p class="mt-4 mono-label text-[#0B0C0E] leading-snug">
+              {stat.label}
+            </p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. REMOTE-READY (Ink #0B0C0E) -->
+  <section id="remote" class="surface-ink section-pad border-b border-white/10">
+    <div class="container-editorial">
+      <div class="grid gap-8 lg:grid-cols-12 items-end pb-10">
+        <div class="lg:col-span-8">
+          <p class="mono-label text-[#C5F82A]">Remote-Ready · Delhi (IST)</p>
+          <h2 class="section-headline mt-3 text-[#F1EFEA]">
+            Full days with Europe and the Gulf.{' '}
+            <span class="font-serif-italic text-[#C5F82A]">Mornings</span> with the US East Coast.
+          </h2>
+        </div>
+        <div class="lg:col-span-4 lg:text-right">
+          <a href="/tools/time-zone-overlap/" class="editorial-link mono-label text-[#C5F82A]">
+            <span>Open full overlap planner</span>
+            <ArrowRight class="h-4 w-4" aria-hidden="true" />
+          </a>
+        </div>
+      </div>
+
+      <WorldMapOverlap />
+    </div>
+  </section>
+
+  <!-- 6. WRITING (Bone #F1EFEA) -->
+  <section id="writing" class="surface-bone section-pad border-b border-line-light">
+    <div class="container-editorial">
+      <div class="flex flex-wrap items-end justify-between gap-4 pb-10 border-b border-line-light">
+        <div>
+          <p class="mono-label text-lime-deep font-semibold">Field Playbooks</p>
+          <h2 class="section-headline mt-3 text-ink">
+            How I run <span class="font-serif-italic">pipeline</span> &amp; deals.
+          </h2>
+        </div>
+        <a href="/blog/" class="editorial-link mono-label text-lime-deep font-semibold">
+          <span>Browse all writing</span>
+          <ArrowRight class="h-4 w-4" aria-hidden="true" />
+        </a>
+      </div>
+
+      {featuredPost && (
+        <a
+          href={`/blog/${featuredPost.id}/`}
+          data-writing-row
+          data-cursor="view"
+          data-og-src={`/og/blog/${featuredPost.id}.png`}
+          class="group block border-b border-line-light py-10 md:py-14 transition-transform duration-200 hover:translate-x-2"
+        >
+          <div class="grid items-baseline gap-4 md:grid-cols-12">
+            <div class="md:col-span-2">
+              <span class="inline-flex rounded-full bg-[#0B0C0E] px-3 py-1 mono-label text-[#C5F82A]">
+                Featured
+              </span>
+            </div>
+            <div class="md:col-span-7">
+              <h3 class="font-display text-3xl font-semibold tracking-tight text-ink group-hover:text-lime-deep md:text-5xl">
+                {featuredPost.data.title}
+              </h3>
+              <p class="mt-3 text-base text-graphite">{featuredPost.data.description}</p>
+            </div>
+            <div class="md:col-span-3 md:text-right">
+              <p class="mono-label text-graphite">
+                {PILLARS[featuredPost.data.pillar].shortLabel}
+                {featuredPost.data.readingTime ? ` · ${featuredPost.data.readingTime}` : ''}
+              </p>
+            </div>
+          </div>
+        </a>
+      )}
+
+      <div class="divide-y divide-line-light">
+        {otherPosts.map((post, idx) => (
+          <a
+            href={`/blog/${post.id}/`}
+            data-writing-row
+            data-cursor="view"
+            data-og-src={`/og/blog/${post.id}.png`}
+            class="group grid items-baseline gap-3 py-6 md:grid-cols-12 md:py-7 transition-transform duration-200 hover:translate-x-3"
+          >
+            <div class="md:col-span-2 font-mono text-sm font-medium text-graphite tabular-nums">
+              {String(idx + 2).padStart(2, '0')}
+            </div>
+            <div class="md:col-span-6">
+              <h3 class="font-display text-xl font-semibold text-ink group-hover:text-lime-deep md:text-2xl">
+                {post.data.title}
+              </h3>
+            </div>
+            <div class="md:col-span-2 mono-label text-graphite">
+              {PILLARS[post.data.pillar].shortLabel}
+            </div>
+            <div class="md:col-span-2 flex items-center justify-between md:justify-end gap-3 mono-label text-graphite">
+              <span>{post.data.readingTime || '8 min'}</span>
+              <ArrowRight class="h-4 w-4 text-ink group-hover:text-lime-deep" aria-hidden="true" />
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. TOOLS & NEWSLETTER (Bone #F1EFEA) -->
+  <section id="tools" class="surface-bone section-pad">
+    <div class="container-editorial">
+      <div class="flex flex-wrap items-end justify-between gap-4 pb-10">
+        <div>
+          <p class="mono-label text-lime-deep font-semibold">Free Browser Utilities</p>
+          <h2 class="section-headline mt-3 text-ink">
+            Interactive <span class="font-serif-italic">sales</span> tools.
+          </h2>
+        </div>
+        <a href="/tools/" class="editorial-link mono-label text-lime-deep font-semibold">
+          <span>All tools &amp; IST tables</span>
+          <ArrowRight class="h-4 w-4" aria-hidden="true" />
+        </a>
+      </div>
+
+      <div class="grid gap-6 md:grid-cols-3">
+        {TOOLS_LIST.map((tool, idx) => (
+          <a
+            href={tool.href}
+            data-tilt-card
+            data-cursor="view"
+            class="bento-card group flex flex-col justify-between p-7 hover:border-[#0B0C0E]"
+          >
+            <div>
+              <div class="flex items-center justify-between gap-3">
+                <span class="mono-label text-lime-deep font-semibold">
+                  {tool.tag}
+                </span>
+                <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#C5F82A] text-[#0B0C0E]">
+                  {idx === 0 && <Calculator class="h-5 w-5" aria-hidden="true" />}
+                  {idx === 1 && <Clock class="h-5 w-5" aria-hidden="true" />}
+                  {idx === 2 && <FileSpreadsheet class="h-5 w-5" aria-hidden="true" />}
+                </span>
+              </div>
+              <h3 class="mt-5 font-display text-2xl font-semibold text-ink">
+                {tool.title}
+              </h3>
+              <p class="mt-2 text-sm text-graphite leading-relaxed">{tool.description}</p>
+            </div>
+            <span class="mt-8 inline-flex items-center gap-1.5 mono-label font-semibold text-ink">
+              <span>Launch tool</span>
+              <ArrowRight class="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+            </span>
+          </a>
+        ))}
+      </div>
+
+      <div class="mt-16">
+        <NewsletterForm sourcePage="/" />
+      </div>
     </div>
   </section>
 </BaseLayout>
@@ -208,6 +625,9 @@ const personSchema = {
   import { formatTimeInZone, IST_TIMEZONE, calculateTimezoneOverlap } from '../lib/timezone';
   import { initEditorialHero, cleanupEditorialHero } from '../scripts/editorial-hero';
 
+  let lazyIo: IntersectionObserver | null = null;
+  let sectionsLoaded = false;
+
   function hydrateHeroClock() {
     const delhiEl = document.getElementById('hero-delhi-time');
     const overlapEl = document.getElementById('hero-overlap-hours');
@@ -215,16 +635,50 @@ const personSchema = {
     if (overlapEl) {
       const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/New_York';
       const ov = calculateTimezoneOverlap(tz, { vivekWindowIst: { startHour: 13, endHour: 22 } });
-      overlapEl.textContent = `· ${ov.overlapHours}h overlap with you`;
+      overlapEl.textContent = `· ${ov.overlapHours}h overlap`;
     }
   }
 
-  function bootHero() {
-    hydrateHeroClock();
-    initEditorialHero();
+  function observeLazySections() {
+    lazyIo?.disconnect();
+    const trigger = document.querySelector('[data-lazy-sections]');
+    if (!trigger) return;
+
+    const loadSections = async () => {
+      const mod = await import('../scripts/editorial-sections');
+      mod.initEditorialSections();
+      sectionsLoaded = true;
+    };
+
+    if (sectionsLoaded) {
+      loadSections();
+      return;
+    }
+
+    lazyIo = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        lazyIo?.disconnect();
+        loadSections();
+      },
+      { rootMargin: '320px 0px' }
+    );
+    lazyIo.observe(trigger);
   }
 
-  bootHero();
-  document.addEventListener('astro:before-swap', cleanupEditorialHero);
-  document.addEventListener('astro:page-load', bootHero);
+  function bootHome() {
+    hydrateHeroClock();
+    initEditorialHero();
+    observeLazySections();
+  }
+
+  bootHome();
+  document.addEventListener('astro:before-swap', () => {
+    lazyIo?.disconnect();
+    cleanupEditorialHero();
+    if (sectionsLoaded) {
+      import('../scripts/editorial-sections').then((m) => m.cleanupEditorialSections());
+    }
+  });
+  document.addEventListener('astro:page-load', bootHome);
 </script>

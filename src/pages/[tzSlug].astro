@@ -1,6 +1,7 @@
 ---
-import { ArrowLeft, ArrowRight, ArrowUpRight, Calendar } from '@lucide/astro';
+import { ArrowRight, ArrowUpRight, Calendar } from '@lucide/astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
 import { SITE } from '../data/site';
 import { TZ_CONVERSION_PAGES, type TzConversionPage } from '../data/tzPages';
 import { calculateTimezoneOverlap, formatHourLabel } from '../lib/timezone';
@@ -51,20 +52,17 @@ const breadcrumbSchema = {
   ogImage="/og/tool-time-zone-overlap.png"
   jsonLd={[webAppSchema, breadcrumbSchema]}
 >
+  <PageHero
+    breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Tools', href: '/tools/' }, { label: `IST ↔ ${tz.targetCode}` }]}
+    title={`Delhi (IST) to ${tz.cityLabel} (${tz.targetName})`}
+    italicWord={tz.cityLabel}
+    subtitle={tz.bestSlotsSummary}
+    metaTag={`IST ↔ ${tz.targetCode}`}
+  />
+
   <section class="section-pad bg-bone">
     <div class="container-editorial max-w-4xl">
-      <a href="/tools/time-zone-overlap/" class="editorial-link text-xs font-semibold uppercase tracking-widest text-graphite">
-        <ArrowLeft class="h-3.5 w-3.5" aria-hidden="true" />
-        <span>All time zones</span>
-      </a>
-
-      <p class="mt-6 font-mono text-xs uppercase tracking-wider text-cobalt">
-        IST ↔ {tz.targetCode}
-      </p>
-      <h1 class="mt-2 section-headline text-ink">Delhi (IST) to {tz.cityLabel} ({tz.targetName})</h1>
-      <p class="mt-4 text-lg text-graphite">{tz.bestSlotsSummary}</p>
-
-      <div class="mt-8 border-y border-hairline bg-paper p-6">
+      <div class="border-y border-hairline bg-paper p-6">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <p class="font-display text-xl font-semibold text-ink tabular-nums" data-tz-live-pair data-target-tz={tz.targetTimeZone} data-target-city={tz.cityLabel}>
             {sample.delhiTimeText} in Delhi · {sample.visitorTimeText} in {tz.cityLabel}

@@ -1,6 +1,7 @@
 ---
 import { ArrowRight, ArrowUpRight, Calendar, Copy, Printer } from '@lucide/astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
 import FAQ from '../../components/mdx/FAQ.astro';
 import { SITE } from '../../data/site';
 
@@ -48,16 +49,17 @@ const breadcrumbSchema = {
   ogImage="/og/tool-sponsorship-proposal-builder.png"
   jsonLd={[webAppSchema, breadcrumbSchema]}
 >
+  <PageHero
+    breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Tools', href: '/tools/' }, { label: 'Proposal Builder' }]}
+    title="Sponsorship Proposal Builder"
+    italicWord="Proposal"
+    subtitle="Turn sponsor details, audience fit, deliverables, and goals into a clean proposal outline to copy into Docs/Notion or print directly to PDF."
+    metaTag="Partnerships Tool"
+  />
+
   <section class="section-pad bg-bone">
     <div class="container-editorial max-w-5xl">
-      <p class="font-mono text-xs uppercase tracking-[0.2em] text-cobalt">Partnerships Tool</p>
-      <h1 class="section-headline mt-4 text-ink">Sponsorship <span class="editorial-serif text-cobalt">Proposal</span> Builder</h1>
-      <p class="mt-5 max-w-2xl text-lg text-graphite">
-        Turn sponsor details, audience fit, deliverables, and goals into a clean proposal outline to
-        copy into Docs/Notion or print directly to PDF.
-      </p>
-
-      <div class="mt-10 grid gap-8 lg:grid-cols-12">
+      <div class="grid gap-8 lg:grid-cols-12">
         <form
           id="sp-form"
           class="bento-card lg:col-span-5 p-6 space-y-4 print:hidden"

@@ -3,6 +3,7 @@ import { Picture } from 'astro:assets';
 import { ArrowRight, ArrowUpRight, Award, Calendar, GraduationCap, Mail } from '@lucide/astro';
 import vivekPortrait from '../assets/vivek-portrait.png';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
 import { CERTIFICATES, EDUCATION, EXPERIENCE_TIMELINE, PERSON_SCHEMA, REMOTE_TOOLS, SITE } from '../data/site';
 
 const profileSchema = {
@@ -33,17 +34,21 @@ const breadcrumbSchema = {
   ogType="profile"
   jsonLd={[PERSON_SCHEMA, profileSchema, breadcrumbSchema]}
 >
+  <PageHero
+    breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'About' }]}
+    title="Vivek Dhoundiyal"
+    italicWord="Dhoundiyal"
+    subtitle="Engineer turned three-time founder and B2B seller based in Delhi, India."
+    metaTag="Experience & Credentials"
+  />
+
   <section class="section-pad bg-bone">
     <div class="container-editorial max-w-6xl">
       <div class="grid items-start gap-12 md:grid-cols-12 border-b border-hairline pb-14">
         <div class="md:col-span-7">
-          <p class="text-xs font-semibold uppercase tracking-widest text-cobalt">About</p>
-          <h1 class="mt-4 section-headline text-ink">
-            Vivek <span class="font-serif-italic text-cobalt">Dhoundiyal</span>
-          </h1>
+          <h2 class="font-display text-3xl font-semibold text-ink md:text-4xl">From zero-to-one operations to full-cycle B2B revenue.</h2>
           <p class="mt-6 text-lg text-graphite">
-            Mechanical engineering graduate turned three-time founder and full-cycle B2B seller based
-            in Delhi, India. Over 8+ years, I built a 100+ retailer distribution network, onboarded
+            Over 8+ years, I built a 100+ retailer distribution network, onboarded
             50+ garages, closed institutional accounts at CollegeDunia, sold 20+ brand sponsorships at
             KreedOn, and now manage brand and creator partnerships at SuperSurge.
           </p>

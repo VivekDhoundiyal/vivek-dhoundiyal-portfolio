@@ -1,6 +1,7 @@
 ---
 import { ArrowRight, ArrowUpRight, Calendar, Copy, Link } from '@lucide/astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
 import FAQ from '../../components/mdx/FAQ.astro';
 import { SITE } from '../../data/site';
 import { calculatePipelineMath, DEFAULT_PIPELINE_INPUTS } from '../../lib/pipelineMath';
@@ -65,17 +66,18 @@ const breadcrumbSchema = {
   ogImage="/og/tool-pipeline-calculator.png"
   jsonLd={[webAppSchema, faqSchema, breadcrumbSchema]}
 >
+  <PageHero
+    breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Tools', href: '/tools/' }, { label: 'Pipeline Math' }]}
+    title="Pipeline Math Calculator"
+    italicWord="Calculator"
+    subtitle="Turn any monthly USD revenue quota into exact weekly outbound targets, discovery volume, and pipeline coverage—100% client-side with shareable URL parameters."
+    metaTag="Free B2B Tool"
+  />
+
   <section class="section-pad bg-bone">
     <div class="container-editorial max-w-5xl">
-      <p class="font-mono text-xs uppercase tracking-[0.2em] text-cobalt">Free B2B Tool</p>
-      <h1 class="section-headline mt-4 text-ink">Pipeline Math <span class="editorial-serif text-cobalt">Calculator</span></h1>
-      <p class="mt-5 max-w-2xl text-lg text-graphite">
-        Turn any monthly USD revenue quota into exact weekly outbound targets, discovery volume, and
-        pipeline coverage—100% client-side with shareable URL parameters.
-      </p>
-
       <!-- Interactive Calculator -->
-      <div class="mt-10 grid gap-8 lg:grid-cols-12" id="pipeline-calc">
+      <div class="grid gap-8 lg:grid-cols-12" id="pipeline-calc">
         <form
           id="pipeline-form"
           class="bento-card lg:col-span-5 p-6 space-y-4"

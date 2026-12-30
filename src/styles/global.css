@@ -489,7 +489,19 @@ html:not(.js) [data-exp-panel] {
 
 .hero-outline-text {
   color: transparent;
-  -webkit-text-stroke: 1.5px rgba(241, 239, 234, 0.12);
+  -webkit-text-stroke: 1.5px rgba(241, 239, 234, 0.14);
+}
+
+@media (min-width: 1024px) {
+  [data-chapters-stage].is-pinned-ready [data-chapters-stack] {
+    position: relative;
+    min-height: 72dvh;
+  }
+
+  [data-chapters-stage].is-pinned-ready [data-chapter-slide] {
+    position: absolute;
+    inset: 0;
+  }
 }
 
 /* General editorial prose styling */

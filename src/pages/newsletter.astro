@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
 import NewsletterForm from '../components/NewsletterForm.astro';
 import { SITE } from '../data/site';
 
@@ -18,20 +19,17 @@ const breadcrumbSchema = {
   description="Subscribe to Vivek Dhoundiyal's monthly B2B sales note: outbound workflows, sponsorship deal notes, and India go-to-market lessons."
   jsonLd={breadcrumbSchema}
 >
+  <PageHero
+    breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Newsletter' }]}
+    title="One practical B2B sales note a month."
+    italicWord="month."
+    subtitle="Written from real outbound campaigns, brand sponsorship negotiations, and enterprise discovery calls. No fluff, no weekly cadence pressure."
+    metaTag="Monthly Dispatch"
+  />
+
   <section class="section-pad bg-bone">
     <div class="container-editorial max-w-3xl">
-      <p class="text-xs font-semibold uppercase tracking-widest text-cobalt">Newsletter</p>
-      <h1 class="mt-3 section-headline text-ink">
-        One practical B2B sales note a <span class="font-serif-italic text-cobalt">month.</span>
-      </h1>
-      <p class="mt-5 text-lg text-graphite">
-        Written from real outbound campaigns, brand sponsorship negotiations, and enterprise discovery
-        calls. No fluff, no weekly cadence pressure.
-      </p>
-
-      <div class="mt-10">
-        <NewsletterForm sourcePage="/newsletter/" />
-      </div>
+      <NewsletterForm sourcePage="/newsletter/" />
     </div>
   </section>
 </BaseLayout>

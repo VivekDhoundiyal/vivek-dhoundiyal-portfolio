@@ -1,6 +1,7 @@
 ---
 import { ArrowRight, ArrowUpRight, Calendar } from '@lucide/astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
 import FAQ from '../../components/mdx/FAQ.astro';
 import { SITE } from '../../data/site';
 import { TZ_CONVERSION_PAGES } from '../../data/tzPages';
@@ -52,17 +53,18 @@ const breadcrumbSchema = {
   ogImage="/og/tool-time-zone-overlap.png"
   jsonLd={[webAppSchema, breadcrumbSchema]}
 >
+  <PageHero
+    breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Tools', href: '/tools/' }, { label: 'IST Overlap' }]}
+    title="India Time-Zone Overlap Planner"
+    italicWord="Overlap"
+    subtitle="Compare Delhi working hours (IST, UTC+5:30) against any remote city, accounting automatically for seasonal Daylight Saving Time via browser Intl data."
+    metaTag="Remote Collaboration Tool"
+  />
+
   <section class="section-pad bg-bone">
     <div class="container-editorial max-w-5xl">
-      <p class="font-mono text-xs uppercase tracking-[0.2em] text-cobalt">Remote Collaboration Tool</p>
-      <h1 class="section-headline mt-4 text-ink">India Time-Zone <span class="editorial-serif text-cobalt">Overlap</span> Planner</h1>
-      <p class="mt-5 max-w-2xl text-lg text-graphite">
-        Compare Delhi working hours (IST, UTC+5:30) against any remote city, accounting automatically
-        for seasonal Daylight Saving Time via browser <code>Intl</code> data.
-      </p>
-
       <!-- Interactive Planner -->
-      <div class="mt-10 bento-card p-6 md:p-8">
+      <div class="bento-card p-6 md:p-8">
         <div class="grid gap-4 md:grid-cols-3">
           <div>
             <label for="tz-select" class="block font-mono text-xs text-muted mb-1.5">

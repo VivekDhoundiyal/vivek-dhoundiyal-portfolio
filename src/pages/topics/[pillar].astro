@@ -1,7 +1,8 @@
 ---
 import { getCollection } from 'astro:content';
-import { ArrowLeft, ArrowRight, Calculator } from '@lucide/astro';
+import { ArrowRight, Calculator } from '@lucide/astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
 import { PILLAR_LIST, type PillarSlug } from '../../data/pillars';
 import { SITE } from '../../data/site';
 
@@ -74,18 +75,16 @@ const breadcrumbSchema = {
   ogImage={`/og/pillar-${pillar.slug}.png`}
   jsonLd={[collectionSchema, breadcrumbSchema]}
 >
+  <PageHero
+    breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Writing', href: '/blog/' }, { label: pillar.shortLabel }]}
+    title={pillar.title}
+    subtitle={pillar.description}
+    metaTag="Topic Hub"
+  />
+
   <section class="section-pad bg-bone">
     <div class="container-editorial max-w-4xl">
-      <a href="/blog/" class="editorial-link text-xs font-semibold uppercase tracking-widest text-graphite">
-        <ArrowLeft class="h-3.5 w-3.5" aria-hidden="true" />
-        <span>All writing</span>
-      </a>
-
-      <p class="mt-6 text-xs font-semibold uppercase tracking-widest text-cobalt">Topic Hub</p>
-      <h1 class="mt-3 section-headline text-ink">{pillar.title}</h1>
-      <p class="mt-4 text-lg text-graphite">{pillar.description}</p>
-
-      <div class="prose-editorial mt-8 border-t border-hairline pt-8 max-w-[68ch]">
+      <div class="prose-editorial max-w-[68ch]">
         {HUB_INTROS[pillar.slug].map((para) => (
           <p>{para}</p>
         ))}

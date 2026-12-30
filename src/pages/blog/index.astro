@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import { ArrowRight, Search } from '@lucide/astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
 import { PILLARS, PILLAR_LIST } from '../../data/pillars';
 import { SITE } from '../../data/site';
 
@@ -33,30 +34,29 @@ const breadcrumbSchema = {
   description="Practical B2B sales playbooks on outbound pipelines, creator and sports sponsorships, India GTM, and remote careers from India."
   jsonLd={[collectionSchema, breadcrumbSchema]}
 >
+  <PageHero
+    breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Writing' }]}
+    title="Playbooks from the sales desk."
+    italicWord="sales"
+    subtitle="Practical notes on B2B pipelines, brand sponsorships, customer discovery, and selling into India."
+    metaTag={`${posts.length} Playbooks`}
+  >
+    <div slot="actions" class="mt-7">
+      <button
+        type="button"
+        onclick="document.getElementById('search-trigger')?.click()"
+        class="btn-pill-outline-dark"
+      >
+        <Search class="h-4 w-4" aria-hidden="true" />
+        <span>Search writing (⌘K)</span>
+      </button>
+    </div>
+  </PageHero>
+
   <section class="section-pad bg-bone">
     <div class="container-editorial max-w-6xl">
-      <div class="flex flex-wrap items-end justify-between gap-6 border-b border-hairline pb-10">
-        <div class="max-w-3xl">
-          <p class="text-xs font-semibold uppercase tracking-widest text-cobalt">Writing</p>
-          <h1 class="mt-4 section-headline text-ink">
-            Playbooks from the <span class="font-serif-italic text-cobalt">sales</span> desk.
-          </h1>
-          <p class="mt-5 text-lg text-graphite">
-            Practical notes on B2B pipelines, brand sponsorships, customer discovery, and selling into India.
-          </p>
-        </div>
-        <button
-          type="button"
-          onclick="document.getElementById('search-trigger')?.click()"
-          class="btn-secondary"
-        >
-          <Search class="h-4 w-4" aria-hidden="true" />
-          <span>Search writing (⌘K)</span>
-        </button>
-      </div>
-
       <!-- Topic Pillar Hubs (hairline ledger grid) -->
-      <div class="grid gap-8 border-b border-hairline py-10 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="grid gap-8 border-b border-hairline pb-10 sm:grid-cols-2 lg:grid-cols-4">
         {PILLAR_LIST.map((pillar) => {
           const count = posts.filter((p) => p.data.pillar === pillar.slug).length;
           return (

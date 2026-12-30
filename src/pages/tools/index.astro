@@ -1,6 +1,7 @@
 ---
 import { ArrowRight, Calculator, Clock, FileSpreadsheet } from '@lucide/astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
 import { SITE, TOOLS_LIST } from '../../data/site';
 import { TZ_CONVERSION_PAGES } from '../../data/tzPages';
 
@@ -19,37 +20,38 @@ const breadcrumbSchema = {
   description="Free client-side calculators and planners for B2B outbound pipeline math, India time-zone overlap, and brand sponsorship proposals."
   jsonLd={breadcrumbSchema}
 >
+  <PageHero
+    breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Tools' }]}
+    title="Practical calculators for sales and remote teams."
+    italicWord="sales"
+    subtitle="Zero logins, zero tracking pixels, zero paywalls. Client-side tools built from daily B2B outbound and sponsorship workflows."
+    metaTag="Free Browser Utilities"
+  />
+
   <section class="section-pad bg-bone">
     <div class="container-editorial max-w-6xl">
-      <p class="font-mono text-xs uppercase tracking-[0.2em] text-cobalt">Free Tools</p>
-      <h1 class="section-headline mt-4 text-ink">
-        Practical calculators for <span class="editorial-serif text-cobalt">sales</span> and remote teams.
-      </h1>
-      <p class="mt-6 max-w-2xl text-lg text-graphite">
-        Zero logins, zero tracking pixels, zero paywalls. Client-side tools built from daily B2B
-        outbound and sponsorship workflows.
-      </p>
-
-      <div class="mt-12 grid gap-6 md:grid-cols-3">
+      <div class="grid gap-6 md:grid-cols-3">
         {TOOLS_LIST.map((tool, idx) => (
           <a
             href={tool.href}
             data-tilt-card
-            class="bento-card group flex flex-col justify-between p-7 hover:border-cobalt"
+            class="bento-card group flex flex-col justify-between p-7 hover:border-[#0B0C0E]"
           >
             <div>
               <div class="flex items-center justify-between">
-                <span class="font-mono text-xs uppercase tracking-wider text-cobalt">
+                <span class="mono-label text-lime-deep font-semibold">
                   {tool.tag}
                 </span>
-                {idx === 0 && <Calculator class="h-5 w-5 text-graphite" aria-hidden="true" />}
-                {idx === 1 && <Clock class="h-5 w-5 text-graphite" aria-hidden="true" />}
-                {idx === 2 && <FileSpreadsheet class="h-5 w-5 text-graphite" aria-hidden="true" />}
+                <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#C5F82A] text-[#0B0C0E]">
+                  {idx === 0 && <Calculator class="h-5 w-5" aria-hidden="true" />}
+                  {idx === 1 && <Clock class="h-5 w-5" aria-hidden="true" />}
+                  {idx === 2 && <FileSpreadsheet class="h-5 w-5" aria-hidden="true" />}
+                </span>
               </div>
-              <h2 class="mt-4 font-display text-2xl font-semibold text-ink">{tool.title}</h2>
+              <h2 class="mt-5 font-display text-2xl font-semibold text-ink">{tool.title}</h2>
               <p class="mt-2 text-sm text-graphite">{tool.description}</p>
             </div>
-            <span class="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-ink group-hover:text-cobalt transition-colors">
+            <span class="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-ink group-hover:text-lime-deep transition-colors">
               <span>Launch tool</span>
               <ArrowRight class="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
             </span>

@@ -1,7 +1,8 @@
 ---
 import { getCollection } from 'astro:content';
-import { ArrowLeft, ArrowRight } from '@lucide/astro';
+import { ArrowRight } from '@lucide/astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
 import { PILLARS } from '../../data/pillars';
 
 export async function getStaticPaths() {
@@ -33,15 +34,15 @@ const { label, posts } = Astro.props;
   description={`Articles tagged with ${label} on Vivek Dhoundiyal's writing archive.`}
   noindex={true}
 >
+  <PageHero
+    breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Writing', href: '/blog/' }, { label: `#${label}` }]}
+    title={`#${label}`}
+    metaTag={`${posts.length} Article${posts.length === 1 ? '' : 's'}`}
+  />
+
   <section class="section-pad bg-bone">
     <div class="container-editorial max-w-4xl">
-      <a href="/blog/" class="editorial-link text-xs font-semibold uppercase tracking-widest text-graphite">
-        <ArrowLeft class="h-3.5 w-3.5" aria-hidden="true" />
-        <span>Back to writing</span>
-      </a>
-      <h1 class="mt-4 section-headline text-ink">Tag: #{label}</h1>
-
-      <div class="mt-10 divide-y divide-hairline border-y border-hairline">
+      <div class="divide-y divide-hairline border-y border-hairline">
         {posts.map((post) => (
           <a href={`/blog/${post.id}/`} class="group flex flex-col gap-2 py-6 md:flex-row md:items-baseline md:justify-between">
             <div>

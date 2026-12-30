@@ -4,7 +4,7 @@ import { FOOTER_COLUMNS, SITE } from '../data/site';
 ---
 
 <footer data-pagefind-ignore class="mt-auto bg-[#0B0C0E] text-[#F1EFEA] border-t border-white/10 overflow-hidden">
-  <div class="container-editorial pt-20 pb-12 md:pt-28 md:pb-16">
+  <div class="container-editorial pt-20 pb-12 md:pt-28 md:pb-14">
     <div class="grid items-end gap-10 lg:grid-cols-12">
       <div class="lg:col-span-8">
         <p class="mono-label text-[#C5F82A]">
@@ -27,6 +27,15 @@ import { FOOTER_COLUMNS, SITE } from '../data/site';
             <Check class="hidden h-3.5 w-3.5 text-[#C5F82A]" data-check-icon aria-hidden="true" />
             <span data-copy-label>Copy email</span>
           </button>
+          <a
+            href={SITE.social.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-white/20 px-4 py-2 text-xs font-mono uppercase tracking-wider text-[#F1EFEA] transition-colors hover:border-[#C5F82A] hover:text-[#C5F82A]"
+          >
+            <span>LinkedIn</span>
+            <ArrowUpRight class="h-3.5 w-3.5" aria-hidden="true" />
+          </a>
           <span class="sr-only" aria-live="polite" data-copy-toast></span>
         </div>
       </div>
@@ -96,9 +105,171 @@ import { FOOTER_COLUMNS, SITE } from '../data/site';
     </div>
   </div>
 
-  <!-- Bottom copyright bar (Interactive Canvas dot-matrix wordmark added in Checkpoint 3) -->
-  <div class="container-editorial py-6 flex flex-wrap items-center justify-between gap-4 mono-label text-[#A3A7AF]">
+  <!-- Giant Interactive Dot-Matrix "VIVEK DHOUNDIYAL" Wordmark -->
+  <div class="relative w-full pt-8 pb-4 select-none" aria-hidden="true">
+    <canvas
+      id="footer-dot-wordmark"
+      class="block w-full h-24 sm:h-32 md:h-40"
+    ></canvas>
+    <p
+      id="footer-dot-fallback"
+      class="container-editorial text-center font-display text-4xl sm:text-6xl font-semibold tracking-[-0.04em] uppercase text-[#F1EFEA]/15"
+    >
+      VIVEK DHOUNDIYAL
+    </p>
+  </div>
+
+  <div class="container-editorial pb-6 pt-2 flex flex-wrap items-center justify-between gap-4 mono-label text-[#A3A7AF]">
     <span>© {new Date().getFullYear()} {SITE.name}</span>
     <span>B2B Sales &amp; Partnerships · {SITE.location}</span>
   </div>
 </footer>
+
+<script>
+  function initFooterDotWordmark() {
+    const canvas = document.getElementById('footer-dot-wordmark') as HTMLCanvasElement | null;
+    const fallback = document.getElementById('footer-dot-fallback');
+    if (!canvas || canvas.dataset.dotsBound) return;
+    canvas.dataset.dotsBound = '1';
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    // Hide text fallback once canvas takes over visually
+    if (fallback) fallback.classList.add('hidden');
+
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const fine = window.matchMedia('(pointer: fine)').matches;
+
+    interface Dot {
+      x: number;
+      y: number;
+      energy: number;
+    }
+
+    let dots: Dot[] = [];
+    let width = 0;
+    let height = 0;
+    let pointerX = -9999;
+    let pointerY = -9999;
+    let pointerActive = false;
+    let rafId = 0;
+
+    const buildDots = () => {
+      const rect = canvas.getBoundingClientRect();
+      width = Math.max(320, Math.floor(rect.width));
+      height = Math.max(88, Math.floor(rect.height));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const off = document.createElement('canvas');
+      off.width = width;
+      off.height = height;
+      const octx = off.getContext('2d');
+      if (!octx) return;
+
+      const fontSize = Math.min(height * 0.72, width * 0.088);
+      octx.fillStyle = '#ffffff';
+      octx.font = `700 ${fontSize}px "Clash Display", "Geist Variable", sans-serif`;
+      octx.textAlign = 'center';
+      octx.textBaseline = 'middle';
+      octx.fillText('VIVEK DHOUNDIYAL', width / 2, height / 2);
+
+      const imgData = octx.getImageData(0, 0, width, height).data;
+      const step = width < 640 ? 5 : 7;
+      const sampled: Dot[] = [];
+
+      for (let y = Math.floor(step / 2); y < height; y += step) {
+        for (let x = Math.floor(step / 2); x < width; x += step) {
+          const alpha = imgData[(y * width + x) * 4 + 3];
+          if (alpha > 110) {
+            sampled.push({ x, y, energy: 0 });
+          }
+        }
+      }
+      dots = sampled;
+      draw();
+    };
+
+    const draw = () => {
+      ctx.clearRect(0, 0, width, height);
+      const baseR = width < 640 ? 1.5 : 2.1;
+      const influenceR = 110;
+      let needsMore = false;
+
+      for (let i = 0; i < dots.length; i++) {
+        const d = dots[i];
+        let target = 0;
+        if (pointerActive && !reduced) {
+          const dist = Math.hypot(d.x - pointerX, d.y - pointerY);
+          if (dist < influenceR) {
+            target = 1 - dist / influenceR;
+          }
+        }
+        d.energy += (target - d.energy) * 0.18;
+        if (Math.abs(target - d.energy) > 0.015) needsMore = true;
+
+        const r = baseR + d.energy * 1.9;
+        if (d.energy > 0.08) {
+          const mix = d.energy;
+          // Interpolate Bone dim -> Signal Lime (#C5F82A)
+          const rr = Math.round(90 + (197 - 90) * mix);
+          const gg = Math.round(92 + (248 - 92) * mix);
+          const bb = Math.round(96 + (42 - 96) * mix);
+          ctx.fillStyle = `rgba(${rr}, ${gg}, ${bb}, ${0.32 + mix * 0.68})`;
+        } else {
+          ctx.fillStyle = 'rgba(241, 239, 234, 0.24)';
+        }
+
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (needsMore && !reduced) {
+        rafId = window.requestAnimationFrame(draw);
+      } else {
+        rafId = 0;
+      }
+    };
+
+    const kick = () => {
+      if (!rafId && !reduced) rafId = window.requestAnimationFrame(draw);
+    };
+
+    if (fine && !reduced) {
+      canvas.addEventListener('pointermove', (e) => {
+        const r = canvas.getBoundingClientRect();
+        pointerX = e.clientX - r.left;
+        pointerY = e.clientY - r.top;
+        pointerActive = true;
+        kick();
+      });
+      canvas.addEventListener('pointerleave', () => {
+        pointerActive = false;
+        kick();
+      });
+    }
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          buildDots();
+        }
+      },
+      { rootMargin: '200px 0px' }
+    );
+    io.observe(canvas);
+
+    let resizeT: number | undefined;
+    window.addEventListener('resize', () => {
+      window.clearTimeout(resizeT);
+      resizeT = window.setTimeout(buildDots, 180);
+    });
+  }
+
+  initFooterDotWordmark();
+  document.addEventListener('astro:page-load', initFooterDotWordmark);
+</script>
