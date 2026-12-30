@@ -9,8 +9,6 @@
 /capabilities /about/ 301
 /capabilities/ /about/ 301
 /capabilities/* /about/ 301
-/contact /hire/ 301
-/contact/ /hire/ 301
 /hiresway /work/ 301
 /hiresway/ /work/ 301
 /hiresway/* /work/ 301

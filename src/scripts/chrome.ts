@@ -10,6 +10,7 @@ let tickerFn: ((time: number) => void) | null = null;
 let istClockInterval: number | undefined;
 let safetyTimer: number | undefined;
 let scrollNavCleanup: (() => void) | null = null;
+let mobileBarCleanup: (() => void) | null = null;
 
 export function forceRevealFallback() {
   document
@@ -25,11 +26,14 @@ export function forceRevealFallback() {
 function initLenis() {
   if (lenisInstance) return;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const coarse = window.matchMedia('(pointer: coarse)').matches;
-  if (reduced || coarse) return;
+  const touch =
+    window.matchMedia('(pointer: coarse)').matches ||
+    'ontouchstart' in window ||
+    navigator.maxTouchPoints > 0;
+  if (reduced || touch) return;
 
   lenisInstance = new Lenis({
-    duration: 1.05,
+    duration: 1.0,
     easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
     smoothWheel: true,
   });
@@ -74,7 +78,6 @@ function runPreloader() {
   const stage = preloader.querySelector<HTMLElement>('[data-preloader-stage]');
   const dots = preloader.querySelectorAll<SVGCircleElement>('[data-vd-dot]');
 
-  // Set initial scattered dot coordinates
   dots.forEach((dot) => {
     const dx = Number(dot.dataset.dx || 0);
     const dy = Number(dot.dataset.dy || 0);
@@ -114,7 +117,6 @@ function runPreloader() {
     { once: true }
   );
 
-  // Assemble dot-matrix "VD" + count 00 -> 100 within ~0.52s, then split open (total <= 1.1s)
   const prepTl = gsap.timeline({ onComplete: splitOpen });
   prepTl.to(
     dots,
@@ -193,10 +195,20 @@ function initCustomCursor() {
   const ringX = gsap.quickTo(ring, 'x', { duration: 0.24, ease: 'power3.out' });
   const ringY = gsap.quickTo(ring, 'y', { duration: 0.24, ease: 'power3.out' });
 
+  const hideCursor = () => {
+    dot.classList.remove('is-active');
+    ring.classList.remove('is-active');
+  };
+
   window.addEventListener(
     'pointermove',
     (e) => {
-      if (e.pointerType !== 'mouse') return;
+      if (e.pointerType !== 'mouse') {
+        hideCursor();
+        return;
+      }
+      dot.classList.add('is-active');
+      ring.classList.add('is-active');
       dotX(e.clientX);
       dotY(e.clientY);
       ringX(e.clientX);
@@ -231,6 +243,114 @@ function initCustomCursor() {
     },
     { passive: true }
   );
+
+  document.addEventListener('mouseleave', hideCursor);
+  window.addEventListener('blur', hideCursor);
+}
+
+function initMobileBottomContactBar() {
+  mobileBarCleanup?.();
+  const bar = document.getElementById('mobile-contact-bar');
+  if (!bar) return;
+
+  const hero = document.querySelector('[data-hero-stage]');
+  const footerContact = document.querySelector('[data-footer-contact-block]');
+
+  let heroVisible = Boolean(hero);
+  let footerVisible = false;
+
+  const sync = () => {
+    const show = !heroVisible && !footerVisible;
+    bar.classList.toggle('translate-y-full', !show);
+    bar.classList.toggle('translate-y-0', show);
+  };
+
+  sync();
+
+  const ioHero = hero
+    ? new IntersectionObserver(
+        (entries) => {
+          heroVisible = entries.some((e) => e.isIntersecting);
+          sync();
+        },
+        { threshold: 0.15 }
+      )
+    : null;
+  if (ioHero && hero) ioHero.observe(hero);
+
+  const ioFooter = footerContact
+    ? new IntersectionObserver(
+        (entries) => {
+          footerVisible = entries.some((e) => e.isIntersecting);
+          sync();
+        },
+        { threshold: 0.05 }
+      )
+    : null;
+  if (ioFooter && footerContact) ioFooter.observe(footerContact);
+
+  mobileBarCleanup = () => {
+    ioHero?.disconnect();
+    ioFooter?.disconnect();
+  };
+}
+
+function initDesktopFloatingContact() {
+  const toggle = document.getElementById('desktop-contact-toggle');
+  const panel = document.getElementById('desktop-contact-panel');
+  const closeBtn = document.getElementById('desktop-contact-close');
+  if (!toggle || !panel || toggle.dataset.bound) return;
+  toggle.dataset.bound = '1';
+
+  const setOpen = (open: boolean) => {
+    panel.classList.toggle('hidden', !open);
+    toggle.setAttribute('aria-expanded', String(open));
+    if (open) {
+      closeBtn?.focus();
+    } else {
+      toggle.focus();
+    }
+  };
+
+  toggle.addEventListener('click', () => {
+    const isOpen = toggle.getAttribute('aria-expanded') === 'true';
+    setOpen(!isOpen);
+  });
+
+  closeBtn?.addEventListener('click', () => setOpen(false));
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+      e.preventDefault();
+      setOpen(false);
+    }
+  });
+
+  panel.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab') return;
+    const focusables = Array.from(
+      panel.querySelectorAll<HTMLElement>('a[href], button:not([disabled])')
+    );
+    if (!focusables.length) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  });
+
+  document.addEventListener('click', (e) => {
+    if (toggle.getAttribute('aria-expanded') !== 'true') return;
+    const t = e.target as Node;
+    if (!panel.contains(t) && !toggle.contains(t)) {
+      panel.classList.add('hidden');
+      toggle.setAttribute('aria-expanded', 'false');
+    }
+  });
 }
 
 function updateLiveIstClocks() {
@@ -388,7 +508,7 @@ function bindEmailCopy() {
       window.setTimeout(() => {
         copyIcon?.classList.remove('hidden');
         checkIcon?.classList.add('hidden');
-        if (label) label.textContent = 'Copy email';
+        if (label) label.textContent = 'Copy';
       }, 2200);
     });
   });
@@ -414,7 +534,6 @@ function bindMagneticCtas() {
   });
 }
 
-// Signal Lime horizontal wipe (~500ms total)
 function bindLimePageWipe() {
   if (document.documentElement.dataset.curtainBound) return;
   document.documentElement.dataset.curtainBound = '1';
@@ -455,6 +574,8 @@ export function initGlobalChrome() {
   initFloatingNavVisibility();
   initCustomCursor();
   initMenuAndDialogs();
+  initMobileBottomContactBar();
+  initDesktopFloatingContact();
   bindEmailCopy();
   bindMagneticCtas();
   bindLimePageWipe();
@@ -471,5 +592,7 @@ export function cleanupGlobalChrome() {
   destroyLenis();
   scrollNavCleanup?.();
   scrollNavCleanup = null;
+  mobileBarCleanup?.();
+  mobileBarCleanup = null;
   ScrollTrigger.getAll().forEach((t) => t.kill());
 }

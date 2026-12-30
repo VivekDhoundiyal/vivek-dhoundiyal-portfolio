@@ -104,3 +104,17 @@ const DOTS = [...V_POINTS, ...D_POINTS].map(([col, row], i) => {
     </div>
   </div>
 </div>
+
+<script is:inline>
+  (() => {
+    try {
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const done = sessionStorage.getItem('vd-preloader-done') === '1';
+      if (reduced || done) {
+        document.documentElement.classList.add('preloader-skip');
+        const el = document.getElementById('site-preloader');
+        if (el) el.remove();
+      }
+    } catch {}
+  })();
+</script>

@@ -115,7 +115,7 @@ const breadcrumbSchema = {
         <div class="mt-6 rounded-xl border border-line bg-paper p-5">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p class="font-display text-xl font-bold text-ink tabular-nums" id="tzp-headline">
+              <p class="font-sans tracking-[-0.01em] text-xl font-bold text-ink tabular-nums" id="tzp-headline">
                 {defaultOverlap.delhiTimeText} Delhi · {defaultOverlap.visitorTimeText} New York
               </p>
               <p class="mt-1 text-sm text-muted tabular-nums" id="tzp-window">
@@ -181,7 +181,7 @@ const breadcrumbSchema = {
         {TZ_CONVERSION_PAGES.map((tz) => (
           <a href={`/${tz.slug}/`} class="bento-card p-4 hover:border-accent">
             <p class="font-mono text-xs text-accent-text">IST to {tz.targetCode}</p>
-            <p class="mt-1 font-display text-sm font-bold text-ink">{tz.cityLabel} Guide →</p>
+            <p class="mt-1 font-sans tracking-[-0.01em] text-sm font-bold text-ink">{tz.cityLabel} Guide →</p>
           </a>
         ))}
       </div>
@@ -227,7 +227,7 @@ const breadcrumbSchema = {
 
       <div class="mt-10 bento-card flex flex-wrap items-center justify-between gap-4 p-7 max-w-3xl">
         <div>
-          <p class="font-display text-xl font-bold text-ink">Hiring remote from India?</p>
+          <p class="font-sans tracking-[-0.01em] text-xl font-bold text-ink">Hiring remote from India?</p>
           <p class="mt-1 text-sm text-muted">
             Check my engagement setup or schedule a 20-minute call during your morning window.
           </p>

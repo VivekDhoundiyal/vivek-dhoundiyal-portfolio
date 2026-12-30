@@ -15,11 +15,11 @@ const { items, heading = 'Frequently asked questions' } = Astro.props;
 ---
 
 <section class="my-10">
-  <h2 class="font-display text-2xl font-bold text-ink">{heading}</h2>
+  <h2 class="font-sans tracking-[-0.01em] text-2xl font-bold text-ink">{heading}</h2>
   <div class="mt-4 divide-y divide-hairline border-y border-hairline">
     {items.map((item) => (
       <details class="group py-5">
-        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-lg font-semibold text-ink">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-sans tracking-[-0.01em] text-lg font-semibold text-ink">
           <span>{item.q}</span>
           <ArrowRight class="h-4 w-4 shrink-0 text-graphite transition-transform group-open:rotate-90" aria-hidden="true" />
         </summary>

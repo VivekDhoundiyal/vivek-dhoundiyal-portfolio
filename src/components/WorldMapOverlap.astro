@@ -19,12 +19,12 @@ const clocks = mapData.cities.map((c) => {
 ---
 
 <div data-remote-map-wrap class="space-y-8">
-  <div class="relative overflow-hidden rounded-3xl border border-white/10 bg-[#16181C]/75 py-6 px-4 md:py-10">
+  <div class="relative overflow-hidden rounded-3xl border border-white/10 bg-[#16181C]/80 py-6 px-4 md:py-10">
     <svg
       viewBox={mapData.viewBox}
       class="w-full h-auto text-[#2D3139]"
       role="img"
-      aria-label="World map showing Delhi connecting with New York, London, Dubai, Singapore, and Sydney"
+      aria-label="World map showing Delhi connecting with New York, London, Berlin, Dubai, and Singapore"
     >
       <g set:html={mapData.dotsSvgInner} />
 
@@ -42,9 +42,9 @@ const clocks = mapData.cities.map((c) => {
 
       <!-- Target City Nodes -->
       {mapData.cities.map((c) => {
-        const alignEnd = c.id === 'syd' || c.id === 'dxb';
+        const alignEnd = c.id === 'dxb' || c.id === 'lon';
         const dx = alignEnd ? -1.4 : 1.4;
-        const dy = c.id === 'sin' ? 1.8 : 0.55;
+        const dy = c.id === 'ber' ? -1.2 : c.id === 'sin' ? 1.8 : 0.55;
         return (
           <g transform={`translate(${c.x}, ${c.y})`}>
             <circle r="0.95" fill="#F1EFEA" />
@@ -81,22 +81,24 @@ const clocks = mapData.cities.map((c) => {
     </svg>
   </div>
 
-  <!-- Row of 5 Live Clocks in Geist Mono -->
-  <div class="grid gap-4 border-b border-white/10 pb-8 sm:grid-cols-2 lg:grid-cols-5">
+  <!-- Row of 5 Live Clocks in Geist Mono (>= 13px everywhere) -->
+  <div class="grid gap-5 border-b border-white/10 pb-8 sm:grid-cols-2 lg:grid-cols-5">
     {clocks.map((clock) => (
       <div
         data-city-clock={clock.timeZone}
         class="flex flex-col justify-between border-l border-white/10 pl-4 py-1"
       >
         <div class="flex items-baseline justify-between gap-2">
-          <span class="font-display text-lg font-semibold text-[#F1EFEA]">{clock.city}</span>
-          <span class="mono-label text-[#A3A7AF] !text-[11px]">{clock.label}</span>
+          <span class="font-sans text-lg font-semibold text-[#F1EFEA]">{clock.city}</span>
+          <span class="mono-label text-[#A3A7AF]">{clock.label}</span>
         </div>
         <p data-city-time class="mt-2 font-mono text-2xl font-medium text-[#F1EFEA] tabular-nums">
           {clock.localTime}
         </p>
-        <p data-city-overlap class="mt-1 mono-label text-[#C5F82A] !text-[11px] tabular-nums">
-          {clock.overlapHours}h overlap with Delhi
+        <p data-city-overlap class="mt-1 mono-label text-[#C5F82A] tabular-nums">
+          {clock.overlapHours > 0
+            ? `${clock.overlapHours}h overlap with Delhi`
+            : 'Async handoff coverage'}
         </p>
       </div>
     ))}
@@ -120,7 +122,10 @@ const clocks = mapData.cities.map((c) => {
           date: now,
           vivekWindowIst: SITE.defaultWorkingWindowIst,
         });
-        ovEl.textContent = `${ov.overlapHours}h overlap with Delhi`;
+        ovEl.textContent =
+          ov.overlapHours > 0
+            ? `${ov.overlapHours}h overlap with Delhi`
+            : 'Async handoff coverage';
       }
     });
   }

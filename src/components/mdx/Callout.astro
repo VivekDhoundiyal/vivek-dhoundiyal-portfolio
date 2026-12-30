@@ -26,7 +26,7 @@ const { title, variant = 'note' } = Astro.props;
       {variant === 'note' && <Info class="h-5 w-5" aria-hidden="true" />}
     </span>
     <div class="min-w-0 flex-1">
-      {title && <p class="font-display text-base font-semibold text-ink">{title}</p>}
+      {title && <p class="font-sans tracking-[-0.01em] text-base font-semibold text-ink">{title}</p>}
       <div class="mt-1 text-sm leading-relaxed text-graphite [&>p]:m-0">
         <slot />
       </div>

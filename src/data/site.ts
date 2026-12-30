@@ -91,28 +91,36 @@ export const MARQUEE_NAMES = [
 
 export const WHAT_I_DO = [
   {
-    id: 'new-business',
-    icon: 'handshake',
-    title: 'New business, end to end',
+    num: '01',
+    id: 'b2b-sales',
+    title: 'B2B sales, end to end',
     description:
-      'Prospect target accounts, run discovery with senior buyers, build proposals, negotiate terms, and close contracts.',
+      'Prospect target accounts, run discovery with senior buyers, draft proposals, negotiate pricing terms, and close contracts.',
     proof: 'Used at: CollegeDunia, KreedOn, SuperSurge',
   },
   {
+    num: '02',
     id: 'partnerships',
-    icon: 'share2',
     title: 'Partnerships & sponsorships',
     description:
-      'Package audience attention and distribution access into repeatable brand sponsorships and agency partnerships.',
+      'Package audience attention and distribution access into repeatable brand sponsorships and agency engagements.',
     proof: 'Used at: SuperSurge (9M+ YouTube channel), KreedOn (20+ engagements)',
   },
   {
-    id: 'pipeline-systems',
-    icon: 'workflow',
-    title: 'Pipeline systems',
+    num: '03',
+    id: 'pipeline-crm',
+    title: 'Pipeline & CRM systems',
     description:
-      'Turn account research, Apollo enrichment, structured CRM stages, and clear follow-ups into predictable monthly pipeline.',
-    proof: 'Tools: Zoho CRM, Apollo, Lusha, LinkedIn Sales Navigator, Claude',
+      'Turn account research, contact enrichment, structured CRM stages, and multi-channel follow-ups into predictable pipeline.',
+    proof: 'Used at: Zoho CRM, Apollo, Lusha, LinkedIn Sales Navigator',
+  },
+  {
+    num: '04',
+    id: 'operations-pnl',
+    title: 'Operations & P&L',
+    description:
+      'Managed unit economics, supplier agreements, payment terms, receivables, and daily fulfillment across three ventures.',
+    proof: 'Used at: Fixins, Dark Kitchen, SettleMyCar',
   },
 ] as const;
 
@@ -145,8 +153,8 @@ export const CASE_CARDS = [
     period: 'Apr 2023 – Sep 2023',
     tag: 'Institutional EdTech Sales',
     summary:
-      'Ran full-cycle consultative sales to universities, coaching institutes, and education businesses with VP and CXO buyers.',
-    result: 'Full-cycle closures with VP & CXO stakeholders',
+      'Ran full-cycle consultative sales to universities, coaching institutes, and education businesses with senior stakeholders.',
+    result: 'Consultative discovery to commercial sign-off',
     extraMarker: '[ADD: CollegeDunia deal values in USD]',
   },
   {
@@ -158,6 +166,25 @@ export const CASE_CARDS = [
     summary:
       'Started and operated B2B food supply, automotive service marketplace, and commercial distribution businesses from scratch.',
     result: '100+ retailers · 50+ garages · 1,000+ orders',
+  },
+] as const;
+
+export const TOOLS_GROUPED = [
+  {
+    group: 'Sales & CRM',
+    items: ['Apollo', 'Lusha', 'Zoho CRM', 'Sales Navigator'],
+  },
+  {
+    group: 'AI',
+    items: ['ChatGPT', 'Claude', 'Gemini', 'Perplexity'],
+  },
+  {
+    group: 'Build',
+    items: ['Google Antigravity', 'Cursor', 'Figma'],
+  },
+  {
+    group: 'Work',
+    items: ['Notion', 'ClickUp', 'Monday', 'Slack', 'Google Workspace', 'Microsoft 365'],
   },
 ] as const;
 

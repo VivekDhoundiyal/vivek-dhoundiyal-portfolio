@@ -5,7 +5,7 @@
 @font-face {
   font-family: "Clash Display";
   src: url("/fonts/clash-display-500.woff2") format("woff2");
-  font-weight: 500;
+  font-weight: 400 500;
   font-style: normal;
   font-display: swap;
 }
@@ -62,7 +62,11 @@
   --color-line-dark: var(--line-dark);
   --color-line-light: var(--line-light);
 
-  /* Compatibility mappings for existing components */
+  /* Enforce >= 13px floor across all utility xs typography */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.45;
+
+  /* Compatibility mappings for components */
   --color-surface: var(--bg-raised);
   --color-muted: var(--fg-muted);
   --color-line: var(--border-subtle);
@@ -90,12 +94,6 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
-  @media (min-width: 768px) {
-    html {
-      font-size: 18px;
-    }
-  }
-
   @media (pointer: fine) {
     html {
       overscroll-behavior: none;
@@ -111,10 +109,13 @@
     flex-direction: column;
   }
 
+  /* Headings 20-47px default strictly to Geist 600, tracking -0.01em (zero word-merging) */
   h1, h2, h3, h4 {
-    font-family: var(--font-display);
-    letter-spacing: -0.04em;
-    line-height: 0.92;
+    font-family: var(--font-sans);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.12;
+    word-spacing: normal;
     text-wrap: balance;
   }
 
@@ -133,7 +134,9 @@
 
   .surface-ink :focus-visible,
   #editorial-menu-overlay :focus-visible,
-  .floating-glass-nav :focus-visible {
+  .floating-glass-nav :focus-visible,
+  #desktop-contact-panel :focus-visible,
+  #mobile-contact-bar :focus-visible {
     outline: 3px solid var(--lime);
     outline-offset: 2px;
   }
@@ -154,12 +157,12 @@
   }
 
   .section-pad {
-    padding-block: 72px;
+    padding-block: 68px;
   }
 
   @media (min-width: 768px) {
     .section-pad {
-      padding-block: 112px;
+      padding-block: 104px;
     }
   }
 
@@ -167,30 +170,55 @@
     font-family: var(--font-serif-accent);
     font-style: italic;
     font-weight: 400;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.01em;
   }
 
+  /* Minimum 13px metadata labels */
   .mono-label {
     font-family: var(--font-mono);
-    font-size: 12px;
+    font-size: 13px;
+    line-height: 1.4;
     text-transform: uppercase;
     letter-spacing: 0.08em;
   }
 
+  /* Clash Display STRICTLY >= 48px with clean word separation */
   .hero-scale {
     font-family: var(--font-display);
-    font-size: clamp(3.5rem, 11vw, 11rem);
-    line-height: 0.92;
-    letter-spacing: -0.04em;
+    font-size: clamp(3rem, 10vw, 10.5rem);
+    line-height: 0.94;
+    letter-spacing: -0.03em;
+    word-spacing: 0.08em;
     font-weight: 600;
   }
 
   .section-headline {
-    font-family: var(--font-display);
-    font-size: clamp(2.5rem, 6vw, 6rem);
-    line-height: 0.92;
-    letter-spacing: -0.04em;
+    font-family: var(--font-sans);
+    font-size: clamp(2.15rem, 3vw, 2.9rem);
+    line-height: 1.06;
+    letter-spacing: -0.01em;
     font-weight: 600;
+  }
+
+  @media (min-width: 768px) {
+    .section-headline {
+      font-family: var(--font-display);
+      font-size: clamp(3rem, 5.4vw, 5.4rem);
+      line-height: 0.95;
+      letter-spacing: -0.03em;
+      word-spacing: 0.08em;
+      font-weight: 600;
+    }
+  }
+
+  .manifesto-text {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(2rem, 3.6vw, 3.4rem);
+    line-height: 1.18;
+    max-width: 22ch;
+    letter-spacing: -0.02em;
+    word-spacing: 0.08em;
   }
 
   .tabular-nums {
@@ -207,7 +235,7 @@
     padding: 0.65rem 1.1rem;
     border-radius: 9999px;
     font-family: var(--font-mono);
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.08em;
@@ -239,6 +267,7 @@
     isolation: isolate;
     transition: color 240ms cubic-bezier(0.22, 1, 0.36, 1), border-color 240ms ease, transform 220ms ease;
     cursor: pointer;
+    text-decoration: none;
   }
 
   .btn-pill-lime::before,
@@ -265,7 +294,6 @@
     transform: translateY(0%);
   }
 
-  /* Signal Lime pill -> Ink fill on hover */
   .btn-pill-lime {
     background-color: var(--lime);
     color: var(--ink);
@@ -279,7 +307,6 @@
     border-color: var(--bone);
   }
 
-  /* Ink pill (or legacy .btn-primary on light pages) -> Signal Lime fill on hover */
   .btn-pill-ink,
   .btn-primary {
     background-color: var(--ink);
@@ -296,7 +323,6 @@
     border-color: var(--lime);
   }
 
-  /* Outline pill on Ink background -> Signal Lime fill on hover */
   .btn-pill-outline-dark {
     background-color: transparent;
     color: var(--bone);
@@ -310,7 +336,6 @@
     border-color: var(--lime);
   }
 
-  /* Outline pill on Bone/Paper -> Ink fill on hover */
   .btn-pill-outline-light,
   .btn-secondary {
     background-color: var(--paper);
@@ -362,13 +387,26 @@
   }
 }
 
-/* Preloader visibility controlled prior to paint via head inline class */
+/* Accessible accordion height animation */
+.acc-grid {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.acc-grid[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+.acc-inner {
+  overflow: hidden;
+}
+
+/* Preloader visibility controlled prior to paint */
 html.preloader-skip #site-preloader,
 html:not(.js) #site-preloader {
   display: none !important;
 }
 
-/* Ensure zero trapped hidden state when JS is disabled */
+/* Zero trapped hidden state when JS is disabled */
 html:not(.js) [data-hero-reveal],
 html:not(.js) .hero-line-inner,
 html:not(.js) [data-reveal] {
@@ -376,8 +414,8 @@ html:not(.js) [data-reveal] {
   transform: none !important;
 }
 
-html:not(.js) [data-exp-panel] {
-  display: block !important;
+html:not(.js) .acc-grid {
+  grid-template-rows: 1fr !important;
 }
 
 /* 3% subtle film grain overlay */
@@ -390,10 +428,11 @@ html:not(.js) [data-exp-panel] {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
 }
 
-/* Custom desktop cursor (pointer: fine & motion enabled) */
+/* Custom desktop cursor — hidden until first pointermove & on window leave */
 .custom-cursor-dot,
 .custom-cursor-ring {
   display: none;
+  opacity: 0;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -423,6 +462,7 @@ html:not(.js) [data-exp-panel] {
     box-shadow: 0 0 0 1px rgba(11, 12, 14, 0.35);
     pointer-events: none;
     z-index: 100;
+    opacity: 0;
     transition: opacity 150ms ease;
   }
 
@@ -442,12 +482,13 @@ html:not(.js) [data-exp-panel] {
     background-color: transparent;
     color: var(--ink);
     font-family: var(--font-mono);
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     pointer-events: none;
     z-index: 99;
+    opacity: 0;
     transition:
       width 200ms cubic-bezier(0.22, 1, 0.36, 1),
       height 200ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -455,6 +496,11 @@ html:not(.js) [data-exp-panel] {
       background-color 200ms ease,
       border-color 200ms ease,
       opacity 150ms ease;
+  }
+
+  html.js.has-custom-cursor .custom-cursor-dot.is-active,
+  html.js.has-custom-cursor .custom-cursor-ring.is-active {
+    opacity: 1;
   }
 
   html.js.has-custom-cursor .custom-cursor-ring.is-hover {
@@ -476,7 +522,7 @@ html:not(.js) [data-exp-panel] {
 
   html.js.has-custom-cursor .custom-cursor-dot.is-hidden,
   html.js.has-custom-cursor .custom-cursor-ring.is-hidden {
-    opacity: 0;
+    opacity: 0 !important;
   }
 }
 
@@ -516,31 +562,23 @@ html:not(.js) [data-exp-panel] {
   -webkit-text-stroke: 1.5px rgba(241, 239, 234, 0.14);
 }
 
-.chapter-outline-num {
-  color: transparent;
-  -webkit-text-stroke: 1.5px rgba(241, 239, 234, 0.42);
+/* Container-query safe huge numerals */
+.numbers-cq {
+  container-type: inline-size;
 }
 
-@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
-  html.js [data-chapters-stack] {
-    position: relative;
-    min-height: 70dvh;
-  }
-
-  html.js [data-chapter-slide] {
-    position: absolute;
-    inset: 0;
-  }
-
-  html.js [data-chapter-slide]:not(:first-child) {
-    clip-path: inset(100% 0% 0% 0%);
-  }
+.stat-numeral {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 0.94;
+  letter-spacing: -0.03em;
+  font-size: clamp(3.1rem, 16cqi, 6.2rem);
 }
 
-/* General editorial prose styling */
+/* General editorial prose styling (<48px headings in Geist 600, -0.01em) */
 .prose-editorial {
   font-size: 1.0625rem;
-  line-height: 1.72;
+  line-height: 1.7;
   color: var(--ink);
 }
 
@@ -550,15 +588,19 @@ html:not(.js) [data-exp-panel] {
 
 .prose-editorial h2 {
   margin-top: 2.75rem;
-  font-size: clamp(1.6rem, 2.8vw, 2.3rem);
-  line-height: 1.08;
+  font-family: var(--font-sans);
+  font-size: clamp(1.5rem, 2.5vw, 2.2rem);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
   font-weight: 600;
 }
 
 .prose-editorial h3 {
   margin-top: 2rem;
+  font-family: var(--font-sans);
   font-size: clamp(1.25rem, 2vw, 1.55rem);
-  line-height: 1.2;
+  line-height: 1.22;
+  letter-spacing: -0.01em;
   font-weight: 600;
 }
 
@@ -574,38 +616,22 @@ html:not(.js) [data-exp-panel] {
   padding-left: 1.5rem;
   font-family: var(--font-serif-accent);
   font-style: italic;
-  font-size: 1.6rem;
+  font-size: 1.55rem;
   line-height: 1.35;
   color: var(--ink);
 }
 
-/* Footer status marquee */
-@keyframes footer-marquee {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-.marquee-track {
-  display: flex;
-  width: max-content;
-  animation: footer-marquee 30s linear infinite;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .hero-marquee-track-left,
-  .hero-marquee-track-right,
-  .marquee-track {
+  .hero-marquee-track-right {
     animation: none !important;
   }
   .btn-pill-lime::before,
   .btn-pill-ink::before,
   .btn-pill-outline-dark::before,
   .btn-pill-outline-light::before,
-  .editorial-link::after {
+  .editorial-link::after,
+  .acc-grid {
     transition: none;
   }
   #site-preloader {

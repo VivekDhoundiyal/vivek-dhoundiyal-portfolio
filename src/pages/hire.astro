@@ -1,9 +1,10 @@
 ---
-import { ArrowRight, ArrowUpRight, Calendar, Clock, FileText, Globe, Mail, ShieldCheck } from '@lucide/astro';
+import { ArrowRight, ArrowUpRight, Award, Calendar, Clock, FileText, Globe, GraduationCap, Mail, ShieldCheck } from '@lucide/astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
+import ContactChannels from '../components/ContactChannels.astro';
 import TimezoneOverlap from '../components/TimezoneOverlap.astro';
-import { PERSON_SCHEMA, SITE } from '../data/site';
+import { CERTIFICATES, EDUCATION, PERSON_SCHEMA, SITE, TOOLS_GROUPED } from '../data/site';
 
 const faqs = [
   {
@@ -98,12 +99,23 @@ const breadcrumbSchema = {
   </PageHero>
 
   <section class="section-pad bg-bone">
-    <div class="container-editorial max-w-5xl">
+    <div class="container-editorial max-w-6xl space-y-14">
+
+      <!-- Contact Tiles at Top -->
+      <div>
+        <div class="flex flex-wrap items-baseline justify-between gap-4 pb-5 border-b border-hairline">
+          <h2 class="font-sans text-2xl font-semibold text-ink">Reach me directly</h2>
+          <span class="mono-label text-lime-deep font-semibold">Replies within a few hours, IST</span>
+        </div>
+        <div class="mt-5">
+          <ContactChannels variant="light" />
+        </div>
+      </div>
 
       <!-- Hairline Summary Grid (no boxed cards) -->
-      <div class="grid gap-10 border-b border-hairline py-12 md:grid-cols-2">
+      <div class="grid gap-10 border-b border-hairline py-10 md:grid-cols-2">
         <div class="border-l-2 border-hairline pl-6">
-          <h2 class="font-display text-2xl font-semibold text-ink">Target roles</h2>
+          <h2 class="font-sans tracking-[-0.01em] text-2xl font-semibold text-ink">Target roles</h2>
           <ul class="mt-4 space-y-2 text-base text-graphite">
             <li>· Account Executive (Mid-market / Commercial)</li>
             <li>· Business Development / Partnerships Manager</li>
@@ -112,7 +124,7 @@ const breadcrumbSchema = {
         </div>
 
         <div class="border-l-2 border-hairline pl-6">
-          <h2 class="font-display text-2xl font-semibold text-ink">Target sectors</h2>
+          <h2 class="font-sans tracking-[-0.01em] text-2xl font-semibold text-ink">Target sectors</h2>
           <ul class="mt-4 space-y-2 text-base text-graphite">
             <li>· EOR / HR-tech &amp; Global Remote Infrastructure</li>
             <li>· B2B SaaS &amp; Fintech</li>
@@ -123,7 +135,7 @@ const breadcrumbSchema = {
         <div class="border-l-2 border-hairline pl-6">
           <div class="flex items-center gap-2 text-cobalt">
             <Globe class="h-4 w-4" aria-hidden="true" />
-            <h2 class="font-display text-2xl font-semibold text-ink">Engagement &amp; payroll</h2>
+            <h2 class="font-sans tracking-[-0.01em] text-2xl font-semibold text-ink">Engagement &amp; payroll</h2>
           </div>
           <p class="mt-4 text-base text-graphite">
             Full-time remote via Employer of Record (Deel, Remote, Multiplier), contractor agreement,
@@ -137,7 +149,7 @@ const breadcrumbSchema = {
         <div class="border-l-2 border-hairline pl-6">
           <div class="flex items-center gap-2 text-cobalt">
             <ShieldCheck class="h-4 w-4" aria-hidden="true" />
-            <h2 class="font-display text-2xl font-semibold text-ink">Quick verification</h2>
+            <h2 class="font-sans tracking-[-0.01em] text-2xl font-semibold text-ink">Quick verification</h2>
           </div>
           <ul class="mt-4 space-y-2.5 text-base">
             <li>
@@ -160,20 +172,68 @@ const breadcrumbSchema = {
         <TimezoneOverlap mode="widget" />
       </div>
 
+      <!-- Tools & Credentials -->
+      <div class="space-y-10 border-b border-hairline pb-10">
+        <div>
+          <p class="mono-label text-lime-deep font-semibold">Stack</p>
+          <h2 class="mt-2 font-sans text-2xl sm:text-3xl font-semibold text-ink">Tools I use daily</h2>
+          <div class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {TOOLS_GROUPED.map((grp) => (
+              <div class="border-l-2 border-hairline pl-5">
+                <h3 class="mono-label text-lime-deep font-semibold">{grp.group}</h3>
+                <ul class="mt-3 flex flex-wrap gap-2">
+                  {grp.items.map((tool) => (
+                    <li class="rounded-full border border-hairline bg-paper px-3 py-1 text-sm font-medium text-ink">
+                      {tool}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div class="border-t border-hairline pt-8 flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+          <div class="flex items-start gap-3">
+            <GraduationCap class="mt-1 h-5 w-5 shrink-0 text-lime-deep" aria-hidden="true" />
+            <div>
+              <p class="mono-label text-graphite">Education</p>
+              <p class="mt-1 font-sans text-base font-semibold text-ink">
+                {EDUCATION.degree} · {EDUCATION.school} ({EDUCATION.period})
+              </p>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2.5">
+            {CERTIFICATES.map((cert) => (
+              <a
+                href={cert.verifyUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-hairline bg-paper px-4 py-2 text-sm font-medium text-ink hover:border-ink"
+              >
+                <Award class="h-4 w-4 text-lime-deep" aria-hidden="true" />
+                <span>{cert.name.replace(' Professional Certificate', '')}</span>
+                <span class="mono-label text-lime-deep font-semibold">Verify ↗</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+
       <!-- 6-Question FAQ -->
       <div class="mt-8">
-        <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-cobalt">
+        <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-lime-deep">
           <Clock class="h-3.5 w-3.5" aria-hidden="true" />
           <span>Hiring FAQ</span>
         </div>
-        <h2 class="mt-3 font-display text-3xl font-semibold text-ink md:text-5xl">
+        <h2 class="mt-3 font-sans text-3xl font-semibold text-ink md:text-4xl">
           Common questions from recruiters and founders.
         </h2>
 
         <div class="mt-8 divide-y divide-hairline border-y border-hairline">
           {faqs.map((item) => (
             <details class="group py-6">
-              <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-xl font-semibold text-ink">
+              <summary class="flex min-h-[48px] cursor-pointer list-none items-center justify-between gap-4 font-sans text-xl font-semibold text-ink">
                 <span>{item.q}</span>
                 <ArrowRight class="h-4 w-4 shrink-0 text-graphite transition-transform group-open:rotate-90" aria-hidden="true" />
               </summary>
@@ -183,27 +243,13 @@ const breadcrumbSchema = {
         </div>
       </div>
 
-      <!-- Closing CTA -->
-      <div class="mt-12 border-y border-hairline bg-paper p-8 md:p-10 flex flex-wrap items-center justify-between gap-6">
-        <div>
-          <h2 class="font-display text-2xl md:text-3xl font-semibold text-ink">Ready for a quick intro?</h2>
-          <p class="mt-1 text-base text-graphite">20 minutes on Google Calendar, or send an email anytime.</p>
+      <!-- Contact Tiles at Bottom -->
+      <div class="pt-4 space-y-5">
+        <div class="flex flex-wrap items-baseline justify-between gap-4 pb-4 border-b border-hairline">
+          <h2 class="font-sans text-2xl md:text-3xl font-semibold text-ink">Ready for a quick intro?</h2>
+          <p class="mono-label text-lime-deep font-semibold">Replies within a few hours, IST</p>
         </div>
-        <div class="flex flex-wrap gap-3">
-          <a
-            href={SITE.bookingUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            data-magnetic
-            class="btn-primary"
-          >
-            <span>Book a 20-min call</span>
-            <ArrowUpRight class="h-4 w-4" aria-hidden="true" />
-          </a>
-          <a href={`mailto:${SITE.email}`} class="btn-secondary">
-            <span>Email me</span>
-          </a>
-        </div>
+        <ContactChannels variant="light" />
       </div>
     </div>
   </section>

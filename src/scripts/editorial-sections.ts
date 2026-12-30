@@ -10,8 +10,6 @@ const cleanups: Array<() => void> = [];
 export function cleanupEditorialSections() {
   sectionsMm?.revert();
   sectionsMm = null;
-  const stage = document.querySelector<HTMLElement>('[data-chapters-stage]');
-  stage?.classList.remove('is-pinned-ready');
   while (cleanups.length) {
     const fn = cleanups.pop();
     try {
@@ -29,13 +27,13 @@ export function initEditorialSections() {
 
   sectionsMm = gsap.matchMedia();
 
-  // Desktop-only scroll choreography (>= 1024px & motion allowed)
+  // Desktop-only continuous left-gutter Deal Line scrub + Manifesto per-word scrub
   sectionsMm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
-    // 2. Manifesto: per-word Scrub lighting up Graphite 25% -> Ink (#0B0C0E)
+    // 1. Manifesto per-word lighting from Graphite 25% to Ink
     const manifesto = document.getElementById('manifesto');
     const words = gsap.utils.toArray<HTMLElement>('[data-manifesto-word]');
     if (manifesto && words.length) {
-      gsap.set(words, { opacity: 0.24 });
+      gsap.set(words, { opacity: 0.25 });
       gsap.to(words, {
         opacity: 1,
         stagger: 0.04,
@@ -49,94 +47,54 @@ export function initEditorialSections() {
       });
     }
 
-    // 3. Chapters: Pinned Film-Reel (01 -> 04) + Left Vertical Deal Line Spine + Checkmark Draw
-    const stage = document.querySelector<HTMLElement>('[data-chapters-stage]');
-    const slides = gsap.utils.toArray<HTMLElement>('[data-chapter-slide]');
-    const spineNodes = gsap.utils.toArray<HTMLElement>('[data-spine-node]');
-    const spineFill = document.querySelector<HTMLElement>('[data-spine-fill]');
-    const wonCheck = document.querySelector<SVGPathElement>('[data-won-check]');
-
-    if (stage && slides.length >= 4) {
-      stage.classList.add('is-pinned-ready');
-
-      slides.forEach((s, idx) => {
-        gsap.set(s, {
-          clipPath: idx === 0 ? 'inset(0% 0% 0% 0%)' : 'inset(100% 0% 0% 0%)',
-          zIndex: idx + 1,
-        });
-      });
-
-      if (wonCheck) {
-        gsap.set(wonCheck, { drawSVG: '0%' });
-      }
-
-      const activateNode = (activeIdx: number) => {
-        spineNodes.forEach((node, idx) => {
-          const dot = node.querySelector<HTMLElement>('[data-node-dot]');
-          const label = node.querySelector<HTMLElement>('[data-node-label]');
-          const active = idx === activeIdx;
-          const passed = idx <= activeIdx;
-          if (dot) {
-            dot.style.backgroundColor = passed ? '#C5F82A' : '#16181C';
-            dot.style.borderColor = passed ? '#C5F82A' : 'rgba(255,255,255,0.28)';
-            dot.style.transform = active ? 'scale(1.35)' : 'scale(1)';
-          }
-          if (label) {
-            label.style.color = active ? '#C5F82A' : passed ? '#F1EFEA' : '#A3A7AF';
-          }
-        });
-      };
-
-      activateNode(0);
-
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: stage,
-          pin: true,
-          scrub: 0.65,
-          anticipatePin: 1,
-          end: () => `+=${slides.length * 460}`,
-          onUpdate: (self) => {
-            const p = self.progress;
-            const active = Math.min(3, Math.floor(p * 4));
-            activateNode(active);
-            if (spineFill) {
-              spineFill.style.transform = `scaleY(${Math.max(0.08, p)})`;
-            }
+    // 2. Continuous Left-Gutter Deal Line spine scrubbed across document
+    const flowRoot = document.getElementById('deal-line-flow-root');
+    const flowLine = document.getElementById('deal-line-desktop-fill');
+    if (flowRoot && flowLine) {
+      gsap.fromTo(
+        flowLine,
+        { scaleY: 0 },
+        {
+          scaleY: 1,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: flowRoot,
+            start: 'top 75%',
+            end: 'bottom 82%',
+            scrub: 0.35,
           },
+        }
+      );
+    }
+
+    // 3. Light up Experience nodes as each row enters
+    document.querySelectorAll<HTMLElement>('[data-exp-row]').forEach((row) => {
+      const node = row.querySelector<HTMLElement>('[data-exp-gutter-node]');
+      if (!node) return;
+      ScrollTrigger.create({
+        trigger: row,
+        start: 'top 62%',
+        onEnter: () => {
+          node.style.backgroundColor = '#C5F82A';
+          node.style.transform = 'scale(1.35)';
+          node.style.borderColor = '#C5F82A';
+        },
+        onLeaveBack: () => {
+          node.style.backgroundColor = '#16181C';
+          node.style.transform = 'scale(1)';
+          node.style.borderColor = 'rgba(255,255,255,0.35)';
         },
       });
-
-      // Step swaps 01 -> 02 -> 03 -> 04 with clip-path reveals
-      for (let i = 1; i < slides.length; i++) {
-        tl.to(
-          slides[i],
-          {
-            clipPath: 'inset(0% 0% 0% 0%)',
-            duration: 1,
-            ease: 'power2.inOut',
-          },
-          (i - 1) * 1.15 + 0.15
-        );
-      }
-
-      if (wonCheck) {
-        tl.to(
-          wonCheck,
-          { drawSVG: '100%', duration: 0.45, ease: 'power2.out' },
-          (slides.length - 1) * 1.15
-        );
-      }
-    }
+    });
   });
 
-  // Mobile vertical chapter reveals (< 1024px) & Manifesto gentle enter
+  // Mobile (< 1024px): No pinning, simple reveal-on-enter (fade + 16px up, 450ms, stagger 60ms)
   sectionsMm.add('(max-width: 1023px) and (prefers-reduced-motion: no-preference)', () => {
     const words = gsap.utils.toArray<HTMLElement>('[data-manifesto-word]');
     if (words.length) {
       gsap.fromTo(
         words,
-        { opacity: 0.3 },
+        { opacity: 0.25 },
         {
           opacity: 1,
           stagger: 0.03,
@@ -144,55 +102,103 @@ export function initEditorialSections() {
           scrollTrigger: {
             trigger: '#manifesto',
             start: 'top 82%',
-            end: 'bottom 65%',
+            end: 'bottom 64%',
             scrub: true,
           },
         }
       );
     }
 
-    gsap.utils.toArray<HTMLElement>('[data-chapter-slide]').forEach((slide) => {
-      gsap.from(slide, {
-        y: 26,
-        opacity: 0.35,
-        duration: 0.55,
+    gsap.utils.toArray<HTMLElement>('[data-mobile-reveal]').forEach((el, idx) => {
+      gsap.from(el, {
+        y: 16,
+        opacity: 0,
+        duration: 0.45,
+        delay: (idx % 3) * 0.06,
         ease: 'power2.out',
         clearProps: 'transform,opacity',
         scrollTrigger: {
-          trigger: slide,
-          start: 'top 88%',
+          trigger: el,
+          start: 'top 90%',
           once: true,
         },
       });
     });
   });
 
-  // SVG feDisplacementMap turbulence ripple on Chapter artwork hover
+  // Section subtle background cross-fade transitions as bands enter viewport
+  sectionsMm.add('(prefers-reduced-motion: no-preference)', () => {
+    gsap.utils.toArray<HTMLElement>('[data-section-fade]').forEach((sec) => {
+      gsap.fromTo(
+        sec,
+        { opacity: 0.92 },
+        {
+          opacity: 1,
+          duration: 0.45,
+          ease: 'power2.out',
+          clearProps: 'opacity',
+          scrollTrigger: {
+            trigger: sec,
+            start: 'top 88%',
+            once: true,
+          },
+        }
+      );
+    });
+  });
+
+  // Experience single-open accessible accordion (first row open by default)
+  const expToggles = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-exp-toggle]'));
+  expToggles.forEach((btn) => {
+    if (btn.dataset.expBound) return;
+    btn.dataset.expBound = '1';
+    btn.addEventListener('click', () => {
+      const targetId = btn.getAttribute('aria-controls');
+      const targetPanel = targetId ? document.getElementById(targetId) : null;
+      const isCurrentlyOpen = btn.getAttribute('aria-expanded') === 'true';
+
+      // Close all rows first (single-open behavior)
+      expToggles.forEach((other) => {
+        const pid = other.getAttribute('aria-controls');
+        const p = pid ? document.getElementById(pid) : null;
+        const sign = other.querySelector('[data-exp-sign]');
+        other.setAttribute('aria-expanded', 'false');
+        p?.setAttribute('data-open', 'false');
+        if (sign) sign.textContent = '+';
+      });
+
+      // Open clicked row if it wasn't already open
+      if (!isCurrentlyOpen && targetPanel) {
+        btn.setAttribute('aria-expanded', 'true');
+        targetPanel.setAttribute('data-open', 'true');
+        const sign = btn.querySelector('[data-exp-sign]');
+        if (sign) sign.textContent = '−';
+      }
+
+      window.setTimeout(() => ScrollTrigger.refresh(), 320);
+    });
+  });
+
+  // Desktop hover SVG displacement ripple on Experience rows (mobile stays tap-only)
   if (finePointer && !reduced) {
-    document.querySelectorAll<SVGSVGElement>('[data-chapter-art]').forEach((svg) => {
-      if (svg.dataset.rippleBound) return;
-      svg.dataset.rippleBound = '1';
-      const disp = svg.querySelector<SVGFEDisplacementMapElement>('[data-ripple-disp]');
-      const host = svg.closest<HTMLElement>('[data-chapter-slide]') || svg;
-      if (!disp) return;
+    document.querySelectorAll<HTMLElement>('[data-exp-row]').forEach((row) => {
+      const disp = row.querySelector<SVGFEDisplacementMapElement>('[data-ripple-disp]');
+      if (!disp || row.dataset.rippleBound) return;
+      row.dataset.rippleBound = '1';
 
-      const onEnter = () => {
-        gsap.to(disp, { attr: { scale: 14 }, duration: 0.35, ease: 'power2.out' });
-      };
-      const onLeave = () => {
-        gsap.to(disp, { attr: { scale: 0 }, duration: 0.45, ease: 'power3.out' });
-      };
+      const onEnter = () => gsap.to(disp, { attr: { scale: 14 }, duration: 0.35, ease: 'power2.out' });
+      const onLeave = () => gsap.to(disp, { attr: { scale: 0 }, duration: 0.45, ease: 'power3.out' });
 
-      host.addEventListener('mouseenter', onEnter);
-      host.addEventListener('mouseleave', onLeave);
+      row.addEventListener('mouseenter', onEnter);
+      row.addEventListener('mouseleave', onLeave);
       cleanups.push(() => {
-        host.removeEventListener('mouseenter', onEnter);
-        host.removeEventListener('mouseleave', onLeave);
+        row.removeEventListener('mouseenter', onEnter);
+        row.removeEventListener('mouseleave', onLeave);
       });
     });
   }
 
-  // 4. Signal Lime Numbers count-up once on enter (tabular)
+  // Signal Lime Numbers count-up once on enter (tabular)
   const numbersSection = document.getElementById('numbers');
   if (numbersSection && !reduced) {
     const numIo = new IntersectionObserver(
@@ -205,7 +211,7 @@ export function initEditorialSections() {
           const obj = { v: 0 };
           gsap.to(obj, {
             v: target,
-            duration: 1.05,
+            duration: 1.0,
             ease: 'power2.out',
             onUpdate: () => {
               el.textContent = `${Math.round(obj.v)}${suffix}`;
@@ -219,7 +225,7 @@ export function initEditorialSections() {
     cleanups.push(() => numIo.disconnect());
   }
 
-  // 5. Remote-ready dotted map arcs draw in on enter (staggered)
+  // Remote-ready dotted map arcs draw in on enter (staggered)
   const mapWrap = document.querySelector('[data-remote-map-wrap]');
   const mapArcs = document.querySelectorAll('[data-map-arc]');
   if (mapWrap && mapArcs.length && !reduced) {
@@ -235,13 +241,13 @@ export function initEditorialSections() {
           ease: 'power2.out',
         });
       },
-      { rootMargin: '140px 0px' }
+      { rootMargin: '160px 0px' }
     );
     io.observe(mapWrap);
     cleanups.push(() => io.disconnect());
   }
 
-  // 6. Writing floating OG image preview near cursor with subtle tilt (lazy-created img)
+  // Writing floating OG image preview near cursor with subtle tilt (desktop hover only)
   if (finePointer && !reduced) {
     const writingSection = document.getElementById('writing');
     if (writingSection) {
@@ -297,7 +303,7 @@ export function initEditorialSections() {
       });
     }
 
-    // 7. Tools 3 cards subtle 3D tilt-on-hover
+    // Tools 3 cards subtle 3D tilt-on-hover
     document.querySelectorAll<HTMLElement>('[data-tilt-card]').forEach((card) => {
       if (card.dataset.tiltBound) return;
       card.dataset.tiltBound = '1';

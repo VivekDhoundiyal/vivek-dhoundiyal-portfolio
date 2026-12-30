@@ -1,5 +1,6 @@
 ---
-import { ArrowUpRight, Calendar, Search, X } from '@lucide/astro';
+import { ArrowUpRight, Calendar, Mail, MessageSquare, Phone, Search, X } from '@lucide/astro';
+import { CONTACT } from '../data/contact';
 import { SITE } from '../data/site';
 
 const MENU_ITEMS = [
@@ -7,7 +8,8 @@ const MENU_ITEMS = [
   { num: '02', label: 'Writing', href: '/blog/' },
   { num: '03', label: 'Tools', href: '/tools/' },
   { num: '04', label: 'About', href: '/about/' },
-  { num: '05', label: 'Hire me', href: '/hire/' },
+  { num: '05', label: 'Contact', href: '/contact/' },
+  { num: '06', label: 'Hire me', href: '/hire/' },
 ] as const;
 
 const currentPath = Astro.url.pathname;
@@ -19,15 +21,14 @@ const currentPath = Astro.url.pathname;
   class="pointer-events-none fixed inset-x-0 top-4 z-50 px-4 transition-transform duration-300 ease-out sm:px-6"
 >
   <div
-    class="floating-glass-nav pointer-events-auto mx-auto flex max-w-5xl items-center justify-between gap-3 rounded-full border border-white/15 px-3 py-2 text-[#F1EFEA] shadow-2xl backdrop-blur-md"
+    class="floating-glass-nav pointer-events-auto mx-auto flex max-w-5xl items-center justify-between gap-3 rounded-full border border-white/15 px-3 py-1.5 text-[#F1EFEA] shadow-2xl backdrop-blur-md"
     style="background-color: rgba(22, 24, 28, 0.86);"
   >
     <a
       href="/"
-      class="inline-flex min-h-[44px] items-center gap-2.5 rounded-full pr-2 text-sm font-semibold tracking-tight text-[#F1EFEA] transition-colors hover:text-[#C5F82A]"
+      class="inline-flex min-h-[48px] items-center gap-2.5 rounded-full pr-2 text-sm font-semibold tracking-tight text-[#F1EFEA] transition-colors hover:text-[#C5F82A]"
       aria-label={`${SITE.name} — Home`}
     >
-      <!-- VD Monogram SVG (Ink #0B0C0E on Signal Lime #C5F82A, r=10) -->
       <svg
         xmlns="http://www.w3.org/2000/svg"
         viewBox="0 0 44 44"
@@ -41,18 +42,18 @@ const currentPath = Astro.url.pathname;
         <path d="M8 14.5H12.2L15.6 24.9L19 14.5H23.2L17.6 29.5H13.6L8 14.5Z" fill="#0B0C0E" />
         <path d="M24.6 14.5H30.7C34.8 14.5 37.3 17.1 37.3 22C37.3 26.9 34.8 29.5 30.7 29.5H24.6V14.5ZM28.4 17.9V26.1H30.5C32.4 26.1 33.4 24.8 33.4 22C33.4 19.2 32.4 17.9 30.5 17.9H28.4Z" fill="#0B0C0E" />
       </svg>
-      <span class="hidden md:inline font-display text-sm tracking-tight" translate="no">
+      <span class="hidden md:inline font-sans text-sm font-semibold tracking-tight" translate="no">
         {SITE.name}<span class="text-[#C5F82A]">.</span>
       </span>
     </a>
 
     <nav aria-label="Primary" class="hidden items-center gap-1 lg:flex">
-      {MENU_ITEMS.slice(0, 4).map((item) => (
+      {MENU_ITEMS.slice(0, 5).map((item) => (
         <a
           href={item.href}
           aria-current={currentPath.startsWith(item.href) ? 'page' : undefined}
           class:list={[
-            'editorial-link min-h-[44px] px-3 text-sm font-medium transition-colors',
+            'editorial-link min-h-[48px] px-3 text-sm font-medium transition-colors',
             currentPath.startsWith(item.href)
               ? 'text-[#C5F82A]'
               : 'text-[#A3A7AF] hover:text-[#F1EFEA]',
@@ -67,7 +68,7 @@ const currentPath = Astro.url.pathname;
       <button
         type="button"
         id="search-trigger"
-        class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-full border border-white/10 bg-[#0B0C0E]/45 px-3 text-xs font-mono text-[#A3A7AF] transition-colors hover:border-[#C5F82A]/50 hover:text-[#F1EFEA] cursor-pointer"
+        class="inline-flex min-h-[48px] min-w-[48px] items-center justify-center gap-1.5 rounded-full border border-white/10 bg-[#0B0C0E]/50 px-3 text-sm font-mono text-[#A3A7AF] transition-colors hover:border-[#C5F82A]/50 hover:text-[#F1EFEA] cursor-pointer"
         aria-label="Search site"
         aria-keyshortcuts="Meta+K Control+K"
       >
@@ -76,11 +77,11 @@ const currentPath = Astro.url.pathname;
       </button>
 
       <a
-        href={SITE.bookingUrl}
+        href={CONTACT.bookingUrl}
         target="_blank"
         rel="noopener noreferrer"
         data-magnetic
-        class="btn-pill-lime !min-h-[44px] !px-4 !py-2 !text-xs sm:!text-sm hidden sm:inline-flex"
+        class="btn-pill-lime !min-h-[48px] !px-4 !py-2 !text-sm hidden sm:inline-flex"
       >
         <span>Book a call</span>
         <ArrowUpRight class="h-4 w-4" aria-hidden="true" />
@@ -89,7 +90,7 @@ const currentPath = Astro.url.pathname;
       <button
         type="button"
         id="editorial-menu-open"
-        class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-full border border-white/15 bg-[#0B0C0E]/60 px-4 mono-label text-[#F1EFEA] transition-colors hover:border-[#C5F82A] hover:text-[#C5F82A] cursor-pointer"
+        class="inline-flex min-h-[48px] min-w-[48px] items-center justify-center gap-2 rounded-full border border-white/15 bg-[#0B0C0E]/60 px-4 mono-label text-[#F1EFEA] transition-colors hover:border-[#C5F82A] hover:text-[#C5F82A] cursor-pointer"
         aria-label="Open full navigation menu"
         aria-expanded="false"
         aria-controls="editorial-menu-overlay"
@@ -100,18 +101,18 @@ const currentPath = Astro.url.pathname;
   </div>
 </header>
 
-<!-- Full-screen Ink Overlay Menu -->
+<!-- Full-screen Ink Overlay Menu + Contact Quick Buttons -->
 <div
   id="editorial-menu-overlay"
   data-pagefind-ignore
-  class="fixed inset-0 z-[80] hidden flex-col justify-between bg-[#0B0C0E] px-6 py-6 text-[#F1EFEA] overscroll-contain md:px-12 md:py-8"
+  class="fixed inset-0 z-[80] hidden flex-col justify-between overflow-y-auto bg-[#0B0C0E] px-6 py-6 text-[#F1EFEA] overscroll-contain md:px-12 md:py-8"
   role="dialog"
   aria-modal="true"
   aria-label="Full navigation menu"
 >
   <div class="flex items-center justify-between border-b border-white/10 pb-4">
-    <a href="/" data-menu-link class="inline-flex min-h-[44px] items-center gap-3 font-display text-sm font-semibold text-[#F1EFEA]">
-      <span translate="no" class="inline-flex h-9 w-9 items-center justify-center rounded-[10px] bg-[#C5F82A] font-display text-sm font-semibold text-[#0B0C0E]">
+    <a href="/" data-menu-link class="inline-flex min-h-[48px] items-center gap-3 font-sans text-sm font-semibold text-[#F1EFEA]">
+      <span translate="no" class="inline-flex h-9 w-9 items-center justify-center rounded-[10px] bg-[#C5F82A] font-sans text-sm font-bold text-[#0B0C0E]">
         {SITE.monogram}
       </span>
       <span>{SITE.name}<span class="text-[#C5F82A]">.</span></span>
@@ -120,7 +121,7 @@ const currentPath = Astro.url.pathname;
     <button
       type="button"
       id="editorial-menu-close"
-      class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-full border border-white/15 px-4 mono-label text-[#F1EFEA] transition-colors hover:border-[#C5F82A] hover:text-[#C5F82A] cursor-pointer"
+      class="inline-flex min-h-[48px] min-w-[48px] items-center justify-center gap-2 rounded-full border border-white/15 px-4 mono-label text-[#F1EFEA] transition-colors hover:border-[#C5F82A] hover:text-[#C5F82A] cursor-pointer"
       aria-label="Close navigation menu"
     >
       <X class="h-4 w-4" aria-hidden="true" />
@@ -128,7 +129,7 @@ const currentPath = Astro.url.pathname;
     </button>
   </div>
 
-  <nav aria-label="Full screen menu" class="my-auto py-6">
+  <nav aria-label="Full screen menu" class="my-auto py-4">
     <ul class="divide-y divide-white/10">
       {MENU_ITEMS.map((item) => (
         <li class="overflow-hidden">
@@ -136,11 +137,11 @@ const currentPath = Astro.url.pathname;
             href={item.href}
             data-menu-link
             data-menu-reveal
-            class="group flex min-h-[56px] items-baseline justify-between py-3 md:py-4 text-[#F1EFEA] transition-colors hover:text-[#C5F82A]"
+            class="group flex min-h-[56px] items-baseline justify-between py-2.5 md:py-3.5 text-[#F1EFEA] transition-colors hover:text-[#C5F82A]"
           >
             <span class="flex items-baseline gap-4 md:gap-8">
               <span class="mono-label text-[#A3A7AF]">{item.num}</span>
-              <span class="font-display text-4xl font-semibold tracking-tight sm:text-6xl md:text-7xl">
+              <span class="font-sans text-3xl font-semibold tracking-[-0.01em] sm:text-5xl md:text-6xl">
                 {item.label}
               </span>
             </span>
@@ -151,32 +152,52 @@ const currentPath = Astro.url.pathname;
     </ul>
   </nav>
 
-  <div class="flex flex-col gap-4 border-t border-white/10 pt-5 sm:flex-row sm:items-center sm:justify-between">
-    <div class="flex flex-wrap items-center gap-4 text-sm">
-      <a
-        href={`mailto:${SITE.email}`}
-        class="font-mono text-xs sm:text-sm text-[#C5F82A] hover:underline"
-      >
-        {SITE.email}
-      </a>
-      <span class="text-[#A3A7AF]" aria-hidden="true">·</span>
+  <div class="space-y-4 border-t border-white/10 pt-5">
+    <div class="flex flex-wrap items-center justify-between gap-3">
       <span class="mono-label text-[#A3A7AF] tabular-nums" data-menu-ist-time>
         Delhi, {SITE.timezoneLabel}
       </span>
+      <span class="mono-label text-[#C5F82A]">{CONTACT.replyHint}</span>
     </div>
 
-    <a
-      href={SITE.bookingUrl}
-      target="_blank"
-      rel="noopener noreferrer"
-      data-menu-link
-      data-magnetic
-      class="btn-pill-lime"
-    >
-      <Calendar class="h-4 w-4" aria-hidden="true" />
-      <span>Book a 20-min call</span>
-      <ArrowUpRight class="h-4 w-4" aria-hidden="true" />
-    </a>
+    <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+      <a
+        href={CONTACT.bookingUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-menu-link
+        class="btn-pill-lime !min-h-[48px] !px-4 !text-sm"
+      >
+        <Calendar class="h-4 w-4" aria-hidden="true" />
+        <span>Book a call</span>
+      </a>
+      <a
+        href={CONTACT.whatsappHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-menu-link
+        class="btn-pill-outline-dark !min-h-[48px] !px-4 !text-sm"
+      >
+        <MessageSquare class="h-4 w-4" aria-hidden="true" />
+        <span>WhatsApp</span>
+      </a>
+      <a
+        href={CONTACT.phoneHref}
+        data-menu-link
+        class="btn-pill-outline-dark !min-h-[48px] !px-4 !text-sm"
+      >
+        <Phone class="h-4 w-4" aria-hidden="true" />
+        <span>Call</span>
+      </a>
+      <a
+        href={CONTACT.mailtoHref}
+        data-menu-link
+        class="btn-pill-outline-dark !min-h-[48px] !px-4 !text-sm"
+      >
+        <Mail class="h-4 w-4" aria-hidden="true" />
+        <span>Email</span>
+      </a>
+    </div>
   </div>
 </div>
 
@@ -201,7 +222,7 @@ const currentPath = Astro.url.pathname;
     <button
       type="button"
       id="search-close"
-      class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-line-light mono-label text-graphite hover:text-ink cursor-pointer"
+      class="inline-flex min-h-[48px] min-w-[48px] items-center justify-center rounded-lg border border-line-light mono-label text-graphite hover:text-ink cursor-pointer"
       aria-label="Close search"
     >
       Esc
@@ -210,10 +231,10 @@ const currentPath = Astro.url.pathname;
   <div id="search-results" aria-live="polite" class="max-h-[60vh] overflow-y-auto p-4 text-sm">
     <p class="mb-3 mono-label text-graphite">Quick jump</p>
     <ul class="grid gap-1.5 sm:grid-cols-2">
-      <li><a href="/hire/" class="flex min-h-[44px] items-center justify-between rounded-lg px-3 hover:bg-bone"><span>Hire me · 30-sec kit</span><ArrowUpRight class="h-4 w-4 text-graphite" aria-hidden="true" /></a></li>
-      <li><a href="/work/" class="flex min-h-[44px] items-center justify-between rounded-lg px-3 hover:bg-bone"><span>Work &amp; deals</span><ArrowUpRight class="h-4 w-4 text-graphite" aria-hidden="true" /></a></li>
-      <li><a href="/tools/" class="flex min-h-[44px] items-center justify-between rounded-lg px-3 hover:bg-bone"><span>Free sales tools</span><ArrowUpRight class="h-4 w-4 text-graphite" aria-hidden="true" /></a></li>
-      <li><a href="/blog/" class="flex min-h-[44px] items-center justify-between rounded-lg px-3 hover:bg-bone"><span>Writing &amp; playbooks</span><ArrowUpRight class="h-4 w-4 text-graphite" aria-hidden="true" /></a></li>
+      <li><a href="/contact/" class="flex min-h-[48px] items-center justify-between rounded-lg px-3 hover:bg-bone"><span>Contact · Direct channels</span><ArrowUpRight class="h-4 w-4 text-graphite" aria-hidden="true" /></a></li>
+      <li><a href="/hire/" class="flex min-h-[48px] items-center justify-between rounded-lg px-3 hover:bg-bone"><span>Hire me · 30-sec kit</span><ArrowUpRight class="h-4 w-4 text-graphite" aria-hidden="true" /></a></li>
+      <li><a href="/work/" class="flex min-h-[48px] items-center justify-between rounded-lg px-3 hover:bg-bone"><span>Work &amp; deals</span><ArrowUpRight class="h-4 w-4 text-graphite" aria-hidden="true" /></a></li>
+      <li><a href="/tools/" class="flex min-h-[48px] items-center justify-between rounded-lg px-3 hover:bg-bone"><span>Free sales tools</span><ArrowUpRight class="h-4 w-4 text-graphite" aria-hidden="true" /></a></li>
     </ul>
   </div>
 </dialog>
@@ -282,8 +303,8 @@ const currentPath = Astro.url.pathname;
             (item) => `
           <li>
             <a href="${escapeHtml(item.url)}" class="block rounded-xl border border-line-light bg-bone p-3 hover:border-lime-deep">
-              <p class="font-display text-sm font-semibold text-ink">${escapeHtml(item.meta?.title || item.url)}</p>
-              <p class="mt-1 text-xs text-graphite line-clamp-2">${item.excerpt}</p>
+              <p class="font-sans text-sm font-semibold text-ink">${escapeHtml(item.meta?.title || item.url)}</p>
+              <p class="mt-1 text-sm text-graphite line-clamp-2">${item.excerpt}</p>
             </a>
           </li>`
           )

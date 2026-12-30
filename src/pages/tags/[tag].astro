@@ -47,7 +47,7 @@ const { label, posts } = Astro.props;
           <a href={`/blog/${post.id}/`} class="group flex flex-col gap-2 py-6 md:flex-row md:items-baseline md:justify-between">
             <div>
               <p class="text-xs font-semibold uppercase tracking-wider text-cobalt">{PILLARS[post.data.pillar].shortLabel}</p>
-              <h2 class="mt-2 font-display text-2xl font-semibold text-ink group-hover:text-cobalt">{post.data.title}</h2>
+              <h2 class="mt-2 font-sans tracking-[-0.01em] text-2xl font-semibold text-ink group-hover:text-cobalt">{post.data.title}</h2>
               <p class="mt-1.5 text-sm text-graphite">{post.data.description}</p>
             </div>
             <span class="inline-flex items-center gap-1 text-sm font-semibold text-ink group-hover:text-cobalt shrink-0">

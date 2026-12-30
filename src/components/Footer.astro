@@ -1,60 +1,49 @@
 ---
-import { ArrowUpRight, Check, Copy } from '@lucide/astro';
+import { ArrowUpRight } from '@lucide/astro';
+import ContactChannels from './ContactChannels.astro';
+import NewsletterForm from './NewsletterForm.astro';
+import { CONTACT } from '../data/contact';
 import { FOOTER_COLUMNS, SITE } from '../data/site';
 ---
 
 <footer data-pagefind-ignore class="mt-auto bg-[#0B0C0E] text-[#F1EFEA] border-t border-white/10 overflow-hidden">
   <div class="container-editorial pt-20 pb-12 md:pt-28 md:pb-14">
-    <div class="grid items-end gap-10 lg:grid-cols-12">
-      <div class="lg:col-span-8">
-        <p class="mono-label text-[#C5F82A]">
-          Available for full-time remote roles
-        </p>
-        <h2 class="mt-4 font-display text-5xl font-semibold tracking-[-0.04em] leading-[0.92] text-[#F1EFEA] sm:text-7xl md:text-8xl">
-          Let’s <span class="font-serif-italic text-[#C5F82A]">close</span> something.
-        </h2>
-
-        <div class="mt-8 flex flex-wrap items-center gap-4">
-          <span class="font-mono text-sm sm:text-base text-[#F1EFEA] select-all">
-            {SITE.email}
-          </span>
-          <button
-            type="button"
-            data-copy-email={SITE.email}
-            class="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/20 px-4 py-2 text-xs font-mono uppercase tracking-wider text-[#F1EFEA] transition-colors hover:border-[#C5F82A] hover:text-[#C5F82A] cursor-pointer"
-          >
-            <Copy class="h-3.5 w-3.5" data-copy-icon aria-hidden="true" />
-            <Check class="hidden h-3.5 w-3.5 text-[#C5F82A]" data-check-icon aria-hidden="true" />
-            <span data-copy-label>Copy email</span>
-          </button>
-          <a
-            href={SITE.social.linkedin}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-white/20 px-4 py-2 text-xs font-mono uppercase tracking-wider text-[#F1EFEA] transition-colors hover:border-[#C5F82A] hover:text-[#C5F82A]"
-          >
-            <span>LinkedIn</span>
-            <ArrowUpRight class="h-3.5 w-3.5" aria-hidden="true" />
-          </a>
-          <span class="sr-only" aria-live="polite" data-copy-toast></span>
+    <!-- Footer CTA + Deal Line End Node -->
+    <div data-footer-contact-block class="space-y-10">
+      <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          <p class="mono-label text-[#C5F82A]">
+            {CONTACT.replyHint}
+          </p>
+          <div class="mt-4 flex flex-wrap items-baseline gap-3">
+            <h2 class="section-headline text-[#F1EFEA]">
+              Let’s <span class="font-serif-italic text-[#C5F82A]">close</span> something
+            </h2>
+            <span
+              data-deal-line-end-dot
+              class="inline-block h-3.5 w-3.5 rounded-full bg-[#C5F82A] shrink-0"
+              aria-hidden="true"
+            ></span>
+          </div>
         </div>
-      </div>
 
-      <div class="lg:col-span-4 lg:flex lg:justify-end">
-        <a
-          href={SITE.bookingUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          data-magnetic
-          class="btn-pill-lime !h-36 !w-36 md:!h-44 md:!w-44 !flex-col !p-4 text-center"
-        >
-          <span class="font-display text-lg font-semibold leading-tight">Book a call</span>
-          <ArrowUpRight class="h-5 w-5" aria-hidden="true" />
+        <a href="/contact/" class="editorial-link mono-label text-[#F1EFEA] hover:text-[#C5F82A]">
+          <span>Open contact &amp; vCard page</span>
+          <ArrowUpRight class="h-4 w-4" aria-hidden="true" />
         </a>
       </div>
+
+      <!-- 5 Large Contact Tiles -->
+      <ContactChannels variant="dark" />
     </div>
 
-    <div class="mt-16 grid gap-10 border-t border-white/10 pt-12 md:grid-cols-12">
+    <!-- Inline Single-Row Newsletter inside Footer -->
+    <div class="mt-12">
+      <NewsletterForm sourcePage="/" inline />
+    </div>
+
+    <!-- Links & Delhi live clock -->
+    <div class="mt-12 grid gap-10 border-t border-white/10 pt-10 md:grid-cols-12">
       <div class="md:col-span-5">
         <p class="text-sm text-[#A3A7AF] max-w-sm">
           {SITE.status}. Based in {SITE.location}, working remotely with teams across the US, Europe, and APAC.
@@ -77,7 +66,7 @@ import { FOOTER_COLUMNS, SITE } from '../data/site';
                     href={item.href}
                     target={'external' in item && item.external ? '_blank' : undefined}
                     rel={'external' in item && item.external ? 'noopener noreferrer' : undefined}
-                    class="editorial-link inline-flex min-h-[32px] items-center gap-1 text-sm text-[#F1EFEA]/90 hover:text-[#C5F82A]"
+                    class="editorial-link inline-flex min-h-[36px] items-center gap-1 text-sm text-[#F1EFEA]/90 hover:text-[#C5F82A]"
                   >
                     <span>{item.label}</span>
                     {'external' in item && item.external && (
@@ -93,33 +82,21 @@ import { FOOTER_COLUMNS, SITE } from '../data/site';
     </div>
   </div>
 
-  <!-- Continuous status marquee -->
-  <div class="marquee-viewport border-y border-white/10 py-3 overflow-hidden" aria-hidden="true">
-    <div class="marquee-track flex items-center gap-8 mono-label text-[#A3A7AF]">
-      <span>From first call to signed deal — Open to remote roles — B2B Sales &amp; Partnerships —</span>
-      <span>From first call to signed deal — Open to remote roles — B2B Sales &amp; Partnerships —</span>
-      <span class="marquee-duplicate contents">
-        <span>From first call to signed deal — Open to remote roles — B2B Sales &amp; Partnerships —</span>
-        <span>From first call to signed deal — Open to remote roles — B2B Sales &amp; Partnerships —</span>
-      </span>
-    </div>
-  </div>
-
-  <!-- Giant Interactive Dot-Matrix "VIVEK DHOUNDIYAL" Wordmark -->
-  <div class="relative w-full pt-8 pb-4 select-none" aria-hidden="true">
+  <!-- Mist 35% Dot-Matrix "VIVEK DHOUNDIYAL" Wordmark (fills left-to-right on enter, interactive lime cursor hover on desktop) -->
+  <div class="relative w-full border-t border-white/10 pt-8 pb-4 select-none" aria-hidden="true">
     <canvas
       id="footer-dot-wordmark"
       class="block w-full h-24 sm:h-32 md:h-40"
     ></canvas>
     <p
       id="footer-dot-fallback"
-      class="container-editorial text-center font-display text-4xl sm:text-6xl font-semibold tracking-[-0.04em] uppercase text-[#F1EFEA]/15"
+      class="container-editorial text-center font-display text-4xl sm:text-6xl font-semibold tracking-tight uppercase text-[#A3A7AF]/35"
     >
       VIVEK DHOUNDIYAL
     </p>
   </div>
 
-  <div class="container-editorial pb-6 pt-2 flex flex-wrap items-center justify-between gap-4 mono-label text-[#A3A7AF]">
+  <div class="container-editorial pb-20 lg:pb-8 pt-2 flex flex-wrap items-center justify-between gap-4 mono-label text-[#A3A7AF]">
     <span>© {new Date().getFullYear()} {SITE.name}</span>
     <span>B2B Sales &amp; Partnerships · {SITE.location}</span>
   </div>
@@ -135,7 +112,6 @@ import { FOOTER_COLUMNS, SITE } from '../data/site';
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    // Hide text fallback once canvas takes over visually
     if (fallback) fallback.classList.add('hidden');
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -144,6 +120,7 @@ import { FOOTER_COLUMNS, SITE } from '../data/site';
     interface Dot {
       x: number;
       y: number;
+      nx: number;
       energy: number;
     }
 
@@ -153,6 +130,8 @@ import { FOOTER_COLUMNS, SITE } from '../data/site';
     let pointerX = -9999;
     let pointerY = -9999;
     let pointerActive = false;
+    let revealProgress = reduced ? 1 : 0;
+    let revealed = reduced;
     let rafId = 0;
 
     const buildDots = () => {
@@ -170,7 +149,7 @@ import { FOOTER_COLUMNS, SITE } from '../data/site';
       const octx = off.getContext('2d');
       if (!octx) return;
 
-      const fontSize = Math.min(height * 0.72, width * 0.088);
+      const fontSize = Math.min(height * 0.72, width * 0.082);
       octx.fillStyle = '#ffffff';
       octx.font = `700 ${fontSize}px "Clash Display", "Geist Variable", sans-serif`;
       octx.textAlign = 'center';
@@ -178,14 +157,15 @@ import { FOOTER_COLUMNS, SITE } from '../data/site';
       octx.fillText('VIVEK DHOUNDIYAL', width / 2, height / 2);
 
       const imgData = octx.getImageData(0, 0, width, height).data;
-      const step = width < 640 ? 5 : 7;
+      // Larger spacing between dots so letters read distinctly
+      const step = width < 640 ? 6 : 9;
       const sampled: Dot[] = [];
 
       for (let y = Math.floor(step / 2); y < height; y += step) {
         for (let x = Math.floor(step / 2); x < width; x += step) {
           const alpha = imgData[(y * width + x) * 4 + 3];
-          if (alpha > 110) {
-            sampled.push({ x, y, energy: 0 });
+          if (alpha > 105) {
+            sampled.push({ x, y, nx: x / width, energy: 0 });
           }
         }
       }
@@ -195,32 +175,38 @@ import { FOOTER_COLUMNS, SITE } from '../data/site';
 
     const draw = () => {
       ctx.clearRect(0, 0, width, height);
-      const baseR = width < 640 ? 1.5 : 2.1;
-      const influenceR = 110;
+      const baseR = width < 640 ? 1.8 : 2.5;
+      const influenceR = 115;
       let needsMore = false;
+
+      if (!revealed && revealProgress < 1) {
+        revealProgress = Math.min(1, revealProgress + 0.045);
+        needsMore = true;
+        if (revealProgress >= 1) revealed = true;
+      }
 
       for (let i = 0; i < dots.length; i++) {
         const d = dots[i];
+        if (!reduced && d.nx > revealProgress) continue;
+
         let target = 0;
         if (pointerActive && !reduced) {
           const dist = Math.hypot(d.x - pointerX, d.y - pointerY);
-          if (dist < influenceR) {
-            target = 1 - dist / influenceR;
-          }
+          if (dist < influenceR) target = 1 - dist / influenceR;
         }
         d.energy += (target - d.energy) * 0.18;
         if (Math.abs(target - d.energy) > 0.015) needsMore = true;
 
-        const r = baseR + d.energy * 1.9;
+        const r = baseR + d.energy * 2.2;
         if (d.energy > 0.08) {
           const mix = d.energy;
-          // Interpolate Bone dim -> Signal Lime (#C5F82A)
-          const rr = Math.round(90 + (197 - 90) * mix);
-          const gg = Math.round(92 + (248 - 92) * mix);
-          const bb = Math.round(96 + (42 - 96) * mix);
-          ctx.fillStyle = `rgba(${rr}, ${gg}, ${bb}, ${0.32 + mix * 0.68})`;
+          // Mist #A3A7AF (163,167,175) at 35% -> Signal Lime #C5F82A (197,248,42) at 100%
+          const rr = Math.round(163 + (197 - 163) * mix);
+          const gg = Math.round(167 + (248 - 167) * mix);
+          const bb = Math.round(175 + (42 - 175) * mix);
+          ctx.fillStyle = `rgba(${rr}, ${gg}, ${bb}, ${0.35 + mix * 0.65})`;
         } else {
-          ctx.fillStyle = 'rgba(241, 239, 234, 0.24)';
+          ctx.fillStyle = 'rgba(163, 167, 175, 0.35)';
         }
 
         ctx.beginPath();
@@ -257,9 +243,10 @@ import { FOOTER_COLUMNS, SITE } from '../data/site';
       (entries) => {
         if (entries.some((e) => e.isIntersecting)) {
           buildDots();
+          if (!reduced && !revealed) kick();
         }
       },
-      { rootMargin: '200px 0px' }
+      { rootMargin: '180px 0px' }
     );
     io.observe(canvas);
 

@@ -83,7 +83,7 @@ export const WORK_CASES: WorkCaseStudy[] = [
     headline: 'Consultative full-cycle B2B sales with university VPs and CXO stakeholders',
     summary:
       'Sold student-acquisition and digital marketing programs to universities, coaching institutes, and education businesses from discovery through pricing sign-off.',
-    proofMetric: 'Full-cycle VP & CXO deal closures',
+    proofMetric: 'Consultative discovery with senior university buyers',
     pendingMetricMarker: '[ADD: CollegeDunia deal values in USD]',
     situation:
       'Universities and large coaching institutes buy across multi-stakeholder committees—Admissions Directors, VPs, Marketing Heads, and founders—requiring clear ROI alignment before committing seasonal budgets.',
@@ -132,6 +132,30 @@ export const WORK_CASES: WorkCaseStudy[] = [
     relatedTool: { label: 'Pipeline Math Calculator', href: '/tools/pipeline-calculator/' },
   },
 ];
+
+export const FOUNDER_VENTURES = [
+  {
+    name: 'SettleMyCar',
+    period: '2018 – 2021',
+    status: 'Operated',
+    summary: 'Car-servicing marketplace connecting car owners with vetted workshops via doorstep pickup and delivery.',
+    result: '50+ partner garages · 1,000+ service orders',
+  },
+  {
+    name: 'Dark Kitchen',
+    period: '2020 – 2023',
+    status: 'Sold',
+    summary: 'Early-morning B2B food supply to restaurants and commercial kitchens across scheduled procurement routes.',
+    result: 'Sold · Daily morning B2B supply',
+  },
+  {
+    name: 'Fixins',
+    period: '2017 – 2020',
+    status: 'Operated',
+    summary: 'B2B FMCG and wholesale distribution operation managing retailer onboarding, credit cycles, and supply fulfillment.',
+    result: '100+ retailer distribution network',
+  },
+] as const;
 
 export const ARCHIVED_PROJECTS = [
   {

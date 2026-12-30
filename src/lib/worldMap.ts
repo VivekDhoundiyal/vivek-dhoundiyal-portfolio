@@ -22,9 +22,9 @@ export interface WorldMapData {
 const TARGET_HUBS = [
   { id: 'ny', city: 'New York', label: 'EST/EDT', timeZone: 'America/New_York', lat: 40.7128, lng: -74.006 },
   { id: 'lon', city: 'London', label: 'GMT/BST', timeZone: 'Europe/London', lat: 51.5072, lng: -0.1276 },
+  { id: 'ber', city: 'Berlin', label: 'CET/CEST', timeZone: 'Europe/Berlin', lat: 52.52, lng: 13.405 },
   { id: 'dxb', city: 'Dubai', label: 'GST', timeZone: 'Asia/Dubai', lat: 25.2048, lng: 55.2708 },
   { id: 'sin', city: 'Singapore', label: 'SGT', timeZone: 'Asia/Singapore', lat: 1.3521, lng: 103.8198 },
-  { id: 'syd', city: 'Sydney', label: 'AEST/AEDT', timeZone: 'Australia/Sydney', lat: -33.8688, lng: 151.2093 },
 ] as const;
 
 let cachedMapData: WorldMapData | null = null;

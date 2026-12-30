@@ -1,0 +1,123 @@
+---
+import { ArrowUpRight, Calendar, Check, Copy, Mail, MessageSquare, Phone } from '@lucide/astro';
+import { CONTACT } from '../data/contact';
+
+export interface Props {
+  variant?: 'dark' | 'light';
+}
+
+const { variant = 'dark' } = Astro.props;
+const isDark = variant === 'dark';
+
+const cardCls = isDark
+  ? 'group flex flex-col justify-between rounded-2xl border border-white/10 bg-[#16181C] p-5 transition-colors hover:border-[#C5F82A]'
+  : 'group flex flex-col justify-between rounded-2xl border border-line-light bg-paper p-5 transition-colors hover:border-ink';
+
+const labelCls = isDark ? 'mono-label text-[#C5F82A]' : 'mono-label text-lime-deep font-semibold';
+const valCls = isDark ? 'mt-2 font-sans text-[15px] font-semibold text-[#F1EFEA] break-words' : 'mt-2 font-sans text-[15px] font-semibold text-ink break-words';
+const actionCls = isDark ? 'mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[#F1EFEA] group-hover:text-[#C5F82A]' : 'mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-ink group-hover:text-lime-deep';
+---
+
+<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+  <!-- 1. Book a 20-min call -->
+  <a href={CONTACT.bookingUrl} target="_blank" rel="noopener noreferrer" class={cardCls}>
+    <div>
+      <div class="flex items-center justify-between gap-2">
+        <span class={labelCls}>Book Call</span>
+        <Calendar class={isDark ? 'h-4 w-4 text-[#C5F82A]' : 'h-4 w-4 text-lime-deep'} aria-hidden="true" />
+      </div>
+      <p class={valCls}>20-min Google Calendar</p>
+    </div>
+    <span class={actionCls}>
+      <span>Schedule slot</span>
+      <ArrowUpRight class="h-4 w-4 shrink-0" aria-hidden="true" />
+    </span>
+  </a>
+
+  <!-- 2. WhatsApp -->
+  <a href={CONTACT.whatsappHref} target="_blank" rel="noopener noreferrer" class={cardCls}>
+    <div>
+      <div class="flex items-center justify-between gap-2">
+        <span class={labelCls}>WhatsApp</span>
+        <MessageSquare class={isDark ? 'h-4 w-4 text-[#C5F82A]' : 'h-4 w-4 text-lime-deep'} aria-hidden="true" />
+      </div>
+      <p class={valCls}>{CONTACT.phoneDisplay}</p>
+    </div>
+    <span class={actionCls}>
+      <span>Message directly</span>
+      <ArrowUpRight class="h-4 w-4 shrink-0" aria-hidden="true" />
+    </span>
+  </a>
+
+  <!-- 3. Phone Call -->
+  <a href={CONTACT.phoneHref} class={cardCls}>
+    <div>
+      <div class="flex items-center justify-between gap-2">
+        <span class={labelCls}>Call</span>
+        <Phone class={isDark ? 'h-4 w-4 text-[#C5F82A]' : 'h-4 w-4 text-lime-deep'} aria-hidden="true" />
+      </div>
+      <p class={valCls}>{CONTACT.phoneDisplay}</p>
+    </div>
+    <span class={actionCls}>
+      <span>Tap to dial</span>
+      <ArrowUpRight class="h-4 w-4 shrink-0" aria-hidden="true" />
+    </span>
+  </a>
+
+  <!-- 4. Email (+ Copy + Open in Gmail) -->
+  <div class={cardCls}>
+    <div>
+      <div class="flex items-center justify-between gap-2">
+        <span class={labelCls}>Email</span>
+        <Mail class={isDark ? 'h-4 w-4 text-[#C5F82A]' : 'h-4 w-4 text-lime-deep'} aria-hidden="true" />
+      </div>
+      <a href={CONTACT.mailtoHref} class={`${valCls} block break-all hover:underline`}>
+        {CONTACT.email}
+      </a>
+    </div>
+    <div class="mt-4 flex flex-wrap items-center gap-2">
+      <button
+        type="button"
+        data-copy-email={CONTACT.email}
+        class:list={[
+          'inline-flex min-h-[48px] items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-mono uppercase tracking-wider cursor-pointer transition-colors',
+          isDark
+            ? 'border-white/20 text-[#F1EFEA] hover:border-[#C5F82A] hover:text-[#C5F82A]'
+            : 'border-line-light text-ink hover:border-ink',
+        ]}
+      >
+        <Copy class="h-3.5 w-3.5" data-copy-icon aria-hidden="true" />
+        <Check class="hidden h-3.5 w-3.5 text-[#C5F82A]" data-check-icon aria-hidden="true" />
+        <span data-copy-label>Copy</span>
+      </button>
+      <a
+        href={CONTACT.gmailComposeUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class:list={[
+          'inline-flex min-h-[48px] items-center gap-1 rounded-full px-2.5 text-xs font-semibold hover:underline',
+          isDark ? 'text-[#C5F82A]' : 'text-lime-deep',
+        ]}
+      >
+        <span>Open in Gmail</span>
+        <ArrowUpRight class="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+      </a>
+      <span class="sr-only" aria-live="polite" data-copy-toast></span>
+    </div>
+  </div>
+
+  <!-- 5. LinkedIn -->
+  <a href={CONTACT.linkedinUrl} target="_blank" rel="noopener noreferrer" class={cardCls}>
+    <div>
+      <div class="flex items-center justify-between gap-2">
+        <span class={labelCls}>LinkedIn</span>
+        <ArrowUpRight class={isDark ? 'h-4 w-4 text-[#C5F82A]' : 'h-4 w-4 text-lime-deep'} aria-hidden="true" />
+      </div>
+      <p class={valCls}>/in/vivekdhoundiyal</p>
+    </div>
+    <span class={actionCls}>
+      <span>Open profile</span>
+      <ArrowUpRight class="h-4 w-4 shrink-0" aria-hidden="true" />
+    </span>
+  </a>
+</div>

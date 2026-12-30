@@ -1,0 +1,88 @@
+---
+import { ArrowRight, ArrowUpRight, Calendar, Download, Mail } from '@lucide/astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import ContactChannels from '../components/ContactChannels.astro';
+import TimezoneOverlap from '../components/TimezoneOverlap.astro';
+import { CONTACT } from '../data/contact';
+import { SITE } from '../data/site';
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Contact', item: `${SITE.url}/contact/` },
+  ],
+};
+---
+
+<BaseLayout
+  title="Contact Vivek Dhoundiyal · Book a Call, WhatsApp, Email, vCard"
+  description="Direct contact channels for Vivek Dhoundiyal: Google Calendar booking, WhatsApp, phone call, email, LinkedIn, live Delhi IST overlap, and downloadable vCard."
+  jsonLd={breadcrumbSchema}
+>
+  <PageHero
+    breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Contact' }]}
+    title="Let’s close something."
+    italicWord="close"
+    subtitle="Book a 20-minute slot on Google Calendar or reach me directly on WhatsApp, phone, or email. Based in Delhi, working across US, European, Gulf, and APAC hours."
+    metaTag={CONTACT.replyHint}
+  >
+    <div slot="actions" class="mt-8 flex flex-wrap gap-3">
+      <a
+        href={CONTACT.bookingUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-magnetic
+        class="btn-pill-lime"
+      >
+        <Calendar class="h-4 w-4" aria-hidden="true" />
+        <span>Book a 20-min call</span>
+        <ArrowUpRight class="h-4 w-4" aria-hidden="true" />
+      </a>
+      <a href={CONTACT.vcardUrl} download="Vivek_Dhoundiyal.vcf" class="btn-pill-outline-dark">
+        <Download class="h-4 w-4" aria-hidden="true" />
+        <span>Save my contact (.vcf)</span>
+      </a>
+    </div>
+  </PageHero>
+
+  <section class="section-pad bg-bone">
+    <div class="container-editorial max-w-6xl space-y-12">
+      <div>
+        <div class="flex flex-wrap items-baseline justify-between gap-4 pb-6 border-b border-hairline">
+          <h2 class="font-sans text-2xl sm:text-3xl font-semibold text-ink">
+            Direct channels
+          </h2>
+          <p class="mono-label text-lime-deep font-semibold">{CONTACT.replyHint}</p>
+        </div>
+
+        <div class="mt-6">
+          <ContactChannels variant="light" />
+        </div>
+      </div>
+
+      <TimezoneOverlap mode="widget" />
+
+      <div class="rounded-3xl bg-[#0B0C0E] p-8 md:p-10 text-[#F1EFEA] flex flex-wrap items-center justify-between gap-6">
+        <div>
+          <p class="mono-label text-[#C5F82A]">For Hiring Managers &amp; Founders</p>
+          <h2 class="mt-2 font-sans text-2xl md:text-3xl font-semibold text-[#F1EFEA]">
+            Need the 30-second role summary or resume PDF?
+          </h2>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <a href="/hire/" class="btn-pill-lime">
+            <span>View 30-sec recruiter kit</span>
+            <ArrowRight class="h-4 w-4" aria-hidden="true" />
+          </a>
+          <a href={CONTACT.gmailComposeUrl} target="_blank" rel="noopener noreferrer" class="btn-pill-outline-dark">
+            <Mail class="h-4 w-4" aria-hidden="true" />
+            <span>Open in Gmail</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
