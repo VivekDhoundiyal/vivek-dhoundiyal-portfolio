@@ -10,14 +10,14 @@ const siteKey =
 const formId = `newsletter-form-${Math.random().toString(36).slice(2, 7)}`;
 ---
 
-<div class:list={['bento-card p-6', !compact && 'md:p-8']} data-newsletter-container>
-  <p class="font-mono text-xs uppercase tracking-wider text-accent-text">
+<div class:list={['border-y border-hairline bg-paper p-6', !compact && 'md:p-10']} data-newsletter-container>
+  <p class="text-xs font-semibold uppercase tracking-widest text-cobalt">
     Monthly Sales Note
   </p>
-  <h3 class="mt-2 font-display text-xl font-semibold text-ink">
+  <h3 class="mt-2 font-display text-2xl font-semibold text-ink">
     One practical B2B sales note a month.
   </h3>
-  <p class="mt-1.5 text-sm text-muted">
+  <p class="mt-1.5 text-sm text-graphite">
     Real outbound teardowns, sponsorship structures, and India GTM notes. Zero spam.
   </p>
 
@@ -54,7 +54,7 @@ const formId = `newsletter-form-${Math.random().toString(36).slice(2, 7)}`;
           autocomplete="email"
           spellcheck="false"
           placeholder="you@company.com…"
-          class="min-h-[44px] w-full rounded-xl border border-line bg-paper px-3.5 py-2 text-base text-ink placeholder:text-muted focus:border-accent focus:outline-none"
+          class="min-h-[44px] w-full rounded-full border border-hairline bg-bone px-4 py-2 text-base text-ink placeholder:text-graphite focus:border-cobalt focus:outline-none focus-visible:ring-2 focus-visible:ring-cobalt/35"
         />
       </div>
       <button type="submit" class="btn-primary shrink-0">

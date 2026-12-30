@@ -19,34 +19,37 @@ const breadcrumbSchema = {
   description="Free client-side calculators and planners for B2B outbound pipeline math, India time-zone overlap, and brand sponsorship proposals."
   jsonLd={breadcrumbSchema}
 >
-  <section class="section-pad">
-    <div class="container-editorial max-w-5xl">
-      <p class="font-mono text-xs uppercase tracking-wider text-accent-text">Free Tools</p>
-      <h1 class="mt-3 text-ink">Practical calculators for sales and remote teams.</h1>
-      <p class="mt-4 max-w-2xl text-lg text-muted">
+  <section class="section-pad bg-bone">
+    <div class="container-editorial max-w-6xl">
+      <p class="font-mono text-xs uppercase tracking-[0.2em] text-cobalt">Free Tools</p>
+      <h1 class="section-headline mt-4 text-ink">
+        Practical calculators for <span class="editorial-serif text-cobalt">sales</span> and remote teams.
+      </h1>
+      <p class="mt-6 max-w-2xl text-lg text-graphite">
         Zero logins, zero tracking pixels, zero paywalls. Client-side tools built from daily B2B
         outbound and sponsorship workflows.
       </p>
 
-      <div class="mt-10 grid gap-6 md:grid-cols-3">
+      <div class="mt-12 grid gap-6 md:grid-cols-3">
         {TOOLS_LIST.map((tool, idx) => (
           <a
             href={tool.href}
-            class="bento-card group flex flex-col justify-between p-7 hover:border-accent"
+            data-tilt-card
+            class="bento-card group flex flex-col justify-between p-7 hover:border-cobalt"
           >
             <div>
               <div class="flex items-center justify-between">
-                <span class="font-mono text-xs uppercase tracking-wider text-accent-text">
+                <span class="font-mono text-xs uppercase tracking-wider text-cobalt">
                   {tool.tag}
                 </span>
-                {idx === 0 && <Calculator class="h-5 w-5 text-muted" aria-hidden="true" />}
-                {idx === 1 && <Clock class="h-5 w-5 text-muted" aria-hidden="true" />}
-                {idx === 2 && <FileSpreadsheet class="h-5 w-5 text-muted" aria-hidden="true" />}
+                {idx === 0 && <Calculator class="h-5 w-5 text-graphite" aria-hidden="true" />}
+                {idx === 1 && <Clock class="h-5 w-5 text-graphite" aria-hidden="true" />}
+                {idx === 2 && <FileSpreadsheet class="h-5 w-5 text-graphite" aria-hidden="true" />}
               </div>
-              <h2 class="mt-4 font-display text-xl font-bold text-ink">{tool.title}</h2>
-              <p class="mt-2 text-sm text-muted">{tool.description}</p>
+              <h2 class="mt-4 font-display text-2xl font-semibold text-ink">{tool.title}</h2>
+              <p class="mt-2 text-sm text-graphite">{tool.description}</p>
             </div>
-            <span class="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-ink">
+            <span class="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-ink group-hover:text-cobalt transition-colors">
               <span>Launch tool</span>
               <ArrowRight class="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
             </span>
@@ -55,25 +58,25 @@ const breadcrumbSchema = {
       </div>
 
       <!-- 8 IST Time-Zone Overlap Quick Pages -->
-      <div class="mt-14 border-t border-line pt-10">
-        <p class="font-mono text-xs uppercase tracking-wider text-muted">
+      <div class="mt-16 border-t border-hairline pt-12">
+        <p class="font-mono text-xs uppercase tracking-[0.2em] text-graphite">
           IST Time-Zone Overlap Guides
         </p>
-        <h2 class="mt-2 font-display text-2xl font-bold text-ink">
+        <h2 class="mt-3 font-display text-3xl font-semibold text-ink">
           Working-hour guides between Delhi (IST) and 8 global hubs
         </h2>
-        <div class="mt-6 grid gap-3 sm:grid-cols-2 md:grid-cols-4">
+        <div class="mt-8 border-t border-hairline divide-y divide-hairline sm:grid sm:grid-cols-2 sm:divide-y-0 md:grid-cols-4">
           {TZ_CONVERSION_PAGES.map((tz) => (
             <a
               href={`/${tz.slug}/`}
-              class="bento-card flex flex-col justify-between p-4 hover:border-accent"
+              class="group flex flex-col justify-between border-b border-hairline p-5 sm:border-r transition-colors hover:bg-paper"
             >
               <div>
-                <p class="font-mono text-xs text-accent-text">IST ↔ {tz.targetCode}</p>
-                <p class="mt-1 font-display text-base font-bold text-ink">{tz.cityLabel}</p>
-                <p class="text-xs text-muted">{tz.targetName}</p>
+                <p class="font-mono text-xs text-cobalt">IST ↔ {tz.targetCode}</p>
+                <p class="mt-1.5 font-display text-lg font-semibold text-ink group-hover:text-cobalt transition-colors">{tz.cityLabel}</p>
+                <p class="text-xs text-graphite">{tz.targetName}</p>
               </div>
-              <span class="mt-3 font-mono text-xs text-ink">View table →</span>
+              <span class="mt-4 font-mono text-xs text-ink group-hover:translate-x-1 transition-transform">View table →</span>
             </a>
           ))}
         </div>

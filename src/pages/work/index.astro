@@ -20,39 +20,48 @@ const breadcrumbSchema = {
   description="Selected commercial case studies across SuperSurge, KreedOn, CollegeDunia, and three founded ventures."
   jsonLd={breadcrumbSchema}
 >
-  <section class="section-pad">
-    <div class="container-editorial max-w-5xl">
-      <p class="font-mono text-xs uppercase tracking-wider text-accent-text">Selected work</p>
-      <h1 class="mt-3 text-ink">Deals closed and businesses built.</h1>
-      <p class="mt-4 max-w-2xl text-lg text-muted">
-        Four case studies covering creator sponsorships, sports media sales, enterprise education
-        sales, and B2B distribution from scratch.
-      </p>
+  <section class="section-pad bg-bone">
+    <div class="container-editorial max-w-6xl">
+      <div class="border-b border-hairline pb-10">
+        <p class="text-xs font-semibold uppercase tracking-widest text-cobalt">Selected work</p>
+        <h1 class="mt-4 section-headline text-ink">
+          Deals closed and businesses <span class="font-serif-italic text-cobalt">built.</span>
+        </h1>
+        <p class="mt-5 max-w-2xl text-lg text-graphite">
+          Four case studies covering creator sponsorships, sports media sales, enterprise education
+          sales, and B2B distribution from scratch.
+        </p>
+      </div>
 
-      <div class="mt-10 grid gap-6 md:grid-cols-2">
-        {WORK_CASES.map((item) => {
+      <div class="divide-y divide-hairline border-b border-hairline">
+        {WORK_CASES.map((item, idx) => {
           const pending = resolveValue(item.pendingMetricMarker);
           return (
-            <article class="bento-card flex flex-col justify-between p-7">
-              <div>
-                <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-muted">
-                  <span>{item.sector}</span>
-                  <span class="tabular-nums">{item.period}</span>
-                </div>
-                <h2 class="mt-3 font-display text-2xl font-bold text-ink">{item.company}</h2>
-                <p class="mt-1 text-sm font-medium text-accent-text">{item.role}</p>
-                <p class="mt-3 text-sm text-muted">{item.summary}</p>
+            <article data-cursor="view" class="py-10 md:py-12 grid items-baseline gap-6 md:grid-cols-12">
+              <div class="md:col-span-2">
+                <span class="font-display text-4xl font-semibold text-cobalt tabular-nums">
+                  {String(idx + 1).padStart(2, '0')}
+                </span>
               </div>
-
-              <div class="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-4">
-                <div class="text-sm font-medium text-ink">
+              <div class="md:col-span-6">
+                <p class="font-mono text-xs text-graphite">
+                  {item.sector} · {item.period}
+                </p>
+                <h2 class="mt-2 font-display text-3xl font-semibold text-ink md:text-4xl">{item.company}</h2>
+                <p class="mt-1 text-base font-medium text-cobalt">{item.role}</p>
+                <p class="mt-3 text-base text-graphite">{item.summary}</p>
+              </div>
+              <div class="md:col-span-4 md:text-right flex flex-col justify-between gap-4">
+                <div class="text-sm font-semibold text-ink">
                   <span>{item.proofMetric}</span>
                   {pending && <span class="dev-marker ml-2">{pending}</span>}
                 </div>
-                <a href={`/work/${item.slug}/`} class="editorial-link text-sm font-semibold">
-                  <span>Read case</span>
-                  <ArrowRight class="h-4 w-4" aria-hidden="true" />
-                </a>
+                <div>
+                  <a href={`/work/${item.slug}/`} class="editorial-link text-base font-semibold text-ink hover:text-cobalt">
+                    <span>Read case</span>
+                    <ArrowRight class="h-4 w-4" aria-hidden="true" />
+                  </a>
+                </div>
               </div>
             </article>
           );
@@ -60,9 +69,9 @@ const breadcrumbSchema = {
       </div>
 
       <!-- Archive note (paused experiments) -->
-      <div class="mt-14 border-t border-line pt-8">
-        <p class="font-mono text-xs uppercase tracking-wider text-muted">Archive</p>
-        <p class="mt-2 text-sm text-muted">
+      <div class="mt-12 pt-4">
+        <p class="text-xs font-semibold uppercase tracking-widest text-graphite">Archive</p>
+        <p class="mt-2 text-sm text-graphite">
           Earlier side projects:{' '}
           {ARCHIVED_PROJECTS.map((proj, idx) => (
             <span>

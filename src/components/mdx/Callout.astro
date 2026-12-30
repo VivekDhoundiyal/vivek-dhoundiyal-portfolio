@@ -11,23 +11,23 @@ const { title, variant = 'note' } = Astro.props;
 
 <aside
   class:list={[
-    'my-7 rounded-2xl border p-5 md:p-6',
+    'my-7 border-l-2 p-5 md:p-6 bg-paper border-y border-r border-hairline',
     variant === 'tip'
-      ? 'border-accent/40 bg-accent-soft/60'
+      ? 'border-l-cobalt'
       : variant === 'warning'
-        ? 'border-accent bg-surface'
-        : 'border-line bg-surface',
+        ? 'border-l-ink'
+        : 'border-l-cobalt/60',
   ]}
 >
   <div class="flex items-start gap-3">
-    <span class="mt-0.5 shrink-0 text-accent-text">
+    <span class="mt-0.5 shrink-0 text-cobalt">
       {variant === 'tip' && <Lightbulb class="h-5 w-5" aria-hidden="true" />}
       {variant === 'warning' && <TriangleAlert class="h-5 w-5" aria-hidden="true" />}
       {variant === 'note' && <Info class="h-5 w-5" aria-hidden="true" />}
     </span>
     <div class="min-w-0 flex-1">
-      {title && <p class="font-display text-base font-bold text-ink">{title}</p>}
-      <div class="mt-1 text-sm leading-relaxed text-muted [&>p]:m-0">
+      {title && <p class="font-display text-base font-semibold text-ink">{title}</p>}
+      <div class="mt-1 text-sm leading-relaxed text-graphite [&>p]:m-0">
         <slot />
       </div>
     </div>

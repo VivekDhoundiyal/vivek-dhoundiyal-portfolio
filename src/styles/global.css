@@ -404,6 +404,10 @@ html.preloader-skip #site-preloader {
   animation-play-state: paused;
 }
 
+html:not(.js) [data-exp-panel] {
+  display: block !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .marquee-track {
     animation: none;
@@ -504,6 +508,10 @@ html.preloader-skip #site-preloader {
   border: 1px solid var(--hairline);
   border-radius: 0.375rem;
   padding: 0.1rem 0.35rem;
+}
+
+html:not(.js) [data-exp-panel] {
+  display: block !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

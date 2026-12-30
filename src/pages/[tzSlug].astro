@@ -51,55 +51,55 @@ const breadcrumbSchema = {
   ogImage="/og/tool-time-zone-overlap.png"
   jsonLd={[webAppSchema, breadcrumbSchema]}
 >
-  <section class="section-pad">
+  <section class="section-pad bg-bone">
     <div class="container-editorial max-w-4xl">
-      <a href="/tools/time-zone-overlap/" class="editorial-link font-mono text-xs uppercase tracking-wider text-muted">
+      <a href="/tools/time-zone-overlap/" class="editorial-link text-xs font-semibold uppercase tracking-widest text-graphite">
         <ArrowLeft class="h-3.5 w-3.5" aria-hidden="true" />
         <span>All time zones</span>
       </a>
 
-      <p class="mt-6 font-mono text-xs uppercase tracking-wider text-accent-text">
+      <p class="mt-6 font-mono text-xs uppercase tracking-wider text-cobalt">
         IST ↔ {tz.targetCode}
       </p>
-      <h1 class="mt-2 text-ink">Delhi (IST) to {tz.cityLabel} ({tz.targetName})</h1>
-      <p class="mt-4 text-lg text-muted">{tz.bestSlotsSummary}</p>
+      <h1 class="mt-2 section-headline text-ink">Delhi (IST) to {tz.cityLabel} ({tz.targetName})</h1>
+      <p class="mt-4 text-lg text-graphite">{tz.bestSlotsSummary}</p>
 
-      <div class="mt-8 bento-card p-6">
+      <div class="mt-8 border-y border-hairline bg-paper p-6">
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <p class="font-display text-lg font-bold text-ink tabular-nums" data-tz-live-pair data-target-tz={tz.targetTimeZone} data-target-city={tz.cityLabel}>
+          <p class="font-display text-xl font-semibold text-ink tabular-nums" data-tz-live-pair data-target-tz={tz.targetTimeZone} data-target-city={tz.cityLabel}>
             {sample.delhiTimeText} in Delhi · {sample.visitorTimeText} in {tz.cityLabel}
           </p>
-          <span class="rounded-full bg-accent-soft px-3 py-1 font-mono text-xs font-medium text-accent-text tabular-nums">
+          <span class="rounded-full bg-cobalt-soft px-3.5 py-1 font-mono text-xs font-medium text-cobalt tabular-nums">
             ~{sample.overlapHours} hrs overlap
           </span>
         </div>
-        <p class="mt-3 text-sm text-muted">{tz.dstNote}</p>
+        <p class="mt-3 text-sm text-graphite">{tz.dstNote}</p>
       </div>
 
       <!-- Hour-by-hour 24h table -->
-      <div class="mt-10 overflow-x-auto rounded-2xl border border-line bg-surface">
+      <div class="mt-10 overflow-x-auto border-y border-hairline bg-paper">
         <table class="w-full min-w-[460px] border-collapse text-left text-xs font-mono tabular-nums">
           <thead>
-            <tr class="border-b border-line bg-paper text-ink">
+            <tr class="border-b border-hairline bg-bone text-ink">
               <th class="px-4 py-3">Delhi (IST)</th>
               <th class="px-4 py-3">{tz.cityLabel} ({tz.targetCode})</th>
               <th class="px-4 py-3">Collaboration Status</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-line">
+          <tbody class="divide-y divide-hairline">
             {sample.slots.map((s) => (
-              <tr class:list={[s.overlap && 'bg-accent-soft/50']}>
+              <tr class:list={[s.overlap && 'bg-cobalt-soft']}>
                 <td class="px-4 py-2.5 text-ink">{formatHourLabel(s.istHour)} IST</td>
-                <td class="px-4 py-2.5 text-muted">{formatHourLabel(s.visitorHour)} {tz.cityLabel}</td>
+                <td class="px-4 py-2.5 text-graphite">{formatHourLabel(s.visitorHour)} {tz.cityLabel}</td>
                 <td class="px-4 py-2.5">
                   {s.overlap ? (
-                    <span class="font-semibold text-accent-text">Live working overlap</span>
+                    <span class="font-semibold text-cobalt">Live working overlap</span>
                   ) : s.vivekActive ? (
-                    <span class="text-muted">Delhi working hours (async prep)</span>
+                    <span class="text-graphite">Delhi working hours (async prep)</span>
                   ) : s.visitorActive ? (
-                    <span class="text-muted">{tz.cityLabel} working hours</span>
+                    <span class="text-graphite">{tz.cityLabel} working hours</span>
                   ) : (
-                    <span class="text-muted/60">Off hours</span>
+                    <span class="text-graphite/60">Off hours</span>
                   )}
                 </td>
               </tr>
@@ -109,24 +109,24 @@ const breadcrumbSchema = {
       </div>
 
       <!-- Unique Copy: Working with an India-based teammate -->
-      <div class="prose-editorial mt-12 border-t border-line pt-10">
+      <div class="prose-editorial mt-12 border-t border-hairline pt-10 max-w-[68ch]">
         <h2>Working with an India-based teammate from {tz.cityLabel}</h2>
         {tz.indiaTeammateNotes.map((note) => (
           <p>{note}</p>
         ))}
       </div>
 
-      <div class="mt-10 bento-card flex flex-wrap items-center justify-between gap-4 p-7">
+      <div class="mt-10 border-y border-hairline bg-paper flex flex-wrap items-center justify-between gap-4 p-7">
         <div>
-          <p class="font-display text-xl font-bold text-ink">
+          <p class="font-display text-xl font-semibold text-ink">
             Looking for a B2B sales or partnerships hire who fits {tz.cityLabel} hours?
           </p>
-          <p class="mt-1 text-sm text-muted">
+          <p class="mt-1 text-sm text-graphite">
             Check my recruiter kit or schedule a quick call directly.
           </p>
         </div>
         <div class="flex flex-wrap gap-3">
-          <a href={SITE.bookingUrl} target="_blank" rel="noopener noreferrer" class="btn-primary">
+          <a href={SITE.bookingUrl} target="_blank" rel="noopener noreferrer" data-magnetic class="btn-primary">
             <Calendar class="h-4 w-4" aria-hidden="true" />
             <span>Book a call</span>
             <ArrowUpRight class="h-4 w-4" aria-hidden="true" />

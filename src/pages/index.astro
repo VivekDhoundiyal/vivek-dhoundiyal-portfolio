@@ -1,11 +1,52 @@
 ---
 import { Picture } from 'astro:assets';
-import { ArrowDown, ArrowRight, ArrowUpRight } from '@lucide/astro';
+import { getCollection } from 'astro:content';
+import {
+  ArrowDown,
+  ArrowRight,
+  ArrowUpRight,
+  Calculator,
+  Clock,
+  FileSpreadsheet,
+  Handshake,
+  Share2,
+  Workflow,
+} from '@lucide/astro';
 
 import vivekCutout from '../assets/vivek-cutout.png';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import TimezoneOverlap from '../components/TimezoneOverlap.astro';
-import { PERSON_SCHEMA, PROOF_STATS, SITE } from '../data/site';
+import WorkChapterArt from '../components/WorkChapterArt.astro';
+import WorldMapOverlap from '../components/WorldMapOverlap.astro';
+import NewsletterForm from '../components/NewsletterForm.astro';
+import { PILLARS } from '../data/pillars';
+import { WORK_CASES } from '../data/work';
+import {
+  EXPERIENCE_TIMELINE,
+  PERSON_SCHEMA,
+  PROOF_STATS,
+  REMOTE_TOOLS,
+  SITE,
+  TOOLS_LIST,
+  WHAT_I_DO,
+} from '../data/site';
+import { resolveValue } from '../lib/markers';
+
+const allPosts = await getCollection('blog', ({ data }) => !data.draft);
+const sortedPosts = allPosts.sort(
+  (a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime()
+);
+const featuredPost = sortedPosts.find((p) => p.data.featured) ?? sortedPosts[0];
+const otherPosts = sortedPosts.filter((p) => p.id !== featuredPost?.id);
+
+const expResultsByCompany: Record<string, string> = {
+  SuperSurge: '9M+ subscriber channel sponsorships',
+  KreedOn: '20+ sponsorship engagements closed',
+  'CollegeDunia Web Pvt. Ltd.': 'Full-cycle VP & CXO closures',
+  'Fixins · Dark Kitchen · SettleMyCar': '100+ retailers · 50+ garages · 1,000+ orders',
+};
+
+const remoteSetupLine = resolveValue(SITE.remoteSetup);
 
 const webSiteSchema = {
   '@context': 'https://schema.org',
@@ -42,13 +83,13 @@ const manifestoAfter = ', for teams anywhere in the world.'.split(' ');
         <p class="text-sm font-semibold uppercase tracking-[0.12em] text-ink" data-hero-reveal>
           B2B Sales &amp; Partnerships
         </p>
-        <p class="font-mono text-xs text-graphite" data-hero-reveal>
-          Issue 01 · Delhi / Remote
+        <p class="text-xs font-medium uppercase tracking-widest text-graphite" data-hero-reveal>
+          Delhi · Remote Worldwide
         </p>
       </div>
     </div>
 
-    <!-- Centerpiece: Giant Masthead + Overlapping Transparent Cutout (sits flush on bottom hairline) -->
+    <!-- Giant Masthead + Overlapping Cutout -->
     <div class="container-editorial relative mt-auto flex flex-col items-center justify-end pt-6 md:pt-8">
       <div class="relative w-full select-none">
         <h1 class="sr-only">
@@ -74,7 +115,6 @@ const manifestoAfter = ', for teams anywhere in the world.'.split(' ');
           </div>
         </div>
 
-        <!-- Overlapping Foreground Cutout anchored flush to bottom rule -->
         <div
           class="pointer-events-none relative z-10 mx-auto -mt-24 w-[74vw] max-w-[320px] sm:-mt-32 sm:max-w-[380px] md:absolute md:inset-x-0 md:bottom-0 md:mt-0 md:w-[clamp(280px,30vw,420px)] md:max-w-none"
         >
@@ -94,7 +134,7 @@ const manifestoAfter = ', for teams anywhere in the world.'.split(' ');
       </div>
     </div>
 
-    <!-- Hero Bottom Row: Pill, 1-line sub, CTA, Scroll -->
+    <!-- Bottom Strip -->
     <div class="container-editorial relative z-20">
       <div class="grid items-end gap-6 border-t border-hairline pt-6 lg:grid-cols-12">
         <div class="lg:col-span-7 space-y-3" data-hero-reveal>
@@ -124,7 +164,7 @@ const manifestoAfter = ', for teams anywhere in the world.'.split(' ');
 
           <a
             href="#manifesto"
-            class="inline-flex min-h-[44px] items-center gap-1.5 font-mono text-xs uppercase tracking-widest text-graphite hover:text-cobalt"
+            class="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-graphite hover:text-cobalt"
           >
             <span>Scroll</span>
             <ArrowDown class="h-3.5 w-3.5" aria-hidden="true" />
@@ -134,13 +174,13 @@ const manifestoAfter = ', for teams anywhere in the world.'.split(' ');
     </div>
   </section>
 
-  <!-- 2. MANIFESTO (Scroll Word Fill) -->
+  <!-- 2. MANIFESTO -->
   <section id="manifesto" data-manifesto-stage class="section-pad border-t border-hairline bg-bone">
     <div class="container-editorial">
       <div class="grid gap-8 lg:grid-cols-12">
         <div class="lg:col-span-3">
-          <p class="font-mono text-xs uppercase tracking-widest text-graphite">
-            01 / Thesis
+          <p class="text-xs font-semibold uppercase tracking-widest text-graphite">
+            01 · Thesis
           </p>
         </div>
         <div class="lg:col-span-9">
@@ -158,7 +198,7 @@ const manifestoAfter = ', for teams anywhere in the world.'.split(' ');
     </div>
   </section>
 
-  <!-- 3. NUMBERS (Dark Ink Rhythm Section) -->
+  <!-- 3. NUMBERS (Dark Ink Section) -->
   <section id="numbers" class="section-pad bg-[#0A0A0A] text-[#EFEDE8]">
     <div class="container-editorial">
       <div class="flex flex-wrap items-baseline justify-between gap-4 pb-10 border-b border-white/15">
@@ -166,7 +206,7 @@ const manifestoAfter = ', for teams anywhere in the world.'.split(' ');
           Track record in plain figures
         </h2>
         <p class="font-mono text-xs uppercase tracking-widest text-[#A3A3A0]">
-          Verified facts · 2017–Present
+          Verified · 2017–Present
         </p>
       </div>
 
@@ -183,7 +223,7 @@ const manifestoAfter = ', for teams anywhere in the world.'.split(' ');
                   {stat.value}{stat.suffix}
                 </p>
               </div>
-              <div class="md:col-span-7 md:flex md:items-center md:justify-between">
+              <div class="md:col-span-7">
                 <p class="text-xl text-[#A3A3A0] transition-colors duration-200 group-hover:text-[#EFEDE8] md:text-2xl">
                   {stat.label}
                 </p>
@@ -199,11 +239,435 @@ const manifestoAfter = ', for teams anywhere in the world.'.split(' ');
     </div>
   </section>
 
+  <!-- 4. SELECTED WORK (Desktop pinned horizontal scroll · Mobile stack) -->
+  <section id="work" class="border-t border-hairline bg-bone">
+    <div class="container-editorial pt-20 pb-8 md:pt-24">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-widest text-graphite">
+            02 · Selected work
+          </p>
+          <h2 class="mt-3 section-headline text-ink">
+            Four <span class="font-serif-italic text-cobalt">chapters</span> of revenue built.
+          </h2>
+        </div>
+        <a href="/work/" class="editorial-link text-sm font-semibold text-ink">
+          <span>All case studies</span>
+          <ArrowRight class="h-4 w-4" aria-hidden="true" />
+        </a>
+      </div>
+    </div>
+
+    <div data-work-horizontal class="overflow-hidden border-t border-hairline">
+      <div
+        data-work-track
+        class="flex flex-col lg:flex-row lg:w-[400vw]"
+      >
+        {WORK_CASES.map((item, idx) => {
+          const pending = resolveValue(item.pendingMetricMarker);
+          return (
+            <article
+              data-cursor="view"
+              class="w-full lg:w-screen lg:min-h-[78vh] shrink-0 border-b lg:border-b-0 lg:border-r border-hairline bg-bone flex items-center py-14 md:py-20"
+            >
+              <div class="container-editorial w-full">
+                <div class="grid items-center gap-10 lg:grid-cols-12">
+                  <div class="lg:col-span-7">
+                    <div class="flex flex-wrap items-baseline gap-4">
+                      <span class="font-display text-5xl font-semibold text-cobalt md:text-7xl tabular-nums">
+                        {String(idx + 1).padStart(2, '0')}
+                      </span>
+                      <span class="font-mono text-xs uppercase tracking-wider text-graphite">
+                        {item.role} · {item.period}
+                      </span>
+                    </div>
+
+                    <h3 class="mt-4 font-display text-4xl font-semibold tracking-tight text-ink sm:text-6xl md:text-7xl">
+                      {item.company}
+                    </h3>
+
+                    <p class="mt-4 max-w-xl text-lg text-graphite">
+                      {item.summary}
+                    </p>
+
+                    <div class="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-hairline pt-6 max-w-xl">
+                      <p class="text-base font-semibold text-ink">
+                        {item.proofMetric}
+                        {pending && <span class="dev-marker ml-2">{pending}</span>}
+                      </p>
+                      <a
+                        href={`/work/${item.slug}/`}
+                        class="editorial-link text-base font-semibold text-cobalt"
+                      >
+                        <span>Read case</span>
+                        <ArrowRight class="h-4 w-4" aria-hidden="true" />
+                      </a>
+                    </div>
+                  </div>
+
+                  <div class="lg:col-span-5">
+                    <div class="max-w-md mx-auto lg:ml-auto border border-hairline bg-paper p-6 md:p-8 rounded-2xl">
+                      <WorkChapterArt slug={item.slug} />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. WHAT I DO (Sticky Stacking Panels) -->
+  <section id="what-i-do" class="section-pad border-t border-hairline bg-paper">
+    <div class="container-editorial">
+      <div class="max-w-3xl pb-12">
+        <p class="text-xs font-semibold uppercase tracking-widest text-graphite">
+          03 · Capabilities
+        </p>
+        <h2 class="mt-3 section-headline text-ink">
+          What teams hire me to <span class="font-serif-italic text-cobalt">own.</span>
+        </h2>
+      </div>
+
+      <div class="space-y-8 md:space-y-12">
+        {WHAT_I_DO.map((item, idx) => {
+          const isDarkPanel = idx === 2;
+          return (
+            <article
+              data-stack-panel
+              class:list={[
+                'md:sticky md:top-24 border border-hairline p-8 md:p-14 transition-transform origin-top',
+                idx === 0 && 'bg-bone text-ink',
+                idx === 1 && 'bg-paper text-ink',
+                isDarkPanel && 'bg-[#0A0A0A] text-[#EFEDE8] border-white/15',
+              ]}
+            >
+              <div class="grid items-start gap-8 lg:grid-cols-12">
+                <div class="lg:col-span-3 flex items-center gap-4">
+                  <span class:list={['font-display text-5xl font-semibold tabular-nums', isDarkPanel ? 'text-[#7C8CFF]' : 'text-cobalt']}>
+                    0{idx + 1}
+                  </span>
+                  <span class:list={['inline-flex h-11 w-11 items-center justify-center rounded-full border', isDarkPanel ? 'border-white/20 text-[#EFEDE8]' : 'border-hairline text-ink']}>
+                    {item.icon === 'handshake' && <Handshake class="h-5 w-5" aria-hidden="true" />}
+                    {item.icon === 'share2' && <Share2 class="h-5 w-5" aria-hidden="true" />}
+                    {item.icon === 'workflow' && <Workflow class="h-5 w-5" aria-hidden="true" />}
+                  </span>
+                </div>
+
+                <div class="lg:col-span-9">
+                  <h3 class:list={['font-display text-3xl font-semibold tracking-tight md:text-5xl', isDarkPanel ? 'text-[#EFEDE8]' : 'text-ink']}>
+                    {item.title}
+                  </h3>
+                  <p class:list={['mt-4 max-w-2xl text-lg', isDarkPanel ? 'text-[#A3A3A0]' : 'text-graphite']}>
+                    {item.description}
+                  </p>
+                  <p class:list={['mt-8 border-t pt-4 text-sm font-medium', isDarkPanel ? 'border-white/15 text-[#EFEDE8]' : 'border-hairline text-ink']}>
+                    {item.proof}
+                  </p>
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. REMOTE-READY (Dotted World Map + 5 Live Clocks) -->
+  <section id="remote" class="section-pad border-t border-hairline bg-bone">
+    <div class="container-editorial">
+      <div class="grid items-end gap-6 pb-10 lg:grid-cols-12">
+        <div class="lg:col-span-7">
+          <p class="text-xs font-semibold uppercase tracking-widest text-graphite">
+            04 · Remote Readiness
+          </p>
+          <h2 class="mt-3 section-headline text-ink">
+            Based in Delhi, <span class="font-serif-italic text-cobalt">synced</span> globally.
+          </h2>
+        </div>
+        <div class="lg:col-span-5 space-y-2 text-base text-graphite">
+          <p>
+            Full-day overlap across Europe and APAC, and daily morning overlap with US teams.
+            Available via Employer of Record (Deel, Remote, Multiplier), contractor, or direct hire.
+          </p>
+          {remoteSetupLine && (
+            <p class="text-sm font-medium text-ink">{remoteSetupLine}</p>
+          )}
+        </div>
+      </div>
+
+      <WorldMapOverlap />
+
+      <div class="mt-8 flex flex-wrap items-center justify-between gap-4">
+        <p class="text-sm text-graphite">
+          Daily stack:{' '}
+          <span class="text-ink font-medium">{REMOTE_TOOLS.join(' · ')}</span>
+        </p>
+        <a href="/tools/time-zone-overlap/" class="editorial-link text-sm font-semibold text-cobalt">
+          <span>Open full IST overlap planner</span>
+          <ArrowRight class="h-4 w-4" aria-hidden="true" />
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. EXPERIENCE (Expandable Rows + Hover Result Tag) -->
+  <section id="experience" class="section-pad border-t border-hairline bg-paper">
+    <div class="container-editorial">
+      <div class="flex flex-wrap items-end justify-between gap-4 pb-10 border-b border-hairline">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-widest text-graphite">
+            05 · Experience
+          </p>
+          <h2 class="mt-3 section-headline text-ink">Career ledger.</h2>
+        </div>
+        <a href="/about/" class="editorial-link text-sm font-semibold text-ink">
+          <span>Full timeline &amp; credentials</span>
+          <ArrowRight class="h-4 w-4" aria-hidden="true" />
+        </a>
+      </div>
+
+      <div class="divide-y divide-hairline">
+        {EXPERIENCE_TIMELINE.map((entry, idx) => {
+          const panelId = `exp-panel-${idx}`;
+          const hoverResult = expResultsByCompany[entry.company] || entry.type;
+          return (
+            <div data-exp-row data-exp-result={hoverResult} class="group">
+              <button
+                type="button"
+                data-exp-toggle
+                aria-expanded="false"
+                aria-controls={panelId}
+                class="w-full py-6 md:py-8 text-left cursor-pointer focus-visible:outline-none"
+              >
+                <div class="grid items-baseline gap-3 md:grid-cols-12 transition-transform duration-200 md:group-hover:translate-x-3">
+                  <div class="md:col-span-3">
+                    <span class="font-mono text-xs text-graphite tabular-nums">{entry.period}</span>
+                  </div>
+                  <div class="md:col-span-5">
+                    <h3 class="font-display text-2xl font-semibold text-ink md:text-3xl">
+                      {entry.role}
+                    </h3>
+                  </div>
+                  <div class="md:col-span-4 flex items-center justify-between gap-4">
+                    <span class="text-base font-medium text-cobalt">{entry.company}</span>
+                    <span
+                      data-exp-sign
+                      aria-hidden="true"
+                      class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-hairline font-mono text-base text-ink group-hover:border-cobalt group-hover:text-cobalt"
+                    >
+                      +
+                    </span>
+                  </div>
+                </div>
+              </button>
+
+              <div id={panelId} data-exp-panel class="hidden pb-8">
+                <div class="md:grid md:grid-cols-12">
+                  <div class="md:col-start-4 md:col-span-9 space-y-3 border-t border-hairline pt-5">
+                    <ul class="space-y-2 text-base text-graphite">
+                      {entry.bullets.map((b) => (
+                        <li class="flex items-start gap-2.5">
+                          <span class="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-cobalt" aria-hidden="true" />
+                          <span>{b}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <a href={entry.caseHref} class="editorial-link text-sm font-semibold text-ink pt-1">
+                      <span>Read case study</span>
+                      <ArrowRight class="h-4 w-4" aria-hidden="true" />
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+
+    <!-- Desktop floating result tag following cursor -->
+    <div
+      id="exp-floating-tag"
+      aria-hidden="true"
+      class="pointer-events-none fixed top-0 left-0 z-50 hidden rounded-full bg-ink px-4 py-1.5 font-mono text-xs font-medium text-bone shadow-lg"
+    ></div>
+  </section>
+
+  <!-- 8. WRITING (Editorial Rows + Floating OG Preview on Hover) -->
+  <section id="writing" class="section-pad border-t border-hairline bg-bone">
+    <div class="container-editorial">
+      <div class="flex flex-wrap items-end justify-between gap-4 pb-10 border-b border-hairline">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-widest text-graphite">
+            06 · Writing
+          </p>
+          <h2 class="mt-3 section-headline text-ink">
+            Playbooks &amp; <span class="font-serif-italic text-cobalt">field</span> notes.
+          </h2>
+        </div>
+        <a href="/blog/" class="editorial-link text-sm font-semibold text-ink">
+          <span>Browse all writing</span>
+          <ArrowRight class="h-4 w-4" aria-hidden="true" />
+        </a>
+      </div>
+
+      {featuredPost && (
+        <a
+          href={`/blog/${featuredPost.id}/`}
+          data-writing-row
+          data-cursor="view"
+          data-og-src={`/og/blog/${featuredPost.id}.png`}
+          class="group block border-b border-hairline py-10 md:py-14 transition-colors hover:bg-paper/60"
+        >
+          <div class="grid items-baseline gap-4 md:grid-cols-12">
+            <div class="md:col-span-2">
+              <span class="rounded-full bg-cobalt-soft px-3 py-1 text-xs font-semibold text-cobalt">
+                Featured
+              </span>
+            </div>
+            <div class="md:col-span-7">
+              <h3 class="font-display text-3xl font-semibold tracking-tight text-ink group-hover:text-cobalt md:text-5xl">
+                {featuredPost.data.title}
+              </h3>
+              <p class="mt-3 text-base text-graphite">{featuredPost.data.description}</p>
+            </div>
+            <div class="md:col-span-3 md:text-right">
+              <p class="font-mono text-xs text-graphite">
+                {PILLARS[featuredPost.data.pillar].shortLabel}
+                {featuredPost.data.readingTime ? ` · ${featuredPost.data.readingTime}` : ''}
+              </p>
+            </div>
+          </div>
+        </a>
+      )}
+
+      <div class="divide-y divide-hairline">
+        {otherPosts.map((post, idx) => (
+          <a
+            href={`/blog/${post.id}/`}
+            data-writing-row
+            data-cursor="view"
+            data-og-src={`/og/blog/${post.id}.png`}
+            class="group grid items-baseline gap-3 py-6 md:grid-cols-12 md:py-7 transition-transform duration-200 hover:translate-x-2"
+          >
+            <div class="md:col-span-2 font-display text-xl font-semibold text-graphite tabular-nums">
+              {String(idx + 2).padStart(2, '0')}
+            </div>
+            <div class="md:col-span-6">
+              <h3 class="font-display text-xl font-semibold text-ink group-hover:text-cobalt md:text-2xl">
+                {post.data.title}
+              </h3>
+            </div>
+            <div class="md:col-span-2 text-sm text-graphite">
+              {PILLARS[post.data.pillar].shortLabel}
+            </div>
+            <div class="md:col-span-2 flex items-center justify-between md:justify-end gap-3 font-mono text-xs text-graphite">
+              <span>{post.data.readingTime || '8 min read'}</span>
+              <ArrowRight class="h-4 w-4 text-ink group-hover:text-cobalt" aria-hidden="true" />
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. FREE TOOLS (ONLY card section on homepage, subtle tilt-on-hover) -->
+  <section id="tools" class="section-pad border-t border-hairline bg-paper">
+    <div class="container-editorial">
+      <div class="flex flex-wrap items-end justify-between gap-4 pb-10">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-widest text-graphite">
+            07 · Free Tools
+          </p>
+          <h2 class="mt-3 section-headline text-ink">
+            Practical <span class="font-serif-italic text-cobalt">utilities</span> for sales teams.
+          </h2>
+        </div>
+        <a href="/tools/" class="editorial-link text-sm font-semibold text-ink">
+          <span>All tools &amp; IST tables</span>
+          <ArrowRight class="h-4 w-4" aria-hidden="true" />
+        </a>
+      </div>
+
+      <div class="grid gap-6 md:grid-cols-3">
+        {TOOLS_LIST.map((tool, idx) => (
+          <a
+            href={tool.href}
+            data-tilt-card
+            class="bento-card group flex flex-col justify-between p-8 hover:border-cobalt will-change-transform"
+          >
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-cobalt">
+                  {tool.tag}
+                </span>
+                {idx === 0 && <Calculator class="h-5 w-5 text-graphite group-hover:text-cobalt" aria-hidden="true" />}
+                {idx === 1 && <Clock class="h-5 w-5 text-graphite group-hover:text-cobalt" aria-hidden="true" />}
+                {idx === 2 && <FileSpreadsheet class="h-5 w-5 text-graphite group-hover:text-cobalt" aria-hidden="true" />}
+              </div>
+              <h3 class="mt-5 font-display text-2xl font-semibold text-ink">{tool.title}</h3>
+              <p class="mt-3 text-sm text-graphite">{tool.description}</p>
+            </div>
+            <span class="mt-8 inline-flex items-center gap-1.5 text-sm font-semibold text-ink group-hover:text-cobalt">
+              <span>Launch tool</span>
+              <ArrowRight class="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+            </span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- NEWSLETTER ROW (keeps Turnstile + D1 subscription active cleanly) -->
+  <section aria-label="Monthly B2B sales newsletter" class="border-t border-hairline bg-bone py-14 md:py-16">
+    <div class="container-editorial max-w-4xl">
+      <NewsletterForm sourcePage="/" />
+    </div>
+  </section>
+
   <script>
     import { initEditorialHero, cleanupEditorialHero } from '../scripts/editorial-hero';
 
-    initEditorialHero();
-    document.addEventListener('astro:before-swap', cleanupEditorialHero);
-    document.addEventListener('astro:page-load', initEditorialHero);
+    let sectionsModule: typeof import('../scripts/editorial-sections') | null = null;
+    let sectionsObserver: IntersectionObserver | null = null;
+
+    async function loadSections() {
+      if (!sectionsModule) {
+        sectionsModule = await import('../scripts/editorial-sections');
+      }
+      sectionsModule.initEditorialSections();
+    }
+
+    function setupHome() {
+      initEditorialHero();
+
+      const triggerTarget = document.querySelector('[data-work-horizontal]') || document.getElementById('remote');
+      if (triggerTarget && 'IntersectionObserver' in window && !sectionsModule) {
+        sectionsObserver?.disconnect();
+        sectionsObserver = new IntersectionObserver(
+          (entries) => {
+            if (entries.some((e) => e.isIntersecting)) {
+              sectionsObserver?.disconnect();
+              loadSections();
+            }
+          },
+          { rootMargin: '450px 0px' }
+        );
+        sectionsObserver.observe(triggerTarget);
+      } else {
+        loadSections();
+      }
+    }
+
+    setupHome();
+    document.addEventListener('astro:before-swap', () => {
+      cleanupEditorialHero();
+      sectionsObserver?.disconnect();
+      sectionsModule?.cleanupEditorialSections();
+    });
+    document.addEventListener('astro:page-load', setupHome);
   </script>
 </BaseLayout>

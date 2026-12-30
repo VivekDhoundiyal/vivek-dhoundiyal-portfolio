@@ -36,14 +36,16 @@ This skill overrides all other skills when working on `vivekdhoundiyal.online`.
 ## 3. Voice and Design System
 - **Voice:** Plain, confident English; short sentences; verb first; every claim paired with proof (number, company, or link).
 - **Banned words:** `leverage`, `synergy`, `compounding`, `velocity`, `unlock`, `ecosystem`, `world-class`, `cutting-edge`, `high-conviction`, `zero-bloat`, `seamless`.
-- **Visual direction:** "Editorial operator": warm paper, deep ink, one saffron accent (quiet nod to India). Premium, calm, confident. No corporate blue, no purple/pink AI gradients, no glassmorphism, no cartoon avatars, no emoji icons (Lucide SVG only).
+- **Visual direction:** "Magazine cover" editorial: bold, confident, light/dark (`#EFEDE8` bone ↔ `#0A0A0A` ink) rhythm, generous whitespace, asymmetric 12-column grid, full-width hairline rows and big numbers rather than boxed cards (cards reserved for the 3-tool grid). No orange/saffron, no glassmorphism, no cartoon avatars, no emoji icons (Lucide SVG only).
 - **Tokens (CSS variables; Tailwind v4 theme):**
-  - Light: `--paper: #F7F5F0`, `--surface: #FFFFFF`, `--ink: #14161A`, `--muted: #4A4F57`, `--line: #E6E1D8`, `--accent: #E8590C` (fills, highlights, focus, charts), `--accent-text: #B8460A` (links/text), `--success: #0F766E` (availability dot).
-  - Dark: `--paper: #0E0F12`, `--surface: #16181D`, `--ink: #EDEAE4`, `--muted: #A3A39E`, `--line: #26282E`, `--accent: #FF7A2F`, `--accent-text: #FF9A5C`.
-  - Primary button = ink background + paper text; accent used for highlights and underline animations. Verify EVERY text/background pair is >= 4.5:1 in both themes.
-- **Typography (self-hosted Fontsource, zero Google Fonts requests):**
-  - Display (600–800): `Bricolage Grotesque` (preload only this font)
-  - Body: `Geist` (`17px`, line-height `1.65`)
-  - Mono (labels, numbers, times): `Geist Mono`
-  - H1: `clamp(2.6rem, 6vw, 5rem)`, headings `letter-spacing: -0.03em`, `font-variant-numeric: tabular-nums` for stats.
-- **Layout:** 12-column grid, max width `1200px`, section padding `120px` desktop / `72px` mobile, bento cards with `rounded-2xl`, `1px` `--line` border, very soft shadow, subtle inline SVG noise grain texture at 3% opacity.
+  - Light (default): `--bone: #EFEDE8`, `--paper: #F7F6F2`, `--ink: #0A0A0A`, `--graphite: #5C5C5C`, `--hairline: #D9D6CF`, `--cobalt: #1F3BFF`, `--cobalt-soft: #E8ECFF`, `--success: #0F766E`.
+  - Dark: `--bone: #0A0A0A`, `--paper: #141416`, `--ink: #EFEDE8`, `--graphite: #A3A39E`, `--hairline: #262629`, `--cobalt: #7C8CFF`.
+  - Ink dark sections (`bg-ink text-bone`) always use `--bone` text and `--cobalt-on-ink: #7C8CFF`. Verify EVERY text/background pair is >= 4.5:1 in both themes.
+- **Typography (100% self-hosted in `public/fonts` + `@fontsource`, zero Google Fonts runtime requests):**
+  - Display (500–700): `Clash Display` (preload 600 weight)
+  - Accent italic (1–2 words in headlines & pull quotes): `Instrument Serif` italic
+  - Body (`18px`, line-height `1.65`): `Satoshi`
+  - Mono (tiny labels/years/times, max 1 use per section): `JetBrains Mono`
+  - Hero masthead `clamp(2.55rem, 12.1vw, 11.4rem)`, section headlines `clamp(2.5rem, 7vw, 7rem)`, headings `letter-spacing: -0.03em`, `font-variant-numeric: tabular-nums` for stats.
+- **Layout:** 12-column grid, max width `1280px`, section padding `120px` desktop / `72px` mobile, hairline dividers, full-width rows, subtle inline SVG film grain overlay at 4% opacity.
+- **Motion & Progressive Visibility:** Lenis smooth scroll synced with GSAP `ScrollTrigger` (`prefers-reduced-motion` disables Lenis, preloader, pinning, scrub). Initial hidden states apply ONLY under `html.js`, paired with a 2s safety reveal fallback (`forceRevealFallback()`) so content is 100% visible with JS disabled or if JS delays. Custom ink cursor (`pointer: fine`), magnetic CTAs, session-first-visit preloader (`<= 1.2s`), and Astro View Transitions curtain wipe.

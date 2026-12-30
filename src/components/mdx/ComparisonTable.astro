@@ -8,27 +8,27 @@ export interface Props {
 const { headers, rows, caption } = Astro.props;
 ---
 
-<div class="my-8 overflow-x-auto rounded-2xl border border-line bg-surface">
+<div class="my-8 overflow-x-auto border-y border-hairline bg-paper">
   <table class="w-full min-w-[480px] border-collapse text-left text-sm">
     {caption && (
-      <caption class="border-b border-line px-5 py-3 text-left font-mono text-xs text-muted">
+      <caption class="border-b border-hairline px-5 py-3 text-left font-mono text-xs text-graphite">
         {caption}
       </caption>
     )}
     <thead>
-      <tr class="border-b border-line bg-paper">
+      <tr class="border-b border-hairline bg-bone">
         {headers.map((h) => (
-          <th scope="col" class="px-4 py-3 font-display text-xs font-bold uppercase tracking-wider text-ink">
+          <th scope="col" class="px-4 py-3 font-mono text-xs font-semibold uppercase tracking-wider text-ink">
             {h}
           </th>
         ))}
       </tr>
     </thead>
-    <tbody class="divide-y divide-line">
+    <tbody class="divide-y divide-hairline">
       {rows.map((row) => (
         <tr>
           {row.map((cell, i) => (
-            <td class:list={['px-4 py-3', i === 0 ? 'font-medium text-ink' : 'text-muted']}>
+            <td class:list={['px-4 py-3', i === 0 ? 'font-medium text-ink' : 'text-graphite']}>
               {cell}
             </td>
           ))}

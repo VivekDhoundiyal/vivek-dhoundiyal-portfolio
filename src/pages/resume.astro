@@ -18,13 +18,13 @@ const breadcrumbSchema = {
   description="B2B sales, business development, and partnerships resume for Vivek Dhoundiyal (8+ years, Delhi, remote-ready). View in HTML or download PDF."
   jsonLd={[PERSON_SCHEMA, breadcrumbSchema]}
 >
-  <section class="section-pad">
+  <section class="section-pad bg-bone">
     <div class="container-editorial max-w-4xl">
-      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-8">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-hairline pb-8">
         <div>
-          <p class="font-mono text-xs uppercase tracking-wider text-accent-text">Resume</p>
-          <h1 class="mt-2 text-4xl font-bold text-ink">{SITE.name}</h1>
-          <p class="mt-2 text-muted">
+          <p class="text-xs font-semibold uppercase tracking-widest text-cobalt">Resume</p>
+          <h1 class="mt-2 section-headline text-ink">{SITE.name}</h1>
+          <p class="mt-2 text-graphite">
             B2B Sales, Business Development &amp; Partnerships · {SITE.location} (Remote-ready)
           </p>
         </div>
@@ -33,6 +33,7 @@ const breadcrumbSchema = {
             href={SITE.resumePdfUrl}
             target="_blank"
             rel="noopener noreferrer"
+            data-magnetic
             class="btn-primary"
           >
             <FileText class="h-4 w-4" aria-hidden="true" />
@@ -50,7 +51,7 @@ const breadcrumbSchema = {
         </div>
       </div>
 
-      <div class="mt-8 grid gap-4 border-b border-line pb-8 text-sm text-muted sm:grid-cols-2">
+      <div class="mt-8 grid gap-4 border-b border-hairline pb-8 text-sm text-graphite sm:grid-cols-2">
         <div>
           <p><strong class="text-ink">Email:</strong> {SITE.email}</p>
           <p><strong class="text-ink">Location:</strong> {SITE.location} ({SITE.timezoneLabel})</p>
@@ -61,20 +62,20 @@ const breadcrumbSchema = {
         </div>
       </div>
 
-      <div class="mt-10 space-y-8">
+      <div class="mt-10 space-y-10">
         <div>
-          <h2 class="font-display text-2xl font-bold text-ink">Experience</h2>
-          <div class="mt-5 space-y-6">
+          <h2 class="font-display text-3xl font-semibold text-ink">Experience</h2>
+          <div class="mt-5 divide-y divide-hairline border-y border-hairline">
             {EXPERIENCE_TIMELINE.map((role) => (
-              <section class="bento-card p-6">
+              <section class="py-6">
                 <div class="flex flex-wrap items-baseline justify-between gap-2">
                   <div>
-                    <h3 class="font-display text-lg font-bold text-ink">{role.role}</h3>
-                    <p class="text-sm font-medium text-accent-text">{role.company}</p>
+                    <h3 class="font-display text-xl font-semibold text-ink">{role.role}</h3>
+                    <p class="text-sm font-medium text-cobalt">{role.company}</p>
                   </div>
-                  <p class="font-mono text-xs text-muted tabular-nums">{role.period}</p>
+                  <p class="font-mono text-xs text-graphite tabular-nums">{role.period}</p>
                 </div>
-                <ul class="mt-3 space-y-1.5 text-sm text-muted">
+                <ul class="mt-3 space-y-1.5 text-sm text-graphite">
                   {role.bullets.map((b) => (
                     <li>· {b}</li>
                   ))}
@@ -84,32 +85,32 @@ const breadcrumbSchema = {
           </div>
         </div>
 
-        <div class="grid gap-6 md:grid-cols-2">
-          <section class="bento-card p-6">
-            <h2 class="font-display text-xl font-bold text-ink">Education</h2>
+        <div class="grid gap-8 border-b border-hairline pb-8 md:grid-cols-2">
+          <section class="border-l-2 border-hairline pl-5">
+            <h2 class="font-display text-xl font-semibold text-ink">Education</h2>
             <p class="mt-3 font-medium text-ink">{EDUCATION.degree}</p>
-            <p class="text-sm text-muted">{EDUCATION.school} · {EDUCATION.period}</p>
+            <p class="text-sm text-graphite">{EDUCATION.school} · {EDUCATION.period}</p>
           </section>
 
-          <section class="bento-card p-6">
-            <h2 class="font-display text-xl font-bold text-ink">Tools</h2>
-            <p class="mt-3 text-sm text-muted">{REMOTE_TOOLS.join(' · ')}</p>
+          <section class="border-l-2 border-hairline pl-5">
+            <h2 class="font-display text-xl font-semibold text-ink">Tools</h2>
+            <p class="mt-3 text-sm text-graphite">{REMOTE_TOOLS.join(' · ')}</p>
           </section>
         </div>
 
-        <section class="bento-card p-6">
-          <h2 class="font-display text-xl font-bold text-ink">Certifications</h2>
-          <ul class="mt-3 space-y-2 text-sm">
+        <section>
+          <h2 class="font-display text-xl font-semibold text-ink">Certifications</h2>
+          <ul class="mt-4 divide-y divide-hairline border-y border-hairline text-sm">
             {CERTIFICATES.map((cert) => (
-              <li class="flex flex-wrap items-center justify-between gap-2">
+              <li class="flex flex-wrap items-center justify-between gap-2 py-3.5">
                 <span class="text-ink">
-                  {cert.name} <span class="text-muted">({cert.issuer}, {cert.date})</span>
+                  {cert.name} <span class="text-graphite">({cert.issuer}, {cert.date})</span>
                 </span>
                 <a
                   href={cert.verifyUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="editorial-link font-mono text-xs text-accent-text print:hidden"
+                  class="editorial-link font-mono text-xs text-cobalt print:hidden"
                 >
                   Verify ↗
                 </a>

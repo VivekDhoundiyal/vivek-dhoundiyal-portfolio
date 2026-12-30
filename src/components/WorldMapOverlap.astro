@@ -1,0 +1,157 @@
+---
+import { getWorldMapData } from '../lib/worldMap';
+import { calculateTimezoneOverlap, formatTimeInZone } from '../lib/timezone';
+import { SITE } from '../data/site';
+
+const mapData = getWorldMapData();
+const now = new Date();
+const clocks = mapData.cities.map((c) => {
+  const overlap = calculateTimezoneOverlap(c.timeZone, {
+    date: now,
+    vivekWindowIst: SITE.defaultWorkingWindowIst,
+  });
+  return {
+    ...c,
+    localTime: formatTimeInZone(c.timeZone, now),
+    overlapHours: overlap.overlapHours,
+  };
+});
+---
+
+<div data-remote-map-wrap class="space-y-8">
+  <div class="relative overflow-hidden border-y border-hairline bg-paper py-6 md:py-10 px-4">
+    <svg
+      viewBox={mapData.viewBox}
+      class="w-full h-auto text-graphite/45 dark:text-graphite/55"
+      role="img"
+      aria-label="World map showing Delhi connecting with New York, London, Dubai, Singapore, and Sydney"
+    >
+      <g set:html={mapData.dotsSvgInner} />
+
+      <!-- Animated Arcs from Delhi to 5 global hubs -->
+      {mapData.cities.map((c) => (
+        <path
+          data-map-arc
+          d={c.arcPath}
+          fill="none"
+          stroke="var(--cobalt)"
+          stroke-width="0.45"
+          stroke-linecap="round"
+        />
+      ))}
+
+      <!-- Target City Nodes -->
+      {mapData.cities.map((c) => {
+        const alignEnd = c.id === 'syd' || c.id === 'dxb';
+        const dx = alignEnd ? -1.4 : 1.4;
+        const dy = c.id === 'sin' ? 1.8 : 0.55;
+        return (
+          <g transform={`translate(${c.x}, ${c.y})`}>
+            <circle r="0.95" fill="var(--ink)" />
+            <text
+              x={dx}
+              y={dy}
+              text-anchor={alignEnd ? 'end' : 'start'}
+              fill="var(--ink)"
+              font-size="1.85"
+              font-family="var(--font-mono)"
+              font-weight="600"
+            >
+              {c.city}
+            </text>
+          </g>
+        );
+      })}
+
+      <!-- Pulsing Delhi Origin -->
+      <g transform={`translate(${mapData.delhi.x}, ${mapData.delhi.y})`}>
+        <circle r="2.8" fill="var(--cobalt)" fill-opacity="0.22" class="delhi-pulse" />
+        <circle r="1.25" fill="var(--cobalt)" />
+        <text
+          x="1.4"
+          y="-1.9"
+          fill="var(--cobalt)"
+          font-size="2.0"
+          font-family="var(--font-mono)"
+          font-weight="700"
+        >
+          Delhi (IST)
+        </text>
+      </g>
+    </svg>
+  </div>
+
+  <!-- Row of 5 Live Clocks -->
+  <div class="grid gap-4 border-b border-hairline pb-6 sm:grid-cols-2 lg:grid-cols-5">
+    {clocks.map((clock) => (
+      <div
+        data-city-clock={clock.timeZone}
+        class="flex flex-col justify-between border-l border-hairline pl-4 py-1"
+      >
+        <div class="flex items-baseline justify-between gap-2">
+          <span class="font-display text-lg font-semibold text-ink">{clock.city}</span>
+          <span class="font-mono text-[11px] text-graphite">{clock.label}</span>
+        </div>
+        <p data-city-time class="mt-2 font-mono text-2xl font-medium text-ink tabular-nums">
+          {clock.localTime}
+        </p>
+        <p data-city-overlap class="mt-1 font-mono text-xs text-cobalt tabular-nums">
+          {clock.overlapHours}h overlap with Delhi
+        </p>
+      </div>
+    ))}
+  </div>
+</div>
+
+<style>
+  @keyframes delhiPulse {
+    0%, 100% {
+      transform: scale(0.85);
+      opacity: 0.45;
+    }
+    50% {
+      transform: scale(1.45);
+      opacity: 0.1;
+    }
+  }
+  .delhi-pulse {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: delhiPulse 2.6s ease-in-out infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .delhi-pulse {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  import { calculateTimezoneOverlap, formatTimeInZone } from '../lib/timezone';
+
+  function refreshHubClocks() {
+    const now = new Date();
+    document.querySelectorAll<HTMLElement>('[data-city-clock]').forEach((card) => {
+      const tz = card.dataset.cityClock;
+      if (!tz) return;
+      const timeEl = card.querySelector('[data-city-time]');
+      const ovEl = card.querySelector('[data-city-overlap]');
+      const overlap = calculateTimezoneOverlap(tz, {
+        date: now,
+        vivekWindowIst: { startHour: 13, endHour: 22 },
+      });
+      if (timeEl) timeEl.textContent = formatTimeInZone(tz, now);
+      if (ovEl) ovEl.textContent = `${overlap.overlapHours}h overlap with Delhi`;
+    });
+  }
+
+  let clockTimer: number | undefined;
+  function mountClocks() {
+    refreshHubClocks();
+    if (clockTimer) window.clearInterval(clockTimer);
+    clockTimer = window.setInterval(refreshHubClocks, 60000);
+  }
+
+  mountClocks();
+  document.addEventListener('astro:page-load', mountClocks);
+</script>

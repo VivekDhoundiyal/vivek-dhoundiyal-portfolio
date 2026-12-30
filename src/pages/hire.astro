@@ -59,76 +59,79 @@ const breadcrumbSchema = {
   description="30-second recruiter kit for Vivek Dhoundiyal: B2B sales, partnerships, target roles, time-zone overlap from Delhi, engagement options, and resume."
   jsonLd={[PERSON_SCHEMA, faqSchema, breadcrumbSchema]}
 >
-  <section class="section-pad">
-    <div class="container-editorial max-w-4xl">
-      <div class="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-1.5 text-xs font-mono text-ink">
-        <span class="h-2 w-2 rounded-full bg-success" aria-hidden="true"></span>
-        <span>30-SECOND RECRUITER KIT</span>
+  <section class="section-pad bg-bone">
+    <div class="container-editorial max-w-5xl">
+      <div class="border-b border-hairline pb-10">
+        <div class="inline-flex items-center gap-2 rounded-full border border-hairline bg-paper px-3.5 py-1.5 text-xs font-medium uppercase tracking-wider text-ink">
+          <span class="h-2 w-2 rounded-full bg-success" aria-hidden="true"></span>
+          <span>30-Second Recruiter Kit</span>
+        </div>
+
+        <h1 class="mt-6 section-headline text-ink">
+          Hire Vivek Dhoundiyal for B2B <span class="font-serif-italic text-cobalt">sales</span> or partnerships.
+        </h1>
+
+        <p class="mt-6 max-w-3xl text-lg md:text-xl text-graphite">
+          8+ years selling to universities, corporate brands, and agencies, and running three B2B and
+          service businesses from zero. Based in Delhi, ready for full-time international remote teams.
+        </p>
+
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a
+            href={SITE.bookingUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-magnetic
+            class="btn-primary"
+          >
+            <Calendar class="h-4 w-4" aria-hidden="true" />
+            <span>Book a 20-min call</span>
+            <ArrowUpRight class="h-4 w-4" aria-hidden="true" />
+          </a>
+
+          <a href={`mailto:${SITE.email}`} class="btn-secondary">
+            <Mail class="h-4 w-4" aria-hidden="true" />
+            <span>{SITE.email}</span>
+          </a>
+
+          <a
+            href={SITE.resumePdfUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-secondary"
+          >
+            <FileText class="h-4 w-4" aria-hidden="true" />
+            <span>Download Resume (PDF)</span>
+          </a>
+        </div>
       </div>
 
-      <h1 class="mt-6 text-ink">
-        Hire Vivek Dhoundiyal for B2B sales or partnerships.
-      </h1>
-
-      <p class="mt-5 text-lg text-muted">
-        8+ years selling to universities, corporate brands, and agencies, and running three B2B and
-        service businesses from zero. Based in Delhi, ready for full-time international remote teams.
-      </p>
-
-      <div class="mt-8 flex flex-wrap gap-3">
-        <a
-          href={SITE.bookingUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="btn-primary"
-        >
-          <Calendar class="h-4 w-4" aria-hidden="true" />
-          <span>Book a 20-min call</span>
-          <ArrowUpRight class="h-4 w-4" aria-hidden="true" />
-        </a>
-
-        <a href={`mailto:${SITE.email}`} class="btn-secondary">
-          <Mail class="h-4 w-4" aria-hidden="true" />
-          <span>{SITE.email}</span>
-        </a>
-
-        <a
-          href={SITE.resumePdfUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="btn-secondary"
-        >
-          <FileText class="h-4 w-4" aria-hidden="true" />
-          <span>Download Resume (PDF)</span>
-        </a>
-      </div>
-
-      <!-- Summary Bento -->
-      <div class="mt-12 grid gap-6 md:grid-cols-2">
-        <div class="bento-card p-6">
-          <h2 class="font-display text-lg font-bold text-ink">Target roles</h2>
-          <ul class="mt-3 space-y-2 text-sm text-muted">
+      <!-- Hairline Summary Grid (no boxed cards) -->
+      <div class="grid gap-10 border-b border-hairline py-12 md:grid-cols-2">
+        <div class="border-l-2 border-hairline pl-6">
+          <h2 class="font-display text-2xl font-semibold text-ink">Target roles</h2>
+          <ul class="mt-4 space-y-2 text-base text-graphite">
             <li>· Account Executive (Mid-market / Commercial)</li>
             <li>· Business Development / Partnerships Manager</li>
             <li>· Founding GTM / Revenue Lead</li>
           </ul>
         </div>
 
-        <div class="bento-card p-6">
-          <h2 class="font-display text-lg font-bold text-ink">Target sectors</h2>
-          <ul class="mt-3 space-y-2 text-sm text-muted">
+        <div class="border-l-2 border-hairline pl-6">
+          <h2 class="font-display text-2xl font-semibold text-ink">Target sectors</h2>
+          <ul class="mt-4 space-y-2 text-base text-graphite">
             <li>· EOR / HR-tech &amp; Global Remote Infrastructure</li>
             <li>· B2B SaaS &amp; Fintech</li>
             <li>· EdTech &amp; Creator / Media Economy</li>
           </ul>
         </div>
 
-        <div class="bento-card p-6">
-          <div class="flex items-center gap-2 text-accent-text">
+        <div class="border-l-2 border-hairline pl-6">
+          <div class="flex items-center gap-2 text-cobalt">
             <Globe class="h-4 w-4" aria-hidden="true" />
-            <h2 class="font-display text-lg font-bold text-ink">Engagement &amp; payroll</h2>
+            <h2 class="font-display text-2xl font-semibold text-ink">Engagement &amp; payroll</h2>
           </div>
-          <p class="mt-3 text-sm text-muted">
+          <p class="mt-4 text-base text-graphite">
             Full-time remote via Employer of Record (Deel, Remote, Multiplier), contractor agreement,
             or India payroll entity. Open to USD-denominated full-time remote compensation.
           </p>
@@ -137,12 +140,12 @@ const breadcrumbSchema = {
           </p>
         </div>
 
-        <div class="bento-card p-6">
-          <div class="flex items-center gap-2 text-accent-text">
+        <div class="border-l-2 border-hairline pl-6">
+          <div class="flex items-center gap-2 text-cobalt">
             <ShieldCheck class="h-4 w-4" aria-hidden="true" />
-            <h2 class="font-display text-lg font-bold text-ink">Quick verification</h2>
+            <h2 class="font-display text-2xl font-semibold text-ink">Quick verification</h2>
           </div>
-          <ul class="mt-3 space-y-2 text-sm">
+          <ul class="mt-4 space-y-2.5 text-base">
             <li>
               <a href="/work/" class="editorial-link text-ink">Read 4 work case studies →</a>
             </li>
@@ -159,44 +162,45 @@ const breadcrumbSchema = {
       </div>
 
       <!-- Time-zone overlap -->
-      <div class="mt-8">
+      <div class="py-10">
         <TimezoneOverlap mode="widget" />
       </div>
 
       <!-- 6-Question FAQ -->
-      <div class="mt-14">
-        <div class="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-accent-text">
+      <div class="mt-8">
+        <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-cobalt">
           <Clock class="h-3.5 w-3.5" aria-hidden="true" />
           <span>Hiring FAQ</span>
         </div>
-        <h2 class="mt-2 text-2xl font-bold text-ink md:text-3xl">
+        <h2 class="mt-3 font-display text-3xl font-semibold text-ink md:text-5xl">
           Common questions from recruiters and founders.
         </h2>
 
-        <div class="mt-6 space-y-4">
+        <div class="mt-8 divide-y divide-hairline border-y border-hairline">
           {faqs.map((item) => (
-            <details class="bento-card group p-6">
-              <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-lg font-semibold text-ink">
+            <details class="group py-6">
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-xl font-semibold text-ink">
                 <span>{item.q}</span>
-                <ArrowRight class="h-4 w-4 shrink-0 text-muted transition-transform group-open:rotate-90" aria-hidden="true" />
+                <ArrowRight class="h-4 w-4 shrink-0 text-graphite transition-transform group-open:rotate-90" aria-hidden="true" />
               </summary>
-              <p class="mt-3 text-sm leading-relaxed text-muted">{item.a}</p>
+              <p class="mt-3 max-w-3xl text-base leading-relaxed text-graphite">{item.a}</p>
             </details>
           ))}
         </div>
       </div>
 
       <!-- Closing CTA -->
-      <div class="mt-12 bento-card flex flex-wrap items-center justify-between gap-6 p-8">
+      <div class="mt-12 border-y border-hairline bg-paper p-8 md:p-10 flex flex-wrap items-center justify-between gap-6">
         <div>
-          <h2 class="font-display text-2xl font-bold text-ink">Ready for a quick intro?</h2>
-          <p class="mt-1 text-sm text-muted">20 minutes on Google Calendar, or send an email anytime.</p>
+          <h2 class="font-display text-2xl md:text-3xl font-semibold text-ink">Ready for a quick intro?</h2>
+          <p class="mt-1 text-base text-graphite">20 minutes on Google Calendar, or send an email anytime.</p>
         </div>
         <div class="flex flex-wrap gap-3">
           <a
             href={SITE.bookingUrl}
             target="_blank"
             rel="noopener noreferrer"
+            data-magnetic
             class="btn-primary"
           >
             <span>Book a 20-min call</span>

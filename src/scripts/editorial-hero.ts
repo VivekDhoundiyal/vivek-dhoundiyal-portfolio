@@ -46,14 +46,13 @@ export function initEditorialHero() {
       tl.from(
         heroReveals,
         {
-          y: 18,
-          opacity: 0,
+          y: 12,
           duration: 0.45,
-          stagger: 0.06,
+          stagger: 0.05,
           ease: 'power3.out',
-          clearProps: 'transform,opacity',
+          clearProps: 'transform',
         },
-        '-=0.45'
+        '-=0.5'
       );
     }
 

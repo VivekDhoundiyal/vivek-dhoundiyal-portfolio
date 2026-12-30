@@ -12,9 +12,9 @@ const { items = [], title = 'Key takeaways' } = Astro.props;
 {items.length > 0 && (
   <aside
     aria-label={title}
-    class="my-8 rounded-2xl border border-line bg-surface p-6 shadow-xs"
+    class="my-8 border-y border-hairline bg-paper py-6 px-5 md:px-6"
   >
-    <p class="font-mono text-xs uppercase tracking-wider text-accent-text">{title}</p>
+    <p class="text-xs font-semibold uppercase tracking-widest text-cobalt">{title}</p>
     <ul class="mt-4 space-y-2.5 text-sm leading-relaxed text-ink">
       {items.map((item) => (
         <li class="flex items-start gap-2.5">
