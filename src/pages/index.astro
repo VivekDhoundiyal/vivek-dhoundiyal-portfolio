@@ -16,7 +16,7 @@ const hasIntroVideo = fs.existsSync(path.join(process.cwd(), 'public', 'media', 
 const pillThumb = await getImage({ src: vivekPortrait, width: 72, height: 72, format: 'webp' });
 const videoPoster = await getImage({ src: vivekPortrait, width: 1200, height: 800, format: 'webp' });
 
-const WHY_ME_SCENES = [
+const WHY_ME_CARDS = [
   {
     step: '01',
     eyebrow: 'Why me · 1 of 3',
@@ -25,6 +25,8 @@ const WHY_ME_SCENES = [
     copy: "You don't need another person waiting for leads. I go and get them: the right company, the right person, and a message they actually want to answer.",
     metric: '8+ yrs',
     metricLabel: 'opening doors with universities, consumer brands, agencies and creators',
+    theme: 'ink' as const,
+    topOffsetClass: 'top-[88px] lg:top-[96px]',
   },
   {
     step: '02',
@@ -34,6 +36,8 @@ const WHY_ME_SCENES = [
     copy: "First call to final signature, I own it: discovery, proposal, pricing, negotiation. You don't chase me for updates. You hear about it when it's signed.",
     metric: 'VP / CXO',
     metricLabel: "buyers I've sat across from, run discovery with and negotiated with",
+    theme: 'carbon' as const,
+    topOffsetClass: 'top-[104px] lg:top-[112px]',
   },
   {
     step: '03',
@@ -43,7 +47,24 @@ const WHY_ME_SCENES = [
     copy: "I've built three businesses from zero. I've negotiated suppliers, set payment terms and lived with every promise made in a sale. Your revenue gets treated like it's mine.",
     metric: '3',
     metricLabel: 'businesses built from zero, with a 100+ retailer network and 1,000+ customers served',
+    theme: 'accent' as const,
+    topOffsetClass: 'top-[120px] lg:top-[128px]',
   },
+] as const;
+
+const FOUNDER_WORDS = [
+  { text: "You’re", italic: false },
+  { text: 'not', italic: false },
+  { text: 'hiring', italic: false },
+  { text: 'a', italic: false },
+  { text: 'salesperson.', italic: false },
+  { text: "You’re", italic: false },
+  { text: 'hiring', italic: false },
+  { text: 'a', italic: false },
+  { text: 'founder', italic: true },
+  { text: 'who', italic: true },
+  { text: 'chose', italic: true },
+  { text: 'sales.', italic: true },
 ] as const;
 
 const HOW_I_SELL_RULES = [
@@ -153,7 +174,6 @@ const personSchema = {
     data-marquee-stage
     class="surface-ink relative min-h-[100dvh] flex flex-col justify-end overflow-hidden pt-20 pb-0 md:pt-28"
   >
-    <!-- Giant opposite-direction moving background text -->
     <div
       aria-hidden="true"
       class="pointer-events-none absolute inset-x-0 top-[15%] md:top-[17%] z-0 flex flex-col gap-2 md:gap-5 select-none overflow-hidden [contain:layout]"
@@ -181,7 +201,6 @@ const personSchema = {
       </div>
     </div>
 
-    <!-- Centered Cutout Portrait -->
     <div
       class="pointer-events-none absolute inset-x-0 top-[76px] h-[52dvh] sm:top-[80px] sm:h-[58dvh] lg:top-auto lg:bottom-0 lg:h-[86dvh] z-10 flex justify-center items-start lg:items-end"
     >
@@ -221,11 +240,9 @@ const personSchema = {
       class="pointer-events-none hidden lg:block absolute inset-x-0 bottom-0 z-20 h-64 bg-gradient-to-t from-[#0B0C0E] via-[#0B0C0E]/82 to-transparent"
     ></div>
 
-    <!-- Foreground Bottom Layout -->
     <div class="container-editorial relative z-30 w-full pt-2 pb-7 md:pb-12">
       <div class="grid items-end gap-5 lg:gap-8 lg:grid-cols-12">
         <div class="min-w-0 lg:col-span-7">
-          <!-- Personalized Greeting Pill (visible only on /for/<slug> routes) -->
           <div
             data-personal-greeting
             hidden
@@ -300,15 +317,17 @@ const personSchema = {
     </div>
   </section>
 
-  <!-- 2. INTRO VIDEO (Bone, only rendered if /media/intro.mp4 exists at build time) -->
+  <!-- 2. INTRO VIDEO (Bone, only built if /media/intro.mp4 exists) -->
   {hasIntroVideo && (
     <section id="intro-video" data-section-fade class="surface-bone section-pad border-b border-line-light">
       <div class="container-editorial">
         <div class="max-w-2xl">
           <p class="mono-label text-[var(--accent-deep)] font-semibold">45 seconds, from me</p>
-          <h2 class="section-headline mt-3 text-ink">
-            Meet me before <span class="font-serif-italic text-[var(--accent-deep)]">we meet.</span>
-          </h2>
+          <div class="overflow-hidden mt-3">
+            <h2 data-word-reveal class="section-headline text-ink">
+              Meet me before <span class="font-serif-italic text-[var(--accent-deep)]">we meet.</span>
+            </h2>
+          </div>
         </div>
 
         <div
@@ -361,90 +380,104 @@ const personSchema = {
     </section>
   )}
 
-  <!-- 3. WHY ME (Ink, 3 full-height scenes + fixed right-edge 3-step indicator while in view) -->
-  <section id="why-me" data-section-fade class="surface-ink relative bg-[#0B0C0E] text-[#F1EFEA] border-t border-white/10">
-    <!-- Thin fixed right-edge 3-step indicator (visible only while #why-me is active) -->
-    <div
-      id="why-me-progress"
-      aria-hidden="true"
-      class="pointer-events-none fixed right-5 top-1/2 z-30 hidden -translate-y-1/2 flex-col items-center gap-3 transition-opacity duration-300 opacity-0 md:flex"
-    >
-      {WHY_ME_SCENES.map((_s, idx) => (
-        <div class="flex items-center gap-2">
-          <span
-            data-why-dot={idx}
-            class:list={[
-              'block w-1 rounded-full transition-all duration-300',
-              idx === 0 ? 'h-8 bg-[var(--accent)]' : 'h-4 bg-white/25',
-            ]}
-          ></span>
-        </div>
-      ))}
-    </div>
+  <!-- 3. WHY ME → STACKING CARDS (1 Ink, 2 Carbon, 3 Accent; sticky top 96px + 16px per card) -->
+  <section id="why-me" data-section-fade class="surface-ink py-16 md:py-24 bg-[#0B0C0E] border-t border-white/10">
+    <div class="container-editorial space-y-8 md:space-y-12 pb-6">
+      {WHY_ME_CARDS.map((card, idx) => {
+        const isAccent = card.theme === 'accent';
+        const isCarbon = card.theme === 'carbon';
+        const cardSurface = isAccent
+          ? 'bg-[var(--accent)] text-[#0B0C0E] border border-[#0B0C0E]/15'
+          : isCarbon
+            ? 'bg-[#16181C] text-[#F1EFEA] border border-white/15'
+            : 'bg-[#0B0C0E] text-[#F1EFEA] border border-white/15';
+        const proofBoxCls = isAccent
+          ? 'rounded-3xl border border-[#0B0C0E]/15 bg-[#0B0C0E]/6 p-7 sm:p-9'
+          : 'rounded-3xl border border-white/12 bg-black/25 p-7 sm:p-9';
 
-    <div class="divide-y divide-white/10">
-      {WHY_ME_SCENES.map((scene, idx) => (
-        <article
-          data-why-scene={idx}
-          class="min-h-[82svh] md:min-h-[92svh] flex items-center py-20 md:py-28"
-        >
-          <div class="container-editorial w-full">
-            <div class="grid items-center gap-10 lg:grid-cols-12">
-              <div class="lg:col-span-7 space-y-5">
-                <p class="mono-label text-[var(--accent)]">{scene.eyebrow}</p>
-                <div class="overflow-hidden">
-                  <h2 data-why-headline class="section-headline text-[#F1EFEA]">
-                    {scene.headA} <span class="font-serif-italic text-[var(--accent)]">{scene.headItalic}</span>
-                  </h2>
-                </div>
-                <p class="max-w-xl text-lg sm:text-xl text-[#A3A7AF] leading-relaxed">
-                  {scene.copy}
-                </p>
-              </div>
-
-              <div class="lg:col-span-5">
-                <div
-                  data-why-card
-                  class="rounded-3xl border border-white/12 bg-[#16181C] p-8 sm:p-10 shadow-2xl"
-                >
-                  <p class="mono-label text-[#A3A7AF]">Proof · {scene.step}</p>
-                  <p class="hero-scale mt-4 text-[var(--accent)] tabular-nums">
-                    {scene.metric}
+        return (
+          <div class:list={['sticky origin-top will-change-transform', card.topOffsetClass]}>
+            <article
+              data-why-stack-card={idx}
+              class:list={[
+                'rounded-[32px] p-7 sm:p-12 lg:p-16 lg:min-h-[70vh] flex items-center shadow-2xl transition-shadow',
+                cardSurface,
+              ]}
+            >
+              <div class="grid w-full items-center gap-8 lg:grid-cols-12 lg:gap-12">
+                <div class="lg:col-span-7 space-y-5">
+                  <p class:list={['mono-label font-semibold', isAccent ? 'text-[#0B0C0E]/80' : 'text-[var(--accent)]']}>
+                    {card.eyebrow}
                   </p>
-                  <p class="mt-4 text-base sm:text-lg font-medium text-[#F1EFEA] leading-relaxed">
-                    {scene.metricLabel}
+                  <div class="overflow-hidden">
+                    <h2
+                      data-word-reveal
+                      class:list={['section-headline', isAccent ? 'text-[#0B0C0E]' : 'text-[#F1EFEA]']}
+                    >
+                      {card.headA}{' '}
+                      <span class:list={['font-serif-italic', isAccent ? 'text-[#0B0C0E]' : 'text-[var(--accent)]']}>
+                        {card.headItalic}
+                      </span>
+                    </h2>
+                  </div>
+                  <p class:list={['max-w-xl text-base sm:text-xl leading-relaxed', isAccent ? 'text-[#0B0C0E]/85' : 'text-[#A3A7AF]']}>
+                    {card.copy}
                   </p>
                 </div>
+
+                <div class="lg:col-span-5">
+                  <div data-why-card class={proofBoxCls}>
+                    <p class:list={['mono-label', isAccent ? 'text-[#0B0C0E]/75' : 'text-[#A3A7AF]']}>
+                      Proof · {card.step}
+                    </p>
+                    <p class:list={['hero-scale mt-3 tabular-nums', isAccent ? 'text-[#0B0C0E]' : 'text-[var(--accent)]']}>
+                      {card.metric}
+                    </p>
+                    <p class:list={['mt-4 text-base sm:text-lg font-medium leading-relaxed', isAccent ? 'text-[#0B0C0E]' : 'text-[#F1EFEA]']}>
+                      {card.metricLabel}
+                    </p>
+                  </div>
+                </div>
               </div>
-            </div>
+            </article>
           </div>
-        </article>
-      ))}
+        );
+      })}
     </div>
   </section>
 
-  <!-- 4. FOUNDER BAND (Full Accent surface, Ink text, max 16ch Clash headline) -->
+  <!-- 4. FOUNDER BAND (Full Accent, Ink text, words light 20% -> 100% on scroll) -->
   <section id="founder-band" class="surface-accent py-24 md:py-36">
     <div class="container-editorial">
-      <div class="overflow-hidden">
-        <p
-          data-founder-band-text
-          class="font-display font-semibold text-[#0B0C0E] text-[clamp(3rem,6.6vw,6.2rem)] leading-[0.95] tracking-[-0.035em] [word-spacing:0.06em] max-w-[16ch]"
-        >
-          You’re not hiring a salesperson. You’re hiring a <span class="font-serif-italic font-normal">founder who chose sales.</span>
-        </p>
-      </div>
+      <p
+        data-founder-band-text
+        class="font-display font-semibold text-[#0B0C0E] text-[clamp(3rem,6.6vw,6.2rem)] leading-[0.95] tracking-[-0.035em] [word-spacing:0.06em] max-w-[16ch]"
+      >
+        {FOUNDER_WORDS.map((w, i) => (
+          <>
+            <span
+              data-founder-word
+              class:list={['inline-block', w.italic && 'font-serif-italic font-normal']}
+            >
+              {w.text}
+            </span>
+            {i < FOUNDER_WORDS.length - 1 ? ' ' : ''}
+          </>
+        ))}
+      </p>
     </div>
   </section>
 
-  <!-- 5. HOW I SELL (Bone, 5 full-width rows, desktop hover fills Ink -> text Bone) -->
+  <!-- 5. HOW I SELL (Bone, 5 full-width rows, immediateRender-safe entrance + desktop Ink hover) -->
   <section id="how-i-sell" data-section-fade class="surface-bone section-pad border-b border-line-light">
     <div class="container-editorial">
       <div class="pb-10 border-b border-line-light">
         <p class="mono-label text-[var(--accent-deep)] font-semibold">Five rules I don’t break</p>
-        <h2 class="section-headline mt-3 text-ink">
-          How I <span class="font-serif-italic text-[var(--accent-deep)]">sell.</span>
-        </h2>
+        <div class="overflow-hidden mt-3">
+          <h2 data-word-reveal class="section-headline text-ink">
+            How I <span class="font-serif-italic text-[var(--accent-deep)]">sell.</span>
+          </h2>
+        </div>
       </div>
 
       <div class="divide-y divide-line-light border-b border-line-light">
@@ -473,20 +506,21 @@ const personSchema = {
     </div>
   </section>
 
-  <!-- 6. DAY ONE (Ink, Horizontal 5-node scrubbed track on desktop, vertical on mobile) -->
+  <!-- 6. DAY ONE (Ink, 5-node horizontal scrubbed track on desktop, vertical on mobile) -->
   <section id="day-one" data-section-fade class="surface-ink section-pad bg-[#0B0C0E] text-[#F1EFEA]">
     <div class="container-editorial">
       <div class="max-w-2xl">
         <p data-dayone-eyebrow class="mono-label text-[var(--accent)]">If you hire me</p>
-        <h2 class="section-headline mt-3 text-[#F1EFEA]">
-          Day one, I’m <span class="font-serif-italic text-[var(--accent)]">selling.</span>
-        </h2>
+        <div class="overflow-hidden mt-3">
+          <h2 data-word-reveal class="section-headline text-[#F1EFEA]">
+            Day one, I’m <span class="font-serif-italic text-[var(--accent)]">selling.</span>
+          </h2>
+        </div>
         <p class="mt-4 text-lg text-[#A3A7AF] leading-relaxed">
           No six-month ramp-up. Here’s what you’ll see, and when.
         </p>
       </div>
 
-      <!-- Desktop Horizontal Scrubbed Track -->
       <div class="relative mt-14">
         <div
           aria-hidden="true"
@@ -501,7 +535,6 @@ const personSchema = {
         <ol class="relative grid gap-8 lg:grid-cols-5 lg:gap-6 border-l-2 border-white/12 pl-6 lg:border-l-0 lg:pl-0">
           {DAY_ONE_STEPS.map((step, idx) => (
             <li data-dayone-step={idx} class="relative lg:pt-8">
-              <!-- Glowing Node -->
               <span
                 aria-hidden="true"
                 data-dayone-node
@@ -524,7 +557,7 @@ const personSchema = {
     </div>
   </section>
 
-  <!-- 7. YOUR HOURS, COVERED (Carbon: Canvas 2D Globe + 46-City Picker + 2-Col Analog Clocks) -->
+  <!-- 7. YOUR HOURS, COVERED (Carbon: Globe + 7,300 City Search + >=240px Clocks) -->
   <HoursGlobeSection />
 </BaseLayout>
 

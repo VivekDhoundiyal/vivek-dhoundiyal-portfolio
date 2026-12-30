@@ -102,11 +102,44 @@ export function applyPersonalization(
   }
 
   if (greetingPill && greetingText) {
-    greetingText.textContent = ctx.name
+    const finalMessage = ctx.name
       ? `Hi ${ctx.name}, I made this page for ${ctx.company}.`
       : `Made for the team at ${ctx.company}.`;
     greetingPill.hidden = false;
     greetingPill.classList.add('inline-flex');
+
+    const reduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced || typeof requestAnimationFrame === 'undefined' || greetingPill.dataset.decoded === '1') {
+      greetingText.textContent = finalMessage;
+    } else {
+      greetingPill.dataset.decoded = '1';
+      const glyphPool = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+      const durationMs = 1200;
+      const startTs = performance.now();
+
+      const step = (now: number) => {
+        const progress = Math.min(1, (now - startTs) / durationMs);
+        const lockedCount = Math.floor(progress * finalMessage.length);
+        let nextText = '';
+        for (let i = 0; i < finalMessage.length; i += 1) {
+          const ch = finalMessage[i];
+          if (i < lockedCount || ch === ' ' || ch === '.' || ch === ',') {
+            nextText += ch;
+          } else {
+            nextText += glyphPool[Math.floor(Math.random() * glyphPool.length)];
+          }
+        }
+        greetingText.textContent = nextText;
+        if (progress < 1) {
+          requestAnimationFrame(step);
+        } else {
+          greetingText.textContent = finalMessage;
+        }
+      };
+      requestAnimationFrame(step);
+    }
   }
 
   if (heroLead) {

@@ -36,9 +36,11 @@ const { surface = 'bone', pagefindIgnore = false, ...seoProps } = Astro.props;
         var root = document.documentElement;
         root.classList.add('js');
         try {
-          var isPersonal = window.location.pathname.indexOf('/for/') === 0;
+          var path = window.location.pathname;
+          var isHome = path === '/' || path === '';
+          var isPersonal = path.indexOf('/for/') === 0;
           var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-          if (isPersonal || reduced || sessionStorage.getItem('vd-preloader-done') === '1') {
+          if (!isHome || isPersonal || reduced || sessionStorage.getItem('vd-preloader-done') === '1') {
             root.classList.add('preloader-skip');
           }
           if (!reduced && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
@@ -54,12 +56,20 @@ const { surface = 'bone', pagefindIgnore = false, ...seoProps } = Astro.props;
     <Preloader />
     <Cursor />
 
-    <!-- Signal Lime wipe transition curtain (hidden when idle) -->
+    <!-- 6x4 Ink Tile Grid Transition Overlay (Grids by Obys style, hidden when idle) -->
     <div
-      id="page-curtain"
+      id="obys-grid-curtain"
       aria-hidden="true"
-      class="pointer-events-none fixed inset-0 z-[85] hidden bg-[#C5F82A]"
-    ></div>
+      class="pointer-events-none fixed inset-0 z-[85] hidden grid-cols-6 grid-rows-4"
+      style="perspective: 900px;"
+    >
+      {Array.from({ length: 24 }).map((_, i) => (
+        <div
+          data-grid-tile={i}
+          class="h-full w-full bg-[#0B0C0E] border-[0.5px] border-white/[0.04] origin-center will-change-transform"
+        ></div>
+      ))}
+    </div>
 
     <Navigation />
 

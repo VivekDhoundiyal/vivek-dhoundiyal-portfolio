@@ -51,16 +51,12 @@ if (italicWord && title.includes(italicWord)) {
       )}
     </div>
 
-    <h1 class="section-headline text-[#F1EFEA] max-w-5xl">
-      <span class="block overflow-hidden">
-        <span class="hero-line-inner block">
-          {before}
-          {italicWord && title.includes(italicWord) && (
-            <span class="font-serif-italic text-[#C5F82A]">{italicWord}</span>
-          )}
-          {after}
-        </span>
-      </span>
+    <h1 data-word-reveal class="section-headline text-[#F1EFEA] max-w-5xl">
+      {before}
+      {italicWord && title.includes(italicWord) && (
+        <span class="font-serif-italic text-[var(--accent)]">{italicWord}</span>
+      )}
+      {after}
     </h1>
 
     {subtitle && (

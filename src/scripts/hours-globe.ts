@@ -1,9 +1,123 @@
-import { DEFAULT_CITY_NAMES, DELHI_CITY, WORLD_CITIES, findCityForTimeZone, type WorldCity } from '../data/cities';
-import { calculateTimezoneOverlap, formatTimeInZone, getTimezoneOffsetMinutes, IST_TIMEZONE } from '../lib/timezone';
+import {
+  DEFAULT_CITY_NAMES,
+  DELHI_CITY,
+  WORLD_CITIES,
+  findLargestCityInZone,
+  isIndiaTimeZone,
+  type WorldCity,
+} from '../data/cities';
+import {
+  calculateTimezoneOverlap,
+  formatTimeInZone,
+  getTimezoneOffsetMinutes,
+  IST_TIMEZONE,
+} from '../lib/timezone';
 
 type LatLng = [number, number];
+type RawCityTuple = [string, string, string, number, number, number];
 
 let cleanupHours: (() => void) | null = null;
+let cachedAllCities: WorldCity[] | null = null;
+let citiesFetchPromise: Promise<WorldCity[]> | null = null;
+
+function normalizeFold(str: string): string {
+  return str
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+}
+
+function loadAllCitiesOnFocus(): Promise<WorldCity[]> {
+  if (cachedAllCities) return Promise.resolve(cachedAllCities);
+  if (citiesFetchPromise) return citiesFetchPromise;
+
+  citiesFetchPromise = fetch('/data/cities.json')
+    .then((res) => (res.ok ? (res.json() as Promise<RawCityTuple[]>) : []))
+    .then((rows) => {
+      cachedAllCities = rows.map(([name, country, timeZone, lat, lng, pop]) => ({
+        name,
+        country,
+        timeZone,
+        lat,
+        lng,
+        pop,
+      }));
+      return cachedAllCities;
+    })
+    .catch(() => WORLD_CITIES);
+
+  return citiesFetchPromise;
+}
+
+function buildIanaFallbackCities(): WorldCity[] {
+  const intlAny = Intl as unknown as { supportedValuesOf?: (key: string) => string[] };
+  if (typeof intlAny.supportedValuesOf !== 'function') return [];
+  const zones = intlAny.supportedValuesOf('timeZone');
+  return zones.map((tz) => {
+    const parts = tz.split('/');
+    const cityLabel = (parts[parts.length - 1] || tz).replace(/_/g, ' ');
+    const regionLabel = parts.length > 1 ? parts[0].replace(/_/g, ' ') : 'IANA Time Zone';
+    return {
+      name: cityLabel,
+      country: `${regionLabel} (${tz})`,
+      timeZone: tz,
+      lat: DELHI_CITY.lat,
+      lng: DELHI_CITY.lng,
+      pop: 1,
+    };
+  });
+}
+
+let cachedIanaFallbacks: WorldCity[] | null = null;
+
+export function searchCities(query: string, pool: WorldCity[], limit = 8): WorldCity[] {
+  const q = normalizeFold(query);
+  if (!q) {
+    return pool.slice(0, limit);
+  }
+
+  const cityPrefix: WorldCity[] = [];
+  const countryPrefix: WorldCity[] = [];
+  const containsMatches: WorldCity[] = [];
+
+  for (let i = 0; i < pool.length; i += 1) {
+    const c = pool[i];
+    const cityNorm = normalizeFold(c.name);
+    const countryNorm = normalizeFold(c.country);
+
+    if (cityNorm.startsWith(q)) {
+      cityPrefix.push(c);
+    } else if (countryNorm.startsWith(q)) {
+      countryPrefix.push(c);
+    } else if (cityNorm.includes(q) || countryNorm.includes(q)) {
+      containsMatches.push(c);
+    }
+  }
+
+  const combined = [...cityPrefix, ...countryPrefix, ...containsMatches];
+  if (combined.length >= limit) {
+    return combined.slice(0, limit);
+  }
+
+  // Fallback to Intl.supportedValuesOf('timeZone') IANA zone names
+  if (!cachedIanaFallbacks) cachedIanaFallbacks = buildIanaFallbackCities();
+  const seenKey = new Set(combined.map((c) => `${c.name}|${c.timeZone}`));
+  for (const z of cachedIanaFallbacks) {
+    const tzNorm = normalizeFold(z.timeZone);
+    const nameNorm = normalizeFold(z.name);
+    if (tzNorm.includes(q) || nameNorm.includes(q)) {
+      const k = `${z.name}|${z.timeZone}`;
+      if (!seenKey.has(k)) {
+        seenKey.add(k);
+        combined.push(z);
+        if (combined.length >= limit) break;
+      }
+    }
+  }
+
+  return combined.slice(0, limit);
+}
 
 function degToRad(deg: number): number {
   return (deg * Math.PI) / 180;
@@ -23,13 +137,11 @@ function rotatePoint(
   rotLngRad: number,
   rotLatRad: number
 ): [number, number, number] {
-  // Yaw around Y axis (rotLng)
   const cosY = Math.cos(rotLngRad);
   const sinY = Math.sin(rotLngRad);
   const x1 = x * cosY + z * sinY;
   const z1 = -x * sinY + z * cosY;
 
-  // Pitch around X axis (rotLat)
   const cosX = Math.cos(rotLatRad);
   const sinX = Math.sin(rotLatRad);
   const y2 = y * cosX - z1 * sinX;
@@ -91,6 +203,8 @@ function buildSlerpArc(a: LatLng, b: LatLng, steps = 28): [number, number, numbe
 
 export function initHoursSection() {
   cleanupHours?.();
+  const ac = new AbortController();
+  const { signal } = ac;
 
   const canvas = document.getElementById('hours-globe-canvas') as HTMLCanvasElement | null;
   const input = document.getElementById('city-picker-input') as HTMLInputElement | null;
@@ -98,6 +212,7 @@ export function initHoursSection() {
   const listEl = document.getElementById('city-autocomplete-list');
   const replyEl = document.getElementById('city-picker-reply');
   const clocksGrid = document.getElementById('analog-clocks-grid');
+  const visitorCard = clocksGrid?.querySelector<HTMLElement>('[data-visitor-slot]');
   const section = document.getElementById('hours');
   if (!canvas || !section || !clocksGrid) return;
 
@@ -108,55 +223,52 @@ export function initHoursSection() {
   let accentHex = '#C5F82A';
   let accentRgb = '197, 248, 42';
 
-  const syncAccent = () => {
-    const cs = getComputedStyle(document.documentElement);
-    const hex = cs.getPropertyValue('--accent').trim();
-    const rgb = cs.getPropertyValue('--accent-rgb').trim();
-    if (hex) accentHex = hex;
-    if (rgb) accentRgb = rgb;
-  };
-  syncAccent();
+  const cs = getComputedStyle(document.documentElement);
+  const hex = cs.getPropertyValue('--accent').trim();
+  const rgb = cs.getPropertyValue('--accent-rgb').trim();
+  if (hex) accentHex = hex;
+  if (rgb) accentRgb = rgb;
 
-  // State
-  let landDots: Array<[number, number, number]> = [];
-  let selectedCity: WorldCity = findCityForTimeZone(
-    (() => {
-      try {
-        const saved = localStorage.getItem('vd-visitor-city');
-        if (saved) {
-          const found = WORLD_CITIES.find((c) => c.name === saved);
-          if (found) return found.timeZone;
-        }
-        return Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/New_York';
-      } catch {
-        return 'America/New_York';
-      }
-    })()
-  );
-
-  // Override initial saved exact match
+  // Initial visitor detection (do NOT auto-select if Asia/Kolkata!)
+  let visitorCity: WorldCity | null = null;
+  let initialReply = "You're in India too, so any time works.";
   try {
-    const saved = localStorage.getItem('vd-visitor-city');
-    const savedMatch = saved ? WORLD_CITIES.find((c) => c.name === saved) : null;
-    if (savedMatch) selectedCity = savedMatch;
-  } catch {}
+    const savedRaw = localStorage.getItem('vd-visitor-city-json');
+    if (savedRaw) {
+      visitorCity = JSON.parse(savedRaw) as WorldCity;
+    } else {
+      const browserTz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/New_York';
+      if (!isIndiaTimeZone(browserTz)) {
+        visitorCity = findLargestCityInZone(browserTz) || WORLD_CITIES[0];
+      }
+    }
+  } catch {
+    visitorCity = WORLD_CITIES[0];
+  }
 
-  const computeMidpointRotation = (city: WorldCity) => {
+  let landDots: Array<[number, number, number]> = [];
+  const computeTargetRotation = (city: WorldCity | null) => {
+    if (!city) {
+      const [, ,] = latLngToCartesian(DELHI_CITY.lat, DELHI_CITY.lng);
+      return {
+        rotLng: -degToRad(DELHI_CITY.lng),
+        rotLat: degToRad(DELHI_CITY.lat) * 0.72,
+      };
+    }
     const [dx, dy, dz] = latLngToCartesian(DELHI_CITY.lat, DELHI_CITY.lng);
     const [cx, cy, cz] = latLngToCartesian(city.lat, city.lng);
     const mx = dx + cx;
     const my = dy + cy;
     const mz = dz + cz;
     const midLng = Math.atan2(mx, mz);
-    const horiz = Math.hypot(mx, mz);
-    const midLat = Math.atan2(my, horiz);
+    const midLat = Math.atan2(my, Math.hypot(mx, mz));
     return {
       rotLng: -midLng,
       rotLat: Math.max(-0.85, Math.min(0.85, midLat * 0.72)),
     };
   };
 
-  let { rotLng, rotLat } = computeMidpointRotation(selectedCity);
+  let { rotLng, rotLat } = computeTargetRotation(visitorCity);
   let targetRotLng: number | null = null;
   let targetRotLat: number | null = null;
   let isDragging = false;
@@ -171,16 +283,15 @@ export function initHoursSection() {
   let width = 440;
   let height = 440;
 
-  // Prepare arcs to Delhi -> defaults + selected city
   const arcCities = () => {
     const base = DEFAULT_CITY_NAMES.map((n) => WORLD_CITIES.find((c) => c.name === n)!);
-    if (!base.some((c) => c.name === selectedCity.name)) {
-      base.push(selectedCity);
+    if (visitorCity && !base.some((c) => c.name === visitorCity!.name && c.timeZone === visitorCity!.timeZone)) {
+      base.push(visitorCity);
     }
     return base.map((c) => ({
       city: c,
       pts: buildSlerpArc([DELHI_CITY.lat, DELHI_CITY.lng], [c.lat, c.lng]),
-      isVisitor: c.name === selectedCity.name,
+      isVisitor: Boolean(visitorCity && c.name === visitorCity.name && c.timeZone === visitorCity.timeZone),
     }));
   };
 
@@ -197,7 +308,6 @@ export function initHoursSection() {
   };
   resizeCanvas();
 
-  // Fetch build-time land dots lazily when section approaches viewport
   let loadedLand = false;
   const loadLandDots = async () => {
     if (loadedLand) return;
@@ -207,11 +317,11 @@ export function initHoursSection() {
       if (!res.ok) return;
       const pairs = (await res.json()) as Array<[number, number]>;
       landDots = pairs.map(([lat, lng]) => latLngToCartesian(lat, lng));
-      drawGlobeFrame(true);
+      drawGlobeFrame();
     } catch {}
   };
 
-  function drawGlobeFrame(singleShot = false) {
+  function drawGlobeFrame() {
     if (!ctx) return;
     ctx.clearRect(0, 0, width, height);
 
@@ -219,7 +329,6 @@ export function initHoursSection() {
     const cy = height / 2;
     const r = Math.min(width, height) * 0.42;
 
-    // Outer ambient glow + dark radial sphere
     const outerGlow = ctx.createRadialGradient(cx, cy, r * 0.85, cx, cy, r * 1.24);
     outerGlow.addColorStop(0, `rgba(${accentRgb}, 0.14)`);
     outerGlow.addColorStop(1, `rgba(${accentRgb}, 0)`);
@@ -237,14 +346,12 @@ export function initHoursSection() {
     ctx.arc(cx, cy, r, 0, Math.PI * 2);
     ctx.fill();
 
-    // Accent sphere rim
     ctx.strokeStyle = `rgba(${accentRgb}, 0.32)`;
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.arc(cx, cy, r, 0, Math.PI * 2);
     ctx.stroke();
 
-    // Draw landmass dots
     for (let i = 0; i < landDots.length; i++) {
       const [lx, ly, lz] = landDots[i];
       const [px, py, pz] = rotatePoint(lx, ly, lz, rotLng, rotLat);
@@ -258,7 +365,6 @@ export function initHoursSection() {
       ctx.fill();
     }
 
-    // Draw progressively animated lifted great-circle arcs
     const maxStep = Math.max(2, Math.floor(arcProgress * 28));
     for (const arc of currentArcs) {
       ctx.beginPath();
@@ -279,10 +385,8 @@ export function initHoursSection() {
           ctx.lineTo(sx, sy);
         }
       }
-      ctx.strokeStyle = arc.isVisitor
-        ? accentHex
-        : `rgba(${accentRgb}, 0.28)`;
-      ctx.lineWidth = arc.isVisitor ? 2.5 : 1.05;
+      ctx.strokeStyle = arc.isVisitor ? accentHex : `rgba(${accentRgb}, 0.28)`;
+      ctx.lineWidth = arc.isVisitor ? 2.6 : 1.05;
       ctx.stroke();
     }
 
@@ -292,7 +396,7 @@ export function initHoursSection() {
     if (dz > 0) {
       const dsx = cx + dx * r;
       const dsy = cy - dy * r;
-      const ringR = 5 + ((pulsePhase % 1) * 11);
+      const ringR = 5 + (pulsePhase % 1) * 11;
       const ringAlpha = Math.max(0, 1 - (pulsePhase % 1));
       ctx.strokeStyle = `rgba(${accentRgb}, ${ringAlpha.toFixed(2)})`;
       ctx.lineWidth = 1.6;
@@ -311,25 +415,25 @@ export function initHoursSection() {
     }
 
     // Visitor city pin ("{City} · you")
-    const [vx0, vy0, vz0] = latLngToCartesian(selectedCity.lat, selectedCity.lng);
-    const [vx, vy, vz] = rotatePoint(vx0, vy0, vz0, rotLng, rotLat);
-    if (vz > 0) {
-      const vsx = cx + vx * r;
-      const vsy = cy - vy * r;
-      ctx.fillStyle = '#F1EFEA';
-      ctx.strokeStyle = accentHex;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(vsx, vsy, 4.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
+    if (visitorCity) {
+      const [vx0, vy0, vz0] = latLngToCartesian(visitorCity.lat, visitorCity.lng);
+      const [vx, vy, vz] = rotatePoint(vx0, vy0, vz0, rotLng, rotLat);
+      if (vz > 0) {
+        const vsx = cx + vx * r;
+        const vsy = cy - vy * r;
+        ctx.fillStyle = '#F1EFEA';
+        ctx.strokeStyle = accentHex;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(vsx, vsy, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
 
-      ctx.font = '600 12px "Geist Mono Variable", monospace';
-      ctx.fillStyle = '#F1EFEA';
-      ctx.fillText(`${selectedCity.name} · you`, vsx + 8, vsy + 14);
+        ctx.font = '600 12px "Geist Mono Variable", monospace';
+        ctx.fillStyle = '#F1EFEA';
+        ctx.fillText(`${visitorCity.name} · you`, vsx + 8, vsy + 14);
+      }
     }
-
-    if (singleShot) return;
   }
 
   const animate = () => {
@@ -345,13 +449,12 @@ export function initHoursSection() {
 
     if (!isDragging) {
       if (targetRotLng !== null && targetRotLat !== null) {
-        // Shortest angular interpolation on Y axis
         let dLng = targetRotLng - rotLng;
         while (dLng > Math.PI) dLng -= Math.PI * 2;
         while (dLng < -Math.PI) dLng += Math.PI * 2;
         const dLat = targetRotLat - rotLat;
-        rotLng += dLng * 0.07;
-        rotLat += dLat * 0.07;
+        rotLng += dLng * 0.14;
+        rotLat += dLat * 0.14;
         if (Math.abs(dLng) < 0.004 && Math.abs(dLat) < 0.004) {
           targetRotLng = null;
           targetRotLat = null;
@@ -361,45 +464,49 @@ export function initHoursSection() {
       }
     }
 
-    drawGlobeFrame(true);
+    drawGlobeFrame();
     rafId = window.requestAnimationFrame(animate);
   };
 
-  // Pointer drag (mouse + touch)
-  const onPointerDown = (e: PointerEvent) => {
-    isDragging = true;
-    targetRotLng = null;
-    targetRotLat = null;
-    dragStartX = e.clientX;
-    dragStartY = e.clientY;
-    dragRotLng = rotLng;
-    dragRotLat = rotLat;
-    canvas.setPointerCapture(e.pointerId);
-  };
+  // Drag rotation
+  canvas.addEventListener(
+    'pointerdown',
+    (e: PointerEvent) => {
+      isDragging = true;
+      targetRotLng = null;
+      targetRotLat = null;
+      dragStartX = e.clientX;
+      dragStartY = e.clientY;
+      dragRotLng = rotLng;
+      dragRotLat = rotLat;
+      canvas.setPointerCapture(e.pointerId);
+    },
+    { signal }
+  );
 
-  const onPointerMove = (e: PointerEvent) => {
-    if (!isDragging) return;
-    const dx = e.clientX - dragStartX;
-    const dy = e.clientY - dragStartY;
-    rotLng = dragRotLng + dx * 0.0065;
-    rotLat = Math.max(-0.88, Math.min(0.88, dragRotLat + dy * 0.0065));
-    if (reduced) drawGlobeFrame(true);
-  };
+  canvas.addEventListener(
+    'pointermove',
+    (e: PointerEvent) => {
+      if (!isDragging) return;
+      const dx = e.clientX - dragStartX;
+      const dy = e.clientY - dragStartY;
+      rotLng = dragRotLng + dx * 0.0065;
+      rotLat = Math.max(-0.88, Math.min(0.88, dragRotLat + dy * 0.0065));
+      if (reduced) drawGlobeFrame();
+    },
+    { signal }
+  );
 
-  const onPointerUp = (e: PointerEvent) => {
+  const endDrag = (e: PointerEvent) => {
     if (!isDragging) return;
     isDragging = false;
     try {
       canvas.releasePointerCapture(e.pointerId);
     } catch {}
   };
+  canvas.addEventListener('pointerup', endDrag, { signal });
+  canvas.addEventListener('pointercancel', endDrag, { signal });
 
-  canvas.addEventListener('pointerdown', onPointerDown);
-  canvas.addEventListener('pointermove', onPointerMove);
-  canvas.addEventListener('pointerup', onPointerUp);
-  canvas.addEventListener('pointercancel', onPointerUp);
-
-  // Analog Clocks + Reply text Updater
   const getCityStatus = (city: WorldCity, now: Date) => {
     const istOffset = getTimezoneOffsetMinutes(IST_TIMEZONE, now);
     const cityOffset = getTimezoneOffsetMinutes(city.timeZone, now);
@@ -412,7 +519,7 @@ export function initHoursSection() {
 
     let cardStatus = 'Early or late calls work';
     if (istOffset === cityOffset) {
-      cardStatus = delhiWorking ? 'Working now · same time zone' : 'Same time zone · flexible';
+      cardStatus = delhiWorking ? 'Working now · same zone' : 'Same time zone · flexible';
     } else if (delhiWorking && cityWorking) {
       cardStatus = 'We could talk right now';
     } else if (ov.overlapHours > 0) {
@@ -431,43 +538,61 @@ export function initHoursSection() {
 
   const renderClocks = () => {
     const now = new Date();
-    const cards = Array.from(clocksGrid.querySelectorAll<HTMLElement>('[data-clock-card]'));
+    const allCards = Array.from(clocksGrid.querySelectorAll<HTMLElement>('[data-clock-card]'));
 
-    // Build ordered list: Visitor city goes to card #1 slot after Delhi, remaining default cities deduplicated
-    const nonDelhiDefaults = DEFAULT_CITY_NAMES.map((n) => WORLD_CITIES.find((c) => c.name === n)!);
-    const orderedOtherCities = [
-      selectedCity,
-      ...nonDelhiDefaults.filter((c) => c.name !== selectedCity.name),
-    ].slice(0, Math.max(0, cards.length - 1));
+    // Toggle "You" card cleanly & deduplicate default cards if visitor chose one of them
+    if (visitorCard) {
+      if (visitorCity) {
+        visitorCard.hidden = false;
+        visitorCard.classList.add('flex');
+        visitorCard.dataset.cityName = visitorCity.name;
+        visitorCard.dataset.timezone = visitorCity.timeZone;
+        const titleEl = visitorCard.querySelector<HTMLElement>('[data-city-title]');
+        if (titleEl) titleEl.textContent = visitorCity.name;
+      } else {
+        visitorCard.hidden = true;
+        visitorCard.classList.remove('flex');
+      }
+    }
 
-    cards.forEach((card, idx) => {
+    allCards.forEach((card) => {
+      const defName = card.dataset.defaultCity;
+      if (defName) {
+        const dup = Boolean(visitorCity && defName === visitorCity.name && card.dataset.timezone === visitorCity.timeZone);
+        card.hidden = dup;
+        card.classList.toggle('flex', !dup);
+      }
+
+      if (card.hidden) return;
+
+      const tz = card.dataset.timezone || IST_TIMEZONE;
       const isDelhi = card.dataset.isDelhi === 'true';
-      const city = isDelhi ? DELHI_CITY : orderedOtherCities[idx - 1];
-      if (!city) return;
-
-      const titleEl = card.querySelector<HTMLElement>('[data-city-title]');
-      if (!isDelhi && titleEl) titleEl.textContent = city.name;
-
       const digitalEl = card.querySelector<HTMLElement>('[data-digital-time]');
-      if (digitalEl) digitalEl.textContent = formatTimeInZone(city.timeZone, now);
+      if (digitalEl) digitalEl.textContent = formatTimeInZone(tz, now);
 
+      const hms = getZoneHourMinuteSecond(tz, now);
       const statusEl = card.querySelector<HTMLElement>('[data-clock-status]');
-      const hms = getZoneHourMinuteSecond(city.timeZone, now);
 
       if (statusEl) {
         if (isDelhi) {
           const workingNow = hms.hour >= 13 && hms.hour < 22;
           statusEl.textContent = workingNow ? 'Working now' : 'Working 1 to 10 PM';
         } else {
-          statusEl.textContent = getCityStatus(city, now).cardStatus;
+          const cityObj = WORLD_CITIES.find((c) => c.timeZone === tz && c.name === card.dataset.cityName) || {
+            name: card.dataset.cityName || tz,
+            country: '',
+            timeZone: tz,
+            lat: 0,
+            lng: 0,
+            pop: 0,
+          };
+          statusEl.textContent = getCityStatus(cityObj, now).cardStatus;
         }
       }
 
-      // Analog SVG hands
       const secDeg = hms.second * 6;
       const minDeg = hms.minute * 6 + hms.second * 0.1;
       const hrDeg = (hms.hour % 12) * 30 + hms.minute * 0.5;
-
       const setRot = (selector: string, deg: number) => {
         const line = card.querySelector<SVGLineElement>(selector);
         if (line) line.setAttribute('transform', `rotate(${deg.toFixed(1)} 28 28)`);
@@ -479,87 +604,183 @@ export function initHoursSection() {
   };
 
   const selectCity = (city: WorldCity, centerGlobe = true) => {
-    selectedCity = city;
+    visitorCity = city;
     try {
-      localStorage.setItem('vd-visitor-city', city.name);
+      localStorage.setItem('vd-visitor-city-json', JSON.stringify(city));
     } catch {}
     if (input) input.value = city.name;
     currentArcs = arcCities();
     if (centerGlobe) {
-      const mid = computeMidpointRotation(city);
+      const rot = computeTargetRotation(city);
       if (reduced) {
-        rotLng = mid.rotLng;
-        rotLat = mid.rotLat;
-        drawGlobeFrame(true);
+        rotLng = rot.rotLng;
+        rotLat = rot.rotLat;
+        drawGlobeFrame();
       } else {
-        targetRotLng = mid.rotLng;
-        targetRotLat = mid.rotLat;
+        targetRotLng = rot.rotLng;
+        targetRotLat = rot.rotLat;
       }
     }
     if (replyEl) replyEl.textContent = getCityStatus(city, new Date()).reply;
     renderClocks();
   };
 
-  // Autocomplete UI
-  const renderSuggestions = (query: string) => {
+  // Combobox state with arrow keys + Enter + Escape
+  let currentMatches: WorldCity[] = [];
+  let activeIndex = -1;
+
+  const updateActiveOption = (nextIdx: number) => {
     if (!listEl || !input) return;
-    const q = query.trim().toLowerCase();
-    const matches = WORLD_CITIES.filter((c) => c.name.toLowerCase().includes(q)).slice(0, 8);
-    if (!matches.length) {
-      listEl.innerHTML = '';
-      listEl.classList.add('hidden');
-      input.setAttribute('aria-expanded', 'false');
+    const opts = Array.from(listEl.querySelectorAll<HTMLElement>('[role="option"]'));
+    if (!opts.length) {
+      activeIndex = -1;
+      input.setAttribute('aria-activedescendant', '');
+      return;
+    }
+    activeIndex = ((nextIdx % opts.length) + opts.length) % opts.length;
+    opts.forEach((opt, i) => {
+      const on = i === activeIndex;
+      opt.setAttribute('aria-selected', String(on));
+      opt.classList.toggle('bg-[var(--accent)]', on);
+      opt.classList.toggle('text-[#0B0C0E]', on);
+    });
+    const activeOpt = opts[activeIndex];
+    input.setAttribute('aria-activedescendant', activeOpt.id);
+    activeOpt.scrollIntoView({ block: 'nearest' });
+  };
+
+  const closeList = () => {
+    listEl?.classList.add('hidden');
+    input?.setAttribute('aria-expanded', 'false');
+    input?.setAttribute('aria-activedescendant', '');
+    activeIndex = -1;
+  };
+
+  let suggestSeq = 0;
+
+  const renderSuggestions = async (query: string) => {
+    if (!listEl || !input) return;
+    const seq = ++suggestSeq;
+    const pool = cachedAllCities || (await loadAllCitiesOnFocus());
+    if (seq !== suggestSeq) return;
+    currentMatches = searchCities(query, pool, 8);
+    activeIndex = -1;
+
+    if (!currentMatches.length) {
+      listEl.replaceChildren();
+      closeList();
       return;
     }
 
-    listEl.innerHTML = matches
-      .map(
-        (c) =>
-          `<li role="option" data-city-opt="${c.name}" class="flex min-h-[44px] cursor-pointer items-center justify-between rounded-xl px-3.5 py-2 text-sm text-[#F1EFEA] hover:bg-[var(--accent)] hover:text-[#0B0C0E]"><span>${c.name}</span><span class="font-mono text-xs opacity-70">${formatTimeInZone(c.timeZone)}</span></li>`
-      )
-      .join('');
-    listEl.classList.remove('hidden');
-    input.setAttribute('aria-expanded', 'true');
+    const fragment = document.createDocumentFragment();
+    currentMatches.forEach((c, idx) => {
+      const li = document.createElement('li');
+      li.id = `city-opt-${idx}`;
+      li.setAttribute('role', 'option');
+      li.setAttribute('aria-selected', 'false');
+      li.className =
+        'flex min-h-[46px] cursor-pointer items-center justify-between gap-3 rounded-xl px-3.5 py-2 text-sm text-[#F1EFEA] hover:bg-[var(--accent)] hover:text-[#0B0C0E]';
 
-    listEl.querySelectorAll<HTMLElement>('[data-city-opt]').forEach((li) => {
+      const left = document.createElement('span');
+      left.className = 'font-medium';
+      left.textContent = `${c.name}, ${c.country}`;
+
+      const right = document.createElement('span');
+      right.className = 'font-mono text-xs opacity-75 shrink-0 tabular-nums';
+      right.textContent = formatTimeInZone(c.timeZone);
+
+      li.appendChild(left);
+      li.appendChild(right);
+
       li.addEventListener('mousedown', (e) => {
         e.preventDefault();
-        const found = WORLD_CITIES.find((c) => c.name === li.dataset.cityOpt);
-        if (found) {
-          selectCity(found, true);
-          listEl.classList.add('hidden');
-          input.setAttribute('aria-expanded', 'false');
-        }
+        selectCity(c, true);
+        closeList();
       });
+      fragment.appendChild(li);
     });
+
+    listEl.replaceChildren(fragment);
+    listEl.classList.remove('hidden');
+    input.setAttribute('aria-expanded', 'true');
   };
 
-  input?.addEventListener('focus', () => renderSuggestions(input.value === selectedCity.name ? '' : input.value));
-  input?.addEventListener('input', () => renderSuggestions(input.value));
-  input?.addEventListener('blur', () => {
-    window.setTimeout(() => {
-      listEl?.classList.add('hidden');
-      input?.setAttribute('aria-expanded', 'false');
-    }, 150);
-  });
+  // Lazy load ~7,300 cities JSON ONLY on first focus
+  input?.addEventListener(
+    'focus',
+    () => {
+      const q = visitorCity && input.value === visitorCity.name ? '' : input.value;
+      renderSuggestions(q);
+    },
+    { signal }
+  );
 
-  form?.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const raw = input?.value.trim() || '';
-    const q = raw.toLowerCase();
-    const exact = WORLD_CITIES.find((c) => c.name.toLowerCase() === q);
-    const partial = exact || WORLD_CITIES.find((c) => c.name.toLowerCase().includes(q));
-    listEl?.classList.add('hidden');
-    input?.setAttribute('aria-expanded', 'false');
+  input?.addEventListener(
+    'input',
+    () => {
+      renderSuggestions(input.value);
+    },
+    { signal }
+  );
 
-    if (partial && q.length > 0) {
-      selectCity(partial, true);
-    } else if (replyEl) {
-      replyEl.textContent = 'Not on my list yet. Try the nearest big city.';
-    }
-  });
+  input?.addEventListener(
+    'keydown',
+    (e) => {
+      const open = input.getAttribute('aria-expanded') === 'true';
+      if (!open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+        e.preventDefault();
+        renderSuggestions(input.value);
+        return;
+      }
+      if (!open) return;
 
-  // Viewport observer pauses off-screen globe loop & triggers lazy /data/land.json fetch
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        updateActiveOption(activeIndex < 0 ? 0 : activeIndex + 1);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        updateActiveOption(activeIndex <= 0 ? currentMatches.length - 1 : activeIndex - 1);
+      } else if (e.key === 'Enter' && activeIndex >= 0 && currentMatches[activeIndex]) {
+        e.preventDefault();
+        selectCity(currentMatches[activeIndex], true);
+        closeList();
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        closeList();
+      }
+    },
+    { signal }
+  );
+
+  input?.addEventListener(
+    'blur',
+    () => {
+      window.setTimeout(closeList, 160);
+    },
+    { signal }
+  );
+
+  form?.addEventListener(
+    'submit',
+    async (e) => {
+      e.preventDefault();
+      const raw = input?.value.trim() || '';
+      closeList();
+      if (!raw) {
+        if (replyEl) replyEl.textContent = 'Not on my list yet. Try the nearest big city.';
+        return;
+      }
+      const pool = cachedAllCities || (await loadAllCitiesOnFocus());
+      const matches = searchCities(raw, pool, 1);
+      if (matches[0]) {
+        selectCity(matches[0], true);
+      } else if (replyEl) {
+        replyEl.textContent = 'Not on my list yet. Try the nearest big city.';
+      }
+    },
+    { signal }
+  );
+
   const io = new IntersectionObserver(
     (entries) => {
       const visible = entries.some((e) => e.isIntersecting);
@@ -567,7 +788,7 @@ export function initHoursSection() {
       if (visible) {
         loadLandDots();
         if (reduced) {
-          drawGlobeFrame(true);
+          drawGlobeFrame();
         } else if (!rafId) {
           rafId = window.requestAnimationFrame(animate);
         }
@@ -579,19 +800,25 @@ export function initHoursSection() {
 
   const onResize = () => {
     resizeCanvas();
-    drawGlobeFrame(true);
+    drawGlobeFrame();
   };
-  window.addEventListener('resize', onResize, { passive: true });
+  window.addEventListener('resize', onResize, { passive: true, signal });
 
-  // Live 1s clock ticks for analog second hands & status updates
-  selectCity(selectedCity, false);
-  if (reduced) drawGlobeFrame(true);
+  // Apply initial state (if Asia/Kolkata and nothing saved, reply stays India message and no You card)
+  if (visitorCity) {
+    selectCity(visitorCity, false);
+  } else {
+    if (replyEl) replyEl.textContent = initialReply;
+    renderClocks();
+  }
+
+  if (reduced) drawGlobeFrame();
   const clockInterval = window.setInterval(renderClocks, 1000);
 
   cleanupHours = () => {
+    ac.abort();
     if (rafId) window.cancelAnimationFrame(rafId);
     window.clearInterval(clockInterval);
     io.disconnect();
-    window.removeEventListener('resize', onResize);
   };
 }

@@ -10,21 +10,28 @@ const { variant = 'dark' } = Astro.props;
 const isDark = variant === 'dark';
 
 const primaryDark =
-  'group flex flex-col justify-between rounded-2xl border border-[var(--accent)] bg-[var(--accent)] p-5 text-[#0B0C0E] transition-transform duration-200 hover:-translate-y-0.5';
-const tileDark =
-  'group flex flex-col justify-between rounded-2xl border border-white/12 bg-[#16181C] p-5 text-[#F1EFEA] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-[#0B0C0E]';
-const tileLight =
-  'group flex flex-col justify-between rounded-2xl border border-line-light bg-paper p-5 text-ink transition-all duration-200 hover:-translate-y-0.5 hover:border-ink hover:bg-[var(--accent)] hover:text-[#0B0C0E]';
+  'lg:col-span-3 group flex flex-col justify-between rounded-2xl border border-[var(--accent)] bg-[var(--accent)] p-6 text-[#0B0C0E] transition-transform duration-200 hover:-translate-y-0.5';
+const topTileDark =
+  'lg:col-span-3 group flex flex-col justify-between rounded-2xl border border-white/12 bg-[#16181C] p-6 text-[#F1EFEA] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-[#0B0C0E]';
+const topTileLight =
+  'lg:col-span-3 group flex flex-col justify-between rounded-2xl border border-line-light bg-paper p-6 text-ink transition-all duration-200 hover:-translate-y-0.5 hover:border-ink hover:bg-[var(--accent)] hover:text-[#0B0C0E]';
+
+const bottomTileDark =
+  'lg:col-span-2 group flex flex-col justify-between rounded-2xl border border-white/12 bg-[#16181C] p-5 text-[#F1EFEA] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-[#0B0C0E]';
+const bottomTileLight =
+  'lg:col-span-2 group flex flex-col justify-between rounded-2xl border border-line-light bg-paper p-5 text-ink transition-all duration-200 hover:-translate-y-0.5 hover:border-ink hover:bg-[var(--accent)] hover:text-[#0B0C0E]';
 
 const labelCls = isDark
   ? 'mono-label text-[var(--accent)] group-hover:text-[#0B0C0E]'
   : 'mono-label text-[var(--accent-deep)] font-semibold group-hover:text-[#0B0C0E]';
-const valCls = 'mt-2 font-sans text-[15px] font-semibold break-words';
+const valTopCls = 'mt-2.5 font-sans text-lg font-semibold';
+const valSingleLineCls =
+  'mt-2.5 font-sans text-[13.5px] sm:text-[14.5px] xl:text-[15px] font-semibold whitespace-nowrap overflow-x-auto';
 const actionCls = 'mt-5 inline-flex items-center gap-1.5 text-sm font-semibold';
 ---
 
-<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-  <!-- 1. Book a 20-min call (highlighted accent tile) -->
+<div class="grid grid-cols-1 gap-4 lg:grid-cols-6">
+  <!-- Top row (desktop: span 3 cols each = half width; mobile: full width): Book a 20-min call & WhatsApp -->
   <a
     href={CONTACT.bookingUrl}
     target="_blank"
@@ -36,7 +43,7 @@ const actionCls = 'mt-5 inline-flex items-center gap-1.5 text-sm font-semibold';
         <span class="mono-label font-semibold text-[#0B0C0E]">Book a 20-min call</span>
         <Calendar class="h-4 w-4 text-[#0B0C0E]" aria-hidden="true" />
       </div>
-      <p class="mt-2 font-sans text-[15px] font-semibold text-[#0B0C0E] break-words">
+      <p class="mt-2.5 font-sans text-lg font-semibold text-[#0B0C0E]">
         Google Calendar
       </p>
     </div>
@@ -46,13 +53,12 @@ const actionCls = 'mt-5 inline-flex items-center gap-1.5 text-sm font-semibold';
     </span>
   </a>
 
-  <!-- 2. WhatsApp -->
   <a
     href={CONTACT.whatsappHref}
     target="_blank"
     rel="noopener noreferrer"
     data-wa-link
-    class={isDark ? tileDark : tileLight}
+    class={isDark ? topTileDark : topTileLight}
   >
     <div>
       <div class="flex items-center justify-between gap-2">
@@ -62,7 +68,7 @@ const actionCls = 'mt-5 inline-flex items-center gap-1.5 text-sm font-semibold';
           aria-hidden="true"
         />
       </div>
-      <p class={valCls}>{CONTACT.phoneDisplay}</p>
+      <p class={valTopCls}>{CONTACT.phoneDisplay}</p>
     </div>
     <span class={actionCls}>
       <span>Message directly</span>
@@ -70,8 +76,8 @@ const actionCls = 'mt-5 inline-flex items-center gap-1.5 text-sm font-semibold';
     </span>
   </a>
 
-  <!-- 3. Call me -->
-  <a href={CONTACT.phoneHref} class={isDark ? tileDark : tileLight}>
+  <!-- Bottom row (desktop: 3 tiles spanning 2 cols each; mobile: full width stacked) -->
+  <a href={CONTACT.phoneHref} class={isDark ? bottomTileDark : bottomTileLight}>
     <div>
       <div class="flex items-center justify-between gap-2">
         <span class={labelCls}>Call me</span>
@@ -80,7 +86,7 @@ const actionCls = 'mt-5 inline-flex items-center gap-1.5 text-sm font-semibold';
           aria-hidden="true"
         />
       </div>
-      <p class={valCls}>{CONTACT.phoneDisplay}</p>
+      <p class={valSingleLineCls}>{CONTACT.phoneDisplay}</p>
     </div>
     <span class={actionCls}>
       <span>Tap to dial</span>
@@ -88,9 +94,8 @@ const actionCls = 'mt-5 inline-flex items-center gap-1.5 text-sm font-semibold';
     </span>
   </a>
 
-  <!-- 4. Email (+ Copy with toast) -->
-  <div class={isDark ? tileDark : tileLight}>
-    <div>
+  <div class={isDark ? bottomTileDark : bottomTileLight}>
+    <div class="min-w-0">
       <div class="flex items-center justify-between gap-2">
         <span class={labelCls}>Email</span>
         <Mail
@@ -98,7 +103,7 @@ const actionCls = 'mt-5 inline-flex items-center gap-1.5 text-sm font-semibold';
           aria-hidden="true"
         />
       </div>
-      <a href={CONTACT.mailtoHref} class={`${valCls} block break-all hover:underline`}>
+      <a href={CONTACT.mailtoHref} class={`${valSingleLineCls} block hover:underline`}>
         {CONTACT.email}
       </a>
     </div>
@@ -120,14 +125,13 @@ const actionCls = 'mt-5 inline-flex items-center gap-1.5 text-sm font-semibold';
     </div>
   </div>
 
-  <!-- 5. LinkedIn -->
   <a
     href={CONTACT.linkedinUrl}
     target="_blank"
     rel="noopener noreferrer"
-    class={isDark ? tileDark : tileLight}
+    class={isDark ? bottomTileDark : bottomTileLight}
   >
-    <div>
+    <div class="min-w-0">
       <div class="flex items-center justify-between gap-2">
         <span class={labelCls}>LinkedIn</span>
         <ArrowUpRight
@@ -135,7 +139,7 @@ const actionCls = 'mt-5 inline-flex items-center gap-1.5 text-sm font-semibold';
           aria-hidden="true"
         />
       </div>
-      <p class={valCls}>/in/vivekdhoundiyal</p>
+      <p class={valSingleLineCls}>/in/vivekdhoundiyal</p>
     </div>
     <span class={actionCls}>
       <span>Open profile</span>

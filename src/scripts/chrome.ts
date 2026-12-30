@@ -14,7 +14,9 @@ let mobileBarCleanup: (() => void) | null = null;
 
 export function forceRevealFallback() {
   document
-    .querySelectorAll<HTMLElement>('[data-reveal], [data-hero-reveal], .hero-line-inner')
+    .querySelectorAll<HTMLElement>(
+      '[data-reveal], [data-hero-reveal], .hero-line-inner, .word-reveal-inner, [data-why-card], [data-why-headline], [data-sell-row], [data-founder-word]'
+    )
     .forEach((el) => {
       el.style.opacity = '1';
       if (el.style.transform && el.style.transform !== 'none') {
@@ -60,6 +62,7 @@ function runPreloader() {
   const preloader = document.getElementById('site-preloader');
   if (!preloader) return;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isHome = window.location.pathname === '/' || window.location.pathname === '';
 
   let alreadyDone = false;
   try {
@@ -67,6 +70,7 @@ function runPreloader() {
   } catch {}
 
   if (
+    !isHome ||
     reduced ||
     alreadyDone ||
     window.location.pathname.startsWith('/for/') ||
@@ -76,7 +80,8 @@ function runPreloader() {
     return;
   }
 
-  const counterEl = document.getElementById('preloader-counter');
+  const odoTens = preloader.querySelector<HTMLElement>('[data-odo-tens]');
+  const odoOnes = preloader.querySelector<HTMLElement>('[data-odo-ones]');
   const topPanel = preloader.querySelector<HTMLElement>('[data-preloader-top]');
   const bottomPanel = preloader.querySelector<HTMLElement>('[data-preloader-bottom]');
   const seam = preloader.querySelector<HTMLElement>('[data-preloader-seam]');
@@ -89,7 +94,6 @@ function runPreloader() {
     gsap.set(dot, { x: dx, y: dy, scale: 0.45, opacity: 0.25, transformOrigin: 'center' });
   });
 
-  const state = { val: 0 };
   let dismissed = false;
 
   const splitOpen = () => {
@@ -105,11 +109,11 @@ function runPreloader() {
     if (stage) splitTl.to(stage, { opacity: 0, duration: 0.16, ease: 'power2.out' }, 0);
     if (seam) splitTl.to(seam, { scaleX: 1, duration: 0.22, ease: 'power2.out' }, 0);
     if (topPanel && bottomPanel) {
-      splitTl.to(topPanel, { yPercent: -100, duration: 0.48, ease: 'power4.inOut' }, 0.12);
-      splitTl.to(bottomPanel, { yPercent: 100, duration: 0.48, ease: 'power4.inOut' }, 0.12);
-      if (seam) splitTl.to(seam, { opacity: 0, duration: 0.18 }, 0.32);
+      splitTl.to(topPanel, { yPercent: -100, duration: 0.46, ease: 'power4.inOut' }, 0.12);
+      splitTl.to(bottomPanel, { yPercent: 100, duration: 0.46, ease: 'power4.inOut' }, 0.12);
+      if (seam) splitTl.to(seam, { opacity: 0, duration: 0.16 }, 0.3);
     } else {
-      splitTl.to(preloader, { yPercent: -100, duration: 0.45, ease: 'power4.inOut' });
+      splitTl.to(preloader, { yPercent: -100, duration: 0.44, ease: 'power4.inOut' });
     }
   };
 
@@ -122,6 +126,7 @@ function runPreloader() {
     { once: true }
   );
 
+  // Rolling digits 00 -> 100 in 0.9s + dot-matrix assembly
   const prepTl = gsap.timeline({ onComplete: splitOpen });
   prepTl.to(
     dots,
@@ -130,26 +135,34 @@ function runPreloader() {
       y: 0,
       scale: 1,
       opacity: 1,
-      duration: 0.44,
-      stagger: 0.01,
+      duration: 0.55,
+      stagger: 0.012,
       ease: 'back.out(1.4)',
     },
     0
   );
-  prepTl.to(
-    state,
-    {
-      val: 100,
-      duration: 0.48,
-      ease: 'power2.out',
-      onUpdate: () => {
-        if (counterEl) {
-          counterEl.textContent = String(Math.round(state.val)).padStart(2, '0');
-        }
+  if (odoTens) {
+    prepTl.to(
+      odoTens,
+      {
+        y: `${-10 * 1.05}em`,
+        duration: 0.9,
+        ease: 'power2.inOut',
       },
-    },
-    0
-  );
+      0
+    );
+  }
+  if (odoOnes) {
+    prepTl.to(
+      odoOnes,
+      {
+        y: `${-20 * 1.05}em`,
+        duration: 0.9,
+        ease: 'power2.inOut',
+      },
+      0
+    );
+  }
 }
 
 function initFloatingNavVisibility() {
@@ -551,37 +564,153 @@ function bindMagneticCtas() {
   });
 }
 
-function bindLimePageWipe() {
+let lastClickX = 0;
+let lastClickY = 0;
+
+function bindObysGridTransition() {
   if (document.documentElement.dataset.curtainBound) return;
   document.documentElement.dataset.curtainBound = '1';
 
+  window.addEventListener(
+    'pointerdown',
+    (e) => {
+      lastClickX = e.clientX;
+      lastClickY = e.clientY;
+    },
+    { passive: true }
+  );
+
+  const getOriginIndex = () => {
+    const w = window.innerWidth || 1280;
+    const h = window.innerHeight || 800;
+    const px = lastClickX || w / 2;
+    const py = lastClickY || h / 2;
+    const col = Math.max(0, Math.min(5, Math.floor((px / w) * 6)));
+    const row = Math.max(0, Math.min(3, Math.floor((py / h) * 4)));
+    return row * 6 + col;
+  };
+
   document.addEventListener('astro:before-preparation', () => {
+    const curtain = document.getElementById('obys-grid-curtain');
+    if (!curtain) return;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const curtain = document.getElementById('page-curtain');
-    if (reduced || !curtain) return;
+    const tiles = curtain.querySelectorAll<HTMLElement>('[data-grid-tile]');
     curtain.classList.remove('hidden');
-    gsap.fromTo(curtain, { xPercent: -100 }, { xPercent: 0, duration: 0.22, ease: 'power3.inOut' });
+    curtain.classList.add('grid');
+
+    if (reduced) {
+      gsap.fromTo(curtain, { opacity: 0 }, { opacity: 1, duration: 0.16, ease: 'power1.out' });
+      return;
+    }
+
+    gsap.set(curtain, { opacity: 1 });
+    gsap.fromTo(
+      tiles,
+      { rotateY: 90, opacity: 0, scale: 0.92 },
+      {
+        rotateY: 0,
+        opacity: 1,
+        scale: 1,
+        duration: 0.15,
+        stagger: { amount: 0.13, grid: [4, 6], from: getOriginIndex() },
+        ease: 'power2.out',
+      }
+    );
   });
 
   document.addEventListener('astro:after-swap', () => {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const curtain = document.getElementById('page-curtain');
+    const curtain = document.getElementById('obys-grid-curtain');
     if (!curtain) return;
-    if (reduced) {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const tiles = curtain.querySelectorAll<HTMLElement>('[data-grid-tile]');
+    const hideCurtain = () => {
       curtain.classList.add('hidden');
+      curtain.classList.remove('grid');
+    };
+
+    if (reduced) {
+      gsap.to(curtain, { opacity: 0, duration: 0.16, ease: 'power1.out', onComplete: hideCurtain });
       return;
     }
+
     curtain.classList.remove('hidden');
+    curtain.classList.add('grid');
     gsap.fromTo(
-      curtain,
-      { xPercent: 0 },
+      tiles,
+      { rotateY: 0, opacity: 1, scale: 1 },
       {
-        xPercent: 100,
-        duration: 0.28,
-        ease: 'power3.inOut',
-        onComplete: () => curtain.classList.add('hidden'),
+        rotateY: -90,
+        opacity: 0,
+        scale: 0.92,
+        duration: 0.17,
+        stagger: { amount: 0.15, grid: [4, 6], from: getOriginIndex() },
+        ease: 'power2.in',
+        onComplete: hideCurtain,
       }
     );
+  });
+}
+
+function bindHoverScramble() {
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fine = window.matchMedia('(pointer: fine)').matches;
+  if (reduced || !fine) return;
+
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+  const targets = document.querySelectorAll<HTMLElement>(
+    '[data-nav-link], .btn-pill-lime, .btn-pill-ink'
+  );
+
+  targets.forEach((el) => {
+    if (el.dataset.scrambleBound) return;
+    el.dataset.scrambleBound = '1';
+
+    // Pick text holder span so SVG icons are untouched
+    const textTarget =
+      el.tagName === 'A' && !el.querySelector('span')
+        ? el
+        : el.querySelector<HTMLElement>('span:not(:has(svg))') || el;
+    const original = (textTarget.textContent || '').trim();
+    if (!original || original.length > 26) return;
+    if (!el.getAttribute('aria-label')) el.setAttribute('aria-label', original);
+
+    let rafId = 0;
+
+    el.addEventListener('mouseenter', () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      const start = performance.now();
+      const dur = 240;
+
+      const tick = (now: number) => {
+        const t = Math.min(1, (now - start) / dur);
+        const locked = Math.floor(t * original.length);
+        let out = '';
+        for (let i = 0; i < original.length; i += 1) {
+          const c = original[i];
+          if (i < locked || c === ' ' || c === '’' || c === "'" || c === '-') {
+            out += c;
+          } else {
+            out += chars[Math.floor(Math.random() * chars.length)];
+          }
+        }
+        textTarget.textContent = out;
+        if (t < 1) {
+          rafId = requestAnimationFrame(tick);
+        } else {
+          textTarget.textContent = original;
+          rafId = 0;
+        }
+      };
+      rafId = requestAnimationFrame(tick);
+    });
+
+    el.addEventListener('mouseleave', () => {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      textTarget.textContent = original;
+    });
   });
 }
 
@@ -675,6 +804,94 @@ function initSlidingCenterNav() {
   requestAnimationFrame(() => movePillTo(activeLink));
 }
 
+function initWordRevealHeadlines() {
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const headings = document.querySelectorAll<HTMLElement>('[data-word-reveal]');
+  if (!headings.length) return;
+
+  headings.forEach((h) => {
+    if (h.dataset.wordsSplit) return;
+    h.dataset.wordsSplit = '1';
+
+    // Walk text nodes and wrap individual words in mask + rising span while preserving child elements (e.g. italic spans)
+    const walkAndSplit = (node: Node) => {
+      if (node.nodeType === Node.TEXT_NODE) {
+        const txt = node.textContent || '';
+        if (!txt.trim()) return;
+        const frag = document.createDocumentFragment();
+        const parts = txt.split(/(\s+)/);
+        for (const p of parts) {
+          if (!p) continue;
+          if (/^\s+$/.test(p)) {
+            frag.appendChild(document.createTextNode(p));
+          } else {
+            const outer = document.createElement('span');
+            outer.className = 'inline-block overflow-hidden align-bottom py-[0.04em]';
+            const inner = document.createElement('span');
+            inner.className = 'word-reveal-inner inline-block';
+            inner.textContent = p;
+            outer.appendChild(inner);
+            frag.appendChild(outer);
+          }
+        }
+        node.parentNode?.replaceChild(frag, node);
+      } else if (node.nodeType === Node.ELEMENT_NODE) {
+        Array.from(node.childNodes).forEach(walkAndSplit);
+      }
+    };
+
+    walkAndSplit(h);
+    if (reduced) return;
+
+    const inners = h.querySelectorAll<HTMLElement>('.word-reveal-inner');
+    if (!inners.length) return;
+
+    gsap.from(inners, {
+      yPercent: 110,
+      duration: 0.8,
+      stagger: 0.06,
+      ease: 'power3.out',
+      immediateRender: false,
+      clearProps: 'transform',
+      scrollTrigger: {
+        trigger: h,
+        start: 'top 90%',
+        once: true,
+      },
+    });
+  });
+}
+
+let viewportFailsafeIo: IntersectionObserver | null = null;
+
+function initViewportRevealFailsafe() {
+  viewportFailsafeIo?.disconnect();
+  const targets = document.querySelectorAll<HTMLElement>(
+    '.word-reveal-inner, [data-why-card], [data-why-headline], [data-sell-row], [data-dayone-step]'
+  );
+  if (!targets.length) return;
+
+  viewportFailsafeIo = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const el = entry.target as HTMLElement;
+        window.setTimeout(() => {
+          if (parseFloat(getComputedStyle(el).opacity) < 0.9) {
+            el.style.opacity = '1';
+            if (el.style.transform && el.style.transform !== 'none') {
+              el.style.transform = 'none';
+            }
+          }
+        }, 420);
+        viewportFailsafeIo?.unobserve(el);
+      }
+    },
+    { threshold: 0.05 }
+  );
+  targets.forEach((t) => viewportFailsafeIo?.observe(t));
+}
+
 export function initGlobalChrome() {
   runPreloader();
   initLenis();
@@ -686,7 +903,10 @@ export function initGlobalChrome() {
   initDesktopFloatingContact();
   bindEmailCopy();
   bindMagneticCtas();
-  bindLimePageWipe();
+  bindHoverScramble();
+  bindObysGridTransition();
+  initWordRevealHeadlines();
+  initViewportRevealFailsafe();
   updateLiveIstClocks();
 
   if (istClockInterval) window.clearInterval(istClockInterval);
@@ -702,5 +922,7 @@ export function cleanupGlobalChrome() {
   scrollNavCleanup = null;
   mobileBarCleanup?.();
   mobileBarCleanup = null;
+  viewportFailsafeIo?.disconnect();
+  viewportFailsafeIo = null;
   ScrollTrigger.getAll().forEach((t) => t.kill());
 }

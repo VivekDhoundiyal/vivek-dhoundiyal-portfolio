@@ -10,7 +10,6 @@ export function initFounderHome() {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const isDesktop = window.matchMedia('(min-width: 1024px)').matches;
 
-  // Live Delhi hero pill clock
   const updateHeroClock = () => {
     const el = document.getElementById('hero-delhi-time');
     if (el) el.textContent = formatTimeInZone(IST_TIMEZONE, new Date());
@@ -19,7 +18,7 @@ export function initFounderHome() {
   if (delhiClockTimer) window.clearInterval(delhiClockTimer);
   delhiClockTimer = window.setInterval(updateHeroClock, 60000);
 
-  // Intro video lazy click loader (when /media/intro.mp4 was included at build time)
+  // Lazy intro video loader
   const playBtn = document.getElementById('intro-video-play');
   const posterEl = document.getElementById('intro-video-poster');
   const overlayEl = document.getElementById('intro-video-overlay');
@@ -27,9 +26,7 @@ export function initFounderHome() {
   if (playBtn && videoEl && !playBtn.dataset.bound) {
     playBtn.dataset.bound = '1';
     playBtn.addEventListener('click', () => {
-      if (!videoEl.src) {
-        videoEl.src = '/media/intro.mp4';
-      }
+      if (!videoEl.src) videoEl.src = '/media/intro.mp4';
       posterEl?.classList.add('hidden');
       overlayEl?.classList.add('hidden');
       videoEl.classList.remove('hidden');
@@ -46,15 +43,21 @@ export function initFounderHome() {
   if (reduced) {
     heroLines.forEach((el) => gsap.set(el, { yPercent: 0, opacity: 1 }));
     heroReveals.forEach((el) => gsap.set(el, { y: 0, opacity: 1 }));
+    document.querySelectorAll<HTMLElement>('[data-founder-word]').forEach((w) => {
+      w.style.opacity = '1';
+    });
     const dayOneFill = document.getElementById('day-one-line-fill');
     if (dayOneFill) dayOneFill.style.transform = 'scaleX(1)';
-  } else if (hero) {
+    return;
+  }
+
+  if (hero) {
     const startHero = () => {
       const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
       if (cutout) {
         tl.fromTo(
           cutout,
-          { y: 36, opacity: 0.15 },
+          { y: 36, opacity: 0.25 },
           { y: 0, opacity: 1, duration: 0.72, clearProps: 'transform,opacity' },
           0
         );
@@ -62,14 +65,14 @@ export function initFounderHome() {
       tl.fromTo(
         heroLines,
         { yPercent: 105 },
-        { yPercent: 0, duration: 0.7, stagger: 0.08, clearProps: 'transform' },
-        0.1
+        { yPercent: 0, duration: 0.72, stagger: 0.08, clearProps: 'transform' },
+        0.08
       );
       tl.fromTo(
         heroReveals,
         { y: 18, opacity: 0 },
         { y: 0, opacity: 1, duration: 0.5, stagger: 0.07, clearProps: 'transform,opacity' },
-        0.26
+        0.24
       );
     };
 
@@ -80,7 +83,6 @@ export function initFounderHome() {
       window.addEventListener('vd:preloader-done', startHero, { once: true });
     }
 
-    // Subtle desktop parallax on Hero cutout & marquees
     if (isDesktop && cutout) {
       const rowL = hero.querySelector<HTMLElement>('[data-parallax-row="left"]');
       const rowR = hero.querySelector<HTMLElement>('[data-parallax-row="right"]');
@@ -102,25 +104,10 @@ export function initFounderHome() {
         },
         { passive: true }
       );
-
-      hero.querySelectorAll<HTMLElement>('[data-marquee-track]').forEach((track) => {
-        hero.addEventListener('mouseenter', () => {
-          track.getAnimations().forEach((a) => {
-            a.playbackRate = 0.4;
-          });
-        });
-        hero.addEventListener('mouseleave', () => {
-          track.getAnimations().forEach((a) => {
-            a.playbackRate = 1;
-          });
-        });
-      });
     }
   }
 
-  if (reduced) return;
-
-  // Section 2: Intro video scroll scale 0.86 -> 1
+  // Intro video scroll scale 0.86 -> 1 (when present)
   const videoStage = document.getElementById('intro-video-stage');
   if (videoStage && isDesktop) {
     gsap.fromTo(
@@ -139,120 +126,82 @@ export function initFounderHome() {
     );
   }
 
-  // Section 3: Why Me fixed right-edge progress indicator & scene animations
-  const whySection = document.getElementById('why-me');
-  const whyIndicator = document.getElementById('why-me-progress');
-  const whyDots = Array.from(document.querySelectorAll<HTMLElement>('[data-why-dot]'));
-  const whyScenes = Array.from(document.querySelectorAll<HTMLElement>('[data-why-scene]'));
-
-  if (whySection && whyIndicator && isDesktop) {
-    ScrollTrigger.create({
-      trigger: whySection,
-      start: 'top 55%',
-      end: 'bottom 45%',
-      onEnter: () => {
-        whyIndicator.style.opacity = '1';
-      },
-      onLeave: () => {
-        whyIndicator.style.opacity = '0';
-      },
-      onEnterBack: () => {
-        whyIndicator.style.opacity = '1';
-      },
-      onLeaveBack: () => {
-        whyIndicator.style.opacity = '0';
-      },
-    });
-  }
-
-  whyScenes.forEach((scene, idx) => {
-    const headline = scene.querySelector<HTMLElement>('[data-why-headline]');
-    const card = scene.querySelector<HTMLElement>('[data-why-card]');
-
-    const activateDot = () => {
-      whyDots.forEach((d, dIdx) => {
-        const active = dIdx === idx;
-        d.style.height = active ? '2rem' : '1rem';
-        d.style.backgroundColor = active ? 'var(--accent)' : 'rgba(255,255,255,0.25)';
-      });
-    };
-
-    ScrollTrigger.create({
-      trigger: scene,
-      start: 'top 55%',
-      end: 'bottom 45%',
-      onEnter: activateDot,
-      onEnterBack: activateDot,
-    });
-
-    if (headline) {
-      gsap.from(headline, {
-        y: 36,
+  // Section 3: Why Me Stacking Cards -> previous card scales to 0.92 & dims as next slides over
+  const stackCards = Array.from(document.querySelectorAll<HTMLElement>('[data-why-stack-card]'));
+  stackCards.forEach((card, idx) => {
+    // Card rises cleanly without trapping at opacity 0 (immediateRender: false + once: true)
+    const proof = card.querySelector<HTMLElement>('[data-why-card]');
+    if (proof) {
+      gsap.from(proof, {
+        y: 26,
         opacity: 0,
-        duration: 0.65,
-        ease: 'power3.out',
+        duration: 0.58,
+        ease: 'power2.out',
+        immediateRender: false,
         clearProps: 'transform,opacity',
         scrollTrigger: {
-          trigger: scene,
-          start: 'top 80%',
+          trigger: card,
+          start: 'top 88%',
           once: true,
         },
       });
     }
 
-    if (card) {
-      gsap.from(card, {
-        y: 40,
-        rotate: isDesktop ? 2.5 : 0,
-        opacity: 0,
-        duration: 0.7,
-        ease: 'power3.out',
-        clearProps: 'transform,opacity',
+    const nextCard = stackCards[idx + 1];
+    if (nextCard) {
+      gsap.to(card, {
+        scale: 0.92,
+        opacity: 0.62,
+        ease: 'none',
         scrollTrigger: {
-          trigger: scene,
-          start: 'top 80%',
-          once: true,
+          trigger: nextCard,
+          start: 'top 85%',
+          end: 'top 18%',
+          scrub: true,
         },
       });
     }
   });
 
-  // Section 4: Founder band rises in
-  const founderText = document.querySelector<HTMLElement>('[data-founder-band-text]');
-  if (founderText) {
-    gsap.from(founderText, {
-      y: 42,
-      opacity: 0,
-      duration: 0.72,
-      ease: 'power3.out',
-      clearProps: 'transform,opacity',
-      scrollTrigger: {
-        trigger: '#founder-band',
-        start: 'top 82%',
-        once: true,
-      },
-    });
+  // Section 4: Founder statement scroll-lit (Opal style: 20% -> 100% as you scroll through band)
+  const founderBand = document.getElementById('founder-band');
+  const founderWords = document.querySelectorAll<HTMLElement>('[data-founder-word]');
+  if (founderBand && founderWords.length) {
+    gsap.fromTo(
+      founderWords,
+      { opacity: 0.2 },
+      {
+        opacity: 1,
+        stagger: 0.08,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: founderBand,
+          start: 'top 82%',
+          end: 'bottom 58%',
+          scrub: true,
+        },
+      }
+    );
   }
 
-  // Section 5: How I sell rows slide in with stagger
-  const sellRows = document.querySelectorAll<HTMLElement>('[data-sell-row]');
-  if (sellRows.length) {
-    gsap.from(sellRows, {
-      y: 24,
+  // Section 5: How I sell rows (immediateRender: false + once: true per rule — never invisible on 390px or fast scroll!)
+  document.querySelectorAll<HTMLElement>('[data-sell-row]').forEach((row) => {
+    gsap.from(row, {
+      y: 20,
       opacity: 0,
-      duration: 0.52,
-      stagger: 0.08,
+      duration: 0.48,
       ease: 'power2.out',
+      immediateRender: false,
       clearProps: 'transform,opacity',
       scrollTrigger: {
-        trigger: '#how-i-sell',
-        start: 'top 76%',
+        trigger: row,
+        start: 'top 92%',
         once: true,
       },
     });
-  }
+  });
 
-  // Section 6: Day One horizontal track scrubbed fill line
+  // Section 6: Day One horizontal track scrubbed fill line + per-step immediateRender:false entrance
   const dayOneSection = document.getElementById('day-one');
   const dayOneLineFill = document.getElementById('day-one-line-fill');
   if (dayOneSection && dayOneLineFill) {
@@ -264,11 +213,27 @@ export function initFounderHome() {
         ease: 'none',
         scrollTrigger: {
           trigger: dayOneSection,
-          start: 'top 72%',
+          start: 'top 76%',
           end: 'bottom 68%',
           scrub: true,
         },
       }
     );
   }
+
+  document.querySelectorAll<HTMLElement>('[data-dayone-step]').forEach((step) => {
+    gsap.from(step, {
+      y: 20,
+      opacity: 0,
+      duration: 0.5,
+      ease: 'power2.out',
+      immediateRender: false,
+      clearProps: 'transform,opacity',
+      scrollTrigger: {
+        trigger: step,
+        start: 'top 92%',
+        once: true,
+      },
+    });
+  });
 }

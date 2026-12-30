@@ -52,9 +52,11 @@ const initialClockCities = DEFAULT_CITY_NAMES.map((cityName) => {
         <Globe class="h-4 w-4" aria-hidden="true" />
         <span>Live, right now</span>
       </p>
-      <h2 class="section-headline mt-3 text-[#F1EFEA]">
-        Your hours, <span class="font-serif-italic text-[var(--accent)]">covered.</span>
-      </h2>
+      <div class="overflow-hidden mt-3">
+        <h2 data-word-reveal class="section-headline text-[#F1EFEA]">
+          Your hours, <span class="font-serif-italic text-[var(--accent)]">covered.</span>
+        </h2>
+      </div>
       <p class="mt-4 text-lg text-[#A3A7AF] leading-relaxed">
         I work 1 PM to 10 PM India time: a full European and Gulf day, Asia’s afternoon and US East Coast mornings. Tell me where you are and I’ll show you our overlap.
       </p>
@@ -62,9 +64,9 @@ const initialClockCities = DEFAULT_CITY_NAMES.map((cityName) => {
 
     <div class="mt-10 grid gap-8 lg:grid-cols-12 lg:items-start">
       <!-- Left: Canvas 2D Orthographic Globe -->
-      <div class="lg:col-span-6">
+      <div class="lg:col-span-5">
         <div class="relative overflow-hidden rounded-3xl border border-white/10 bg-[#0B0C0E] p-4 sm:p-6">
-          <div class="relative mx-auto aspect-square w-full max-w-[490px]">
+          <div class="relative mx-auto aspect-square w-full max-w-[460px]">
             <canvas
               id="hours-globe-canvas"
               class="block h-full w-full cursor-grab active:cursor-grabbing touch-none"
@@ -80,8 +82,8 @@ const initialClockCities = DEFAULT_CITY_NAMES.map((cityName) => {
         </div>
       </div>
 
-      <!-- Right: 46-City Picker + 2-Column Analog Clock Grid -->
-      <div class="lg:col-span-6 space-y-6">
+      <!-- Right: 7,300+ World City Picker + Analog Clocks Grid (min-w 240px cards, 1 col below 520px) -->
+      <div class="lg:col-span-7 space-y-6">
         <form
           id="city-picker-form"
           class="rounded-3xl border border-white/10 bg-[#0B0C0E] p-5 sm:p-6 space-y-4"
@@ -103,36 +105,38 @@ const initialClockCities = DEFAULT_CITY_NAMES.map((cityName) => {
                 aria-autocomplete="list"
                 aria-expanded="false"
                 aria-controls="city-autocomplete-list"
-                placeholder="Type a city (e.g. New York, London, Berlin)…"
+                aria-activedescendant=""
+                placeholder="Search any city or country (e.g. Toronto, Lagos)…"
                 class="w-full min-h-[54px] rounded-full border border-white/15 bg-[#16181C] pl-11 pr-4 text-base text-[#F1EFEA] placeholder:text-[#A3A7AF] focus:border-[var(--accent)] focus:outline-none"
               />
               <ul
                 id="city-autocomplete-list"
                 role="listbox"
-                class="hidden absolute left-0 right-0 top-[calc(100%+6px)] z-30 max-h-60 overflow-y-auto rounded-2xl border border-white/15 bg-[#16181C] p-1.5 shadow-2xl"
+                aria-label="Matching world cities and time zones"
+                class="hidden absolute left-0 right-0 top-[calc(100%+6px)] z-30 max-h-72 overflow-y-auto rounded-2xl border border-white/15 bg-[#16181C] p-1.5 shadow-2xl"
               ></ul>
             </div>
             <button
               type="submit"
               class="btn-pill-lime shrink-0"
             >
-              Show
+              <span>Show</span>
             </button>
           </div>
           <p id="city-picker-reply" class="text-base font-medium text-[#F1EFEA]" aria-live="polite">
-            {`New York: we share ${calculateTimezoneOverlap('America/New_York').overlapHours} working hours every day.`}
+            You’re in India too, so any time works.
           </p>
         </form>
 
-        <!-- 2-Column Analog Clock Cards Grid -->
-        <div id="analog-clocks-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <!-- Analog Clocks Grid: 1 col below 520px, >= 240px min-width cards -->
+        <div id="analog-clocks-grid" class="hours-clocks-grid gap-3.5">
           <!-- Card 1: Delhi (accent fill, ink text) -->
           <div
             data-clock-card
             data-city-name={DELHI_CITY.name}
             data-timezone={DELHI_CITY.timeZone}
             data-is-delhi="true"
-            class="rounded-2xl bg-[var(--accent)] p-4 text-[#0B0C0E] flex items-center gap-3.5"
+            class="rounded-2xl bg-[var(--accent)] p-4 text-[#0B0C0E] flex items-center gap-3.5 min-w-0"
           >
             <svg viewBox="0 0 56 56" width="56" height="56" class="shrink-0" aria-hidden="true">
               <circle cx="28" cy="28" r="25" fill="none" stroke="rgba(11,12,14,0.28)" stroke-width="1.5" />
@@ -145,10 +149,10 @@ const initialClockCities = DEFAULT_CITY_NAMES.map((cityName) => {
               <line data-hand="second" x1="28" y1="31" x2="28" y2="8" stroke="#0B0C0E" stroke-width="1.2" stroke-linecap="round" opacity="0.65" />
               <circle cx="28" cy="28" r="2.2" fill="#0B0C0E" />
             </svg>
-            <div class="min-w-0">
-              <div class="flex items-center gap-2">
-                <p class="font-sans text-base font-semibold text-[#0B0C0E] truncate">Delhi</p>
-                <span class="mono-label text-[13px] font-semibold text-[#0B0C0E]/80">ME</span>
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-baseline gap-2">
+                <p class="font-sans text-base font-semibold leading-snug text-[#0B0C0E] break-words">Delhi</p>
+                <span class="mono-label text-[13px] font-semibold text-[#0B0C0E]/80 shrink-0">ME</span>
               </div>
               <p data-digital-time class="font-mono text-lg font-semibold tabular-nums text-[#0B0C0E]">
                 {initialDelhi}
@@ -159,17 +163,46 @@ const initialClockCities = DEFAULT_CITY_NAMES.map((cityName) => {
             </div>
           </div>
 
-          <!-- Remaining default cards (populated & re-ordered client-side for visitor's city second with "You" badge) -->
-          {initialClockCities.map((c, idx) => (
+          <!-- Card 2: Visitor ("You") slot — shown when visitor is outside Asia/Kolkata OR chooses a city -->
+          <div
+            data-clock-card
+            data-visitor-slot="true"
+            hidden
+            class="rounded-2xl border-2 border-[var(--accent)] bg-[#0B0C0E] p-4 text-[#F1EFEA] items-center gap-3.5 min-w-0"
+          >
+            <svg viewBox="0 0 56 56" width="56" height="56" class="shrink-0" aria-hidden="true">
+              <circle cx="28" cy="28" r="25" fill="none" stroke="rgba(255,255,255,0.20)" stroke-width="1.5" />
+              <circle cx="28" cy="4" r="1.3" fill="#A3A7AF" />
+              <circle cx="52" cy="28" r="1.3" fill="#A3A7AF" />
+              <circle cx="28" cy="52" r="1.3" fill="#A3A7AF" />
+              <circle cx="4" cy="28" r="1.3" fill="#A3A7AF" />
+              <line data-hand="hour" x1="28" y1="28" x2="28" y2="15" stroke="#F1EFEA" stroke-width="2.6" stroke-linecap="round" />
+              <line data-hand="minute" x1="28" y1="28" x2="28" y2="10" stroke="#F1EFEA" stroke-width="2" stroke-linecap="round" />
+              <line data-hand="second" x1="28" y1="31" x2="28" y2="8" stroke="var(--accent)" stroke-width="1.2" stroke-linecap="round" />
+              <circle cx="28" cy="28" r="2.2" fill="var(--accent)" />
+            </svg>
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <p data-city-title class="font-sans text-base font-semibold leading-snug text-[#F1EFEA] break-words">
+                  New York
+                </p>
+                <span class="rounded-full bg-[var(--accent)] px-2 py-0.5 font-mono text-[13px] font-semibold uppercase leading-none text-[#0B0C0E] shrink-0">
+                  You
+                </span>
+              </div>
+              <p data-digital-time class="font-mono text-lg font-semibold tabular-nums text-[#F1EFEA]"></p>
+              <p data-clock-status class="text-[13px] text-[#A3A7AF]"></p>
+            </div>
+          </div>
+
+          <!-- Default City Cards (2-line full names, zero truncation) -->
+          {initialClockCities.map((c) => (
             <div
               data-clock-card
+              data-default-city={c.name}
               data-city-name={c.name}
               data-timezone={c.timeZone}
-              data-visitor-slot={idx === 0 ? 'true' : undefined}
-              class:list={[
-                'rounded-2xl bg-[#0B0C0E] p-4 text-[#F1EFEA] flex items-center gap-3.5',
-                idx === 0 ? 'border-2 border-[var(--accent)]' : 'border border-white/10',
-              ]}
+              class="rounded-2xl border border-white/10 bg-[#0B0C0E] p-4 text-[#F1EFEA] flex items-center gap-3.5 min-w-0"
             >
               <svg viewBox="0 0 56 56" width="56" height="56" class="shrink-0" aria-hidden="true">
                 <circle cx="28" cy="28" r="25" fill="none" stroke="rgba(255,255,255,0.20)" stroke-width="1.5" />
@@ -182,17 +215,10 @@ const initialClockCities = DEFAULT_CITY_NAMES.map((cityName) => {
                 <line data-hand="second" x1="28" y1="31" x2="28" y2="8" stroke="var(--accent)" stroke-width="1.2" stroke-linecap="round" />
                 <circle cx="28" cy="28" r="2.2" fill="var(--accent)" />
               </svg>
-              <div class="min-w-0">
-                <div class="flex items-center gap-2">
-                  <p data-city-title class="font-sans text-base font-semibold text-[#F1EFEA] truncate">
-                    {c.name}
-                  </p>
-                  {idx === 0 && (
-                    <span data-you-badge class="rounded-full bg-[var(--accent)] px-2 py-0.5 font-mono text-[13px] font-semibold uppercase leading-none text-[#0B0C0E]">
-                      You
-                    </span>
-                  )}
-                </div>
+              <div class="min-w-0 flex-1">
+                <p data-city-title class="font-sans text-base font-semibold leading-snug text-[#F1EFEA] break-words">
+                  {c.name}
+                </p>
                 <p data-digital-time class="font-mono text-lg font-semibold tabular-nums text-[#F1EFEA]">
                   {c.digital}
                 </p>
@@ -207,3 +233,15 @@ const initialClockCities = DEFAULT_CITY_NAMES.map((cityName) => {
     </div>
   </div>
 </section>
+
+<style>
+  .hours-clocks-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  @media (min-width: 520px) {
+    .hours-clocks-grid {
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    }
+  }
+</style>

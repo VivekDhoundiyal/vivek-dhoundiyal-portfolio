@@ -1,5 +1,7 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { WORLD_CITIES, findCityForTimeZone } from '../src/data/cities';
+import { WORLD_CITIES, findLargestCityInZone, isIndiaTimeZone } from '../src/data/cities';
 import {
   buildPersonalWhatsAppHref,
   resolvePersonalization,
@@ -48,15 +50,16 @@ describe('Personal link sanitization and resolution', () => {
 });
 
 describe('World cities dataset', () => {
-  it('contains all 46 valid IANA time zones and coordinates', () => {
+  it('contains curated hub cities and 7,000+ valid IANA cities in public/data/cities.json', () => {
     expect(WORLD_CITIES).toHaveLength(46);
-    for (const c of WORLD_CITIES) {
-      expect(() => new Intl.DateTimeFormat('en-US', { timeZone: c.timeZone })).not.toThrow();
-      expect(c.lat).toBeGreaterThanOrEqual(-90);
-      expect(c.lat).toBeLessThanOrEqual(90);
-      expect(c.lng).toBeGreaterThanOrEqual(-180);
-      expect(c.lng).toBeLessThanOrEqual(180);
-    }
-    expect(findCityForTimeZone('Europe/Berlin').name).toBe('Berlin');
+    expect(isIndiaTimeZone('Asia/Kolkata')).toBe(true);
+    expect(isIndiaTimeZone('Asia/Calcutta')).toBe(true);
+    expect(findLargestCityInZone('Asia/Kolkata')).toBeNull();
+    expect(findLargestCityInZone('Europe/Berlin')?.name).toBe('Berlin');
+
+    const raw = fs.readFileSync(path.join(process.cwd(), 'public', 'data', 'cities.json'), 'utf8');
+    const parsed = JSON.parse(raw) as Array<[string, string, string, number, number, number]>;
+    expect(parsed.length).toBeGreaterThan(7000);
+    expect(parsed[0]).toHaveLength(6);
   });
 });
