@@ -156,7 +156,7 @@ const personSchema = {
     <!-- Opposite-direction Marquee Typography Layer behind cutout -->
     <div
       aria-hidden="true"
-      class="pointer-events-none absolute inset-x-0 top-[14%] md:top-[17%] z-0 flex flex-col gap-3 md:gap-5 select-none overflow-hidden"
+      class="pointer-events-none absolute inset-x-0 top-[14%] md:top-[17%] z-0 flex flex-col gap-3 md:gap-5 select-none overflow-hidden [contain:layout]"
     >
       <div data-parallax-row="left">
         <div data-marquee-track class="hero-marquee-track-left items-baseline whitespace-nowrap">
@@ -243,15 +243,14 @@ const personSchema = {
         <div class="lg:col-span-5 flex flex-col items-start lg:items-end justify-end gap-4 pb-1">
           <div
             data-hero-reveal
-            class="inline-flex flex-wrap sm:flex-nowrap items-center gap-2 rounded-full border border-white/15 bg-[#16181C]/90 px-3.5 py-2 text-[11px] font-mono text-[#F1EFEA] backdrop-blur-sm"
+            class="inline-flex min-h-[38px] items-center gap-2 rounded-full border border-white/15 bg-[#16181C]/90 px-3.5 py-1.5 text-[11px] font-mono text-[#F1EFEA] backdrop-blur-sm max-w-full overflow-hidden"
           >
             <span class="relative flex h-2 w-2 shrink-0" aria-hidden="true">
               <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#C5F82A] opacity-75"></span>
               <span class="relative inline-flex rounded-full h-2 w-2 bg-[#C5F82A]"></span>
             </span>
-            <span class="whitespace-nowrap">Open to remote · <span id="hero-delhi-time" class="tabular-nums">{initialDelhiTime}</span> Delhi</span>
-            <span id="hero-overlap-hours" class="text-[#C5F82A] tabular-nums whitespace-nowrap">
-              · {nyInitial.overlapHours}h overlap
+            <span class="truncate">
+              Open to remote · <span id="hero-delhi-time" class="tabular-nums">{initialDelhiTime}</span> Delhi <span id="hero-overlap-hours" class="text-[#C5F82A] tabular-nums">· {nyInitial.overlapHours}h overlap</span>
             </span>
           </div>
 
@@ -381,11 +380,11 @@ const personSchema = {
               >
                 <div class="md:col-span-7 space-y-5">
                   <div class="flex items-baseline gap-4">
-                    <span class="hero-outline-text font-display text-6xl sm:text-7xl font-semibold tracking-tight tabular-nums leading-none">
+                    <span aria-hidden="true" class="chapter-outline-num font-display text-6xl sm:text-7xl font-semibold tracking-tight tabular-nums leading-none">
                       {ch.num}
                     </span>
                     <span class="mono-label text-[#C5F82A]">
-                      {ch.stage} · {ch.years}
+                      {ch.num} · {ch.stage} · {ch.years}
                     </span>
                   </div>
 

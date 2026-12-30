@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>LinkedIn Banner — 1584x396</title>
+    <link rel="stylesheet" href="./_tokens.css" />
+    <style>
+      body {
+        width: 1584px;
+        height: 396px;
+        background-color: var(--ink);
+        color: var(--bone);
+        position: relative;
+      }
+      .canvas {
+        width: 1584px;
+        height: 396px;
+        padding: 46px 72px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        position: relative;
+        background:
+          radial-gradient(circle at 86% 24%, rgba(197, 248, 42, 0.14), transparent 44%),
+          var(--ink);
+      }
+      .top-row {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 48px;
+      }
+      /* EDITABLE TEXT below */
+      .headline {
+        font-size: 74px;
+        max-width: 1120px;
+        color: var(--bone);
+      }
+      .bottom-row {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        /* Keep left 400px of bottom half clear for circular LinkedIn profile photo */
+        padding-left: 420px;
+      }
+      .meta-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .meta-text {
+        font-size: 16px;
+        color: var(--mist);
+      }
+      .meta-url {
+        font-size: 16px;
+        color: var(--lime);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="canvas">
+      <div class="top-row">
+        <h1 class="display headline">
+          From first call to <span class="serif-italic" style="color: var(--lime);">signed deal.</span>
+        </h1>
+        <img src="../vd-monogram.svg" width="56" height="56" alt="VD" />
+      </div>
+
+      <div class="bottom-row">
+        <div class="deal-line">
+          <div class="deal-line-bar"></div>
+          <div class="deal-line-dot"></div>
+        </div>
+        <div class="meta-row">
+          <span class="mono meta-text">B2B Sales &amp; Partnerships · Remote · Delhi</span>
+          <span class="mono meta-url">vivekdhoundiyal.online</span>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Carousel Inner Slide — 1080x1350</title>
+    <link rel="stylesheet" href="./_tokens.css" />
+    <style>
+      body {
+        width: 1080px;
+        height: 1350px;
+        background-color: var(--bone);
+        color: var(--ink);
+      }
+      .card {
+        width: 1080px;
+        height: 1350px;
+        padding: 96px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .step-num {
+        font-size: 104px;
+        line-height: 0.9;
+        color: var(--lime-deep);
+        font-variant-numeric: tabular-nums;
+      }
+      /* EDITABLE TEXT below */
+      .headline {
+        margin-top: 24px;
+        font-size: 72px;
+        line-height: 0.96;
+      }
+      .body {
+        margin-top: 36px;
+        font-size: 31px;
+        line-height: 1.5;
+        color: var(--graphite);
+        max-width: 840px;
+      }
+      .callout {
+        margin-top: 44px;
+        padding: 36px;
+        border-radius: 24px;
+        background-color: var(--lime);
+        color: var(--ink);
+        font-size: 26px;
+        font-weight: 600;
+        line-height: 1.4;
+      }
+      .footer {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+      .byline {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 16px;
+        color: var(--graphite);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <div class="header">
+        <span class="mono" style="font-size: 16px; color: var(--lime-deep); font-weight: 600;">Slide 02 / 06</span>
+        <img src="../vd-monogram.svg" width="56" height="56" alt="VD" />
+      </div>
+
+      <div>
+        <div class="display step-num">02</div>
+        <h1 class="display headline">
+          Map procurement before pricing hits the <span class="serif-italic">inbox.</span>
+        </h1>
+        <p class="body">
+          A VP saying yes is rarely commercial sign-off. Ask on call #1 who signs legal, finance, and founder budgets—and put those milestones on a shared timeline.
+        </p>
+        <div class="callout">
+          Rule of thumb: Never email a proposal without an agreed review date on the calendar.
+        </div>
+      </div>
+
+      <div class="footer">
+        <div class="deal-line">
+          <div class="deal-line-bar" style="background-color: var(--lime-deep);"></div>
+          <div class="deal-line-dot" style="background-color: var(--lime-deep);"></div>
+        </div>
+        <div class="byline">
+          <span class="mono" style="color: var(--ink); font-weight: 600;">Vivek Dhoundiyal</span>
+          <span class="mono">Next →</span>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

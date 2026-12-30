@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Carousel Cover — 1080x1350</title>
+    <link rel="stylesheet" href="./_tokens.css" />
+    <style>
+      body {
+        width: 1080px;
+        height: 1350px;
+        background-color: var(--ink);
+        color: var(--bone);
+      }
+      .card {
+        width: 1080px;
+        height: 1350px;
+        padding: 96px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        background:
+          radial-gradient(circle at 82% 28%, rgba(197, 248, 42, 0.14), transparent 44%),
+          var(--ink);
+      }
+      .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      /* EDITABLE TEXT below */
+      .title {
+        font-size: 98px;
+        line-height: 0.92;
+      }
+      .sub {
+        margin-top: 36px;
+        font-size: 30px;
+        line-height: 1.45;
+        color: var(--mist);
+        max-width: 780px;
+      }
+      .swipe-pill {
+        margin-top: 52px;
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        padding: 18px 34px;
+        border-radius: 9999px;
+        background-color: var(--lime);
+        color: var(--ink);
+        font-size: 16px;
+        font-weight: 700;
+      }
+      .footer {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+      .byline {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 16px;
+        color: var(--mist);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <div class="header">
+        <span class="mono" style="font-size: 16px; color: var(--lime);">Playbook Carousel · 01 / 06</span>
+        <img src="../vd-monogram.svg" width="56" height="56" alt="VD" />
+      </div>
+
+      <div>
+        <h1 class="display title">
+          How to close Indian <span class="serif-italic" style="color: var(--lime);">B2B</span> deals without stalling.
+        </h1>
+        <p class="sub">
+          The four commercial shifts global SaaS and media sellers miss after discovery calls.
+        </p>
+        <div class="mono swipe-pill">Swipe to read →</div>
+      </div>
+
+      <div class="footer">
+        <div class="deal-line">
+          <div class="deal-line-bar"></div>
+          <div class="deal-line-dot"></div>
+        </div>
+        <div class="byline">
+          <span class="mono" style="color: var(--bone);">Vivek Dhoundiyal</span>
+          <span class="mono">From first call to signed deal.</span>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

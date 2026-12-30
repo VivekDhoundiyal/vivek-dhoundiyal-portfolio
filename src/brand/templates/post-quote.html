@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Post Template 01: Quote — 1080x1350</title>
+    <link rel="stylesheet" href="./_tokens.css" />
+    <style>
+      body {
+        width: 1080px;
+        height: 1350px;
+        background-color: var(--bone);
+        color: var(--ink);
+      }
+      .card {
+        width: 1080px;
+        height: 1350px;
+        padding: 96px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .tag {
+        font-size: 16px;
+        color: var(--lime-deep);
+        font-weight: 600;
+      }
+      /* EDITABLE TEXT below */
+      .quote {
+        font-size: 86px;
+        line-height: 0.96;
+        color: var(--ink);
+      }
+      .subtext {
+        margin-top: 40px;
+        font-size: 28px;
+        line-height: 1.48;
+        color: var(--graphite);
+        max-width: 780px;
+      }
+      .footer {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+      .byline {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 16px;
+        color: var(--graphite);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <div class="header">
+        <span class="mono tag">Outbound Note · 01</span>
+        <img src="../vd-monogram.svg" width="56" height="56" alt="VD" />
+      </div>
+
+      <div>
+        <h1 class="display quote">
+          Most deals die on the <span class="serif-italic" style="color: var(--lime-deep);">handoff,</span> not the opener.
+        </h1>
+        <p class="subtext">
+          Set clear stage exit criteria, confirm budget and sign-off early, and write follow-up notes a CFO can read in 30 seconds.
+        </p>
+      </div>
+
+      <div class="footer">
+        <div class="deal-line">
+          <div class="deal-line-bar" style="background-color: var(--lime-deep);"></div>
+          <div class="deal-line-dot" style="background-color: var(--lime-deep);"></div>
+        </div>
+        <div class="byline">
+          <span class="mono" style="color: var(--ink); font-weight: 600;">Vivek Dhoundiyal</span>
+          <span class="mono">From first call to signed deal.</span>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

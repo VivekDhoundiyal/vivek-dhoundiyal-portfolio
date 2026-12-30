@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Post Template 03: Tip List — 1080x1350</title>
+    <link rel="stylesheet" href="./_tokens.css" />
+    <style>
+      body {
+        width: 1080px;
+        height: 1350px;
+        background-color: var(--ink);
+        color: var(--bone);
+      }
+      .card {
+        width: 1080px;
+        height: 1350px;
+        padding: 96px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      /* EDITABLE TEXT below */
+      .headline {
+        font-size: 68px;
+        line-height: 0.96;
+        margin-bottom: 48px;
+      }
+      .list {
+        list-style: none;
+        border-top: 1px solid var(--line-dark);
+      }
+      .list li {
+        display: grid;
+        grid-template-columns: 72px 1fr;
+        align-items: baseline;
+        gap: 16px;
+        padding: 32px 0;
+        border-bottom: 1px solid var(--line-dark);
+        font-size: 28px;
+        line-height: 1.35;
+      }
+      .num {
+        font-size: 20px;
+        color: var(--lime);
+        font-weight: 600;
+      }
+      .footer {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+      .byline {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 16px;
+        color: var(--mist);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <div class="header">
+        <span class="mono" style="font-size: 16px; color: var(--lime);">Pipeline Checklist · 03</span>
+        <img src="../vd-monogram.svg" width="56" height="56" alt="VD" />
+      </div>
+
+      <div>
+        <h1 class="display headline">
+          4 checks before sending any <span class="serif-italic" style="color: var(--lime);">proposal.</span>
+        </h1>
+        <ul class="list">
+          <li>
+            <span class="mono num">01</span>
+            <span>Decision-maker and finance approver confirmed by name.</span>
+          </li>
+          <li>
+            <span class="mono num">02</span>
+            <span>Target launch date tied to a real business milestone.</span>
+          </li>
+          <li>
+            <span class="mono num">03</span>
+            <span>Two clear commercial options rather than one custom wall of text.</span>
+          </li>
+          <li>
+            <span class="mono num">04</span>
+            <span>Review meeting booked live before ending the discovery call.</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="footer">
+        <div class="deal-line">
+          <div class="deal-line-bar"></div>
+          <div class="deal-line-dot"></div>
+        </div>
+        <div class="byline">
+          <span class="mono" style="color: var(--bone);">Vivek Dhoundiyal</span>
+          <span class="mono">vivekdhoundiyal.online</span>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

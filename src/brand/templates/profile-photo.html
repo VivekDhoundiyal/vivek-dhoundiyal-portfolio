@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Profile Photo — 800x800</title>
+    <link rel="stylesheet" href="./_tokens.css" />
+    <style>
+      body {
+        width: 800px;
+        height: 800px;
+        background-color: var(--lime);
+      }
+      .frame {
+        position: relative;
+        width: 800px;
+        height: 800px;
+        background:
+          radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.25) 0%, transparent 56%),
+          var(--lime);
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        overflow: hidden;
+      }
+      /* Crisp Ink rim framing around cutout */
+      .ink-rim {
+        position: absolute;
+        inset: 0;
+        border: 22px solid var(--ink);
+        pointer-events: none;
+        z-index: 20;
+      }
+      .ink-inner-shadow {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at 50% 50%, transparent 56%, rgba(11, 12, 14, 0.24) 100%);
+        pointer-events: none;
+        z-index: 5;
+      }
+      .portrait {
+        position: relative;
+        z-index: 10;
+        height: 750px;
+        width: auto;
+        object-fit: contain;
+        object-position: bottom center;
+        filter: drop-shadow(0 14px 28px rgba(11, 12, 14, 0.36));
+      }
+    </style>
+  </head>
+  <body>
+    <main class="frame">
+      <div class="ink-inner-shadow"></div>
+      <img class="portrait" src="../../assets/vivek-cutout.png" alt="Vivek Dhoundiyal" />
+      <div class="ink-rim"></div>
+    </main>
+  </body>
+</html>

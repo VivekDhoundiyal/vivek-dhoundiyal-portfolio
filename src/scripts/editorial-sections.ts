@@ -95,7 +95,7 @@ export function initEditorialSections() {
           pin: true,
           scrub: 0.65,
           anticipatePin: 1,
-          end: () => `+=${slides.length * 760}`,
+          end: () => `+=${slides.length * 460}`,
           onUpdate: (self) => {
             const p = self.progress;
             const active = Math.min(3, Math.floor(p * 4));

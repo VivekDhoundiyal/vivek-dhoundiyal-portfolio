@@ -26,6 +26,30 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("/fonts/instrument-serif-italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Geist Variable";
+  src: url("/fonts/geist-latin.woff2") format("woff2-variations");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Geist Mono Variable";
+  src: url("/fonts/geist-mono-latin.woff2") format("woff2-variations");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 @theme inline {
   --color-ink: var(--ink);
   --color-carbon: var(--carbon);
@@ -492,15 +516,24 @@ html:not(.js) [data-exp-panel] {
   -webkit-text-stroke: 1.5px rgba(241, 239, 234, 0.14);
 }
 
-@media (min-width: 1024px) {
-  [data-chapters-stage].is-pinned-ready [data-chapters-stack] {
+.chapter-outline-num {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(241, 239, 234, 0.42);
+}
+
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  html.js [data-chapters-stack] {
     position: relative;
-    min-height: 72dvh;
+    min-height: 70dvh;
   }
 
-  [data-chapters-stage].is-pinned-ready [data-chapter-slide] {
+  html.js [data-chapter-slide] {
     position: absolute;
     inset: 0;
+  }
+
+  html.js [data-chapter-slide]:not(:first-child) {
+    clip-path: inset(100% 0% 0% 0%);
   }
 }
 
@@ -529,7 +562,7 @@ html:not(.js) [data-exp-panel] {
   font-weight: 600;
 }
 
-.prose-editorial a {
+.prose-editorial a:not(.btn-primary):not(.btn-secondary):not(.btn-pill-lime):not(.btn-pill-ink):not(.btn-pill-outline-dark):not(.btn-pill-outline-light) {
   color: var(--lime-deep);
   text-decoration: underline;
   text-underline-offset: 3px;
