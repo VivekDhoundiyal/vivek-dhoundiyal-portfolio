@@ -1,154 +1,115 @@
 ---
-import { getCollection } from 'astro:content';
-import { Picture } from 'astro:assets';
-import {
-  ArrowDownRight,
-  ArrowRight,
-  ArrowUpRight,
-  Award,
-  Calculator,
-  Calendar,
-  Clock,
-  FileSpreadsheet,
-  GraduationCap,
-  MessageSquare,
-} from '@lucide/astro';
+import fs from 'node:fs';
+import path from 'node:path';
+import { Picture, getImage } from 'astro:assets';
+import { ArrowUpRight, Calendar, MessageSquare, Play } from '@lucide/astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import WorkChapterArt from '../components/WorkChapterArt.astro';
-import WorldMapOverlap from '../components/WorldMapOverlap.astro';
+import HoursGlobeSection from '../components/HoursGlobeSection.astro';
 import vivekCutout from '../assets/vivek-cutout.png';
+import vivekPortrait from '../assets/vivek-portrait.png';
 import { CONTACT } from '../data/contact';
-import { PILLARS } from '../data/pillars';
-import { CERTIFICATES, EDUCATION, SITE, TOOLS_LIST, WHAT_I_DO } from '../data/site';
-import { FOUNDER_VENTURES } from '../data/work';
-import {
-  calculateTimezoneOverlap,
-  formatTimeInZone,
-  IST_TIMEZONE,
-} from '../lib/timezone';
-
-const allPosts = await getCollection('blog', ({ data }) => !data.draft);
-const publishedPosts = allPosts.sort(
-  (a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime()
-);
-const featuredPost = publishedPosts[0];
-const otherPosts = publishedPosts.slice(1, 5);
+import { SITE } from '../data/site';
+import { formatTimeInZone, IST_TIMEZONE } from '../lib/timezone';
 
 const initialDelhiTime = formatTimeInZone(IST_TIMEZONE, new Date());
-const nyInitial = calculateTimezoneOverlap('America/New_York', {
-  vivekWindowIst: SITE.defaultWorkingWindowIst,
-});
+const hasIntroVideo = fs.existsSync(path.join(process.cwd(), 'public', 'media', 'intro.mp4'));
+const pillThumb = await getImage({ src: vivekPortrait, width: 72, height: 72, format: 'webp' });
+const videoPoster = await getImage({ src: vivekPortrait, width: 1200, height: 800, format: 'webp' });
 
-// Homepage Experience Ledger (newest first, zero stage jargon, strictly Resume + verified old-site facts)
-const EXPERIENCE_LEDGER = [
+const WHY_ME_SCENES = [
   {
-    id: 'supersurge',
-    monogram: 'SS',
-    company: 'SuperSurge',
-    whatTheyDo: 'Creator & brand partnership advisory.',
-    role: 'Growth & Revenue Consultant',
-    period: 'Oct 2024 – Present',
-    workType: 'Remote · Consulting',
-    resultHighlight: '9M+ channel sponsorships',
-    bullets: [
-      'Own business development across brand partnerships and creator media sponsorships, including a 9M+ subscriber YouTube channel.',
-      'Build target-account lists and run outbound campaigns from initial outreach through pricing negotiation and signed proposals.',
-      'Manage ongoing commercial relationships with brands, agencies, creators, and senior marketing stakeholders.',
-    ],
-    skills: ['Brand Sponsorships', 'Outbound Pipeline', 'Pricing Negotiation'],
-    caseHref: '/work/supersurge/',
-    isVentures: false,
+    step: '01',
+    eyebrow: 'Why me · 1 of 3',
+    headA: 'I open',
+    headItalic: 'doors.',
+    copy: "You don't need another person waiting for leads. I go and get them: the right company, the right person, and a message they actually want to answer.",
+    metric: '8+ yrs',
+    metricLabel: 'opening doors with universities, consumer brands, agencies and creators',
   },
   {
-    id: 'kreedon',
-    monogram: 'KR',
-    company: 'KreedOn',
-    whatTheyDo: 'Digital sports media platform connecting brands with Indian sports audiences.',
-    role: 'Media Sales Manager',
-    period: 'Dec 2023 – Oct 2024',
-    workType: 'Full-time · India',
-    resultHighlight: '20+ brand engagements',
-    bullets: [
-      'Led full-cycle B2B sales of brand sponsorships and media campaigns to consumer brands and advertising agencies.',
-      'Built outbound pipeline, ran discovery calls, drafted custom media proposals, and negotiated contract terms.',
-      'Delivered post-campaign reporting and account follow-through to drive repeat engagements.',
-    ],
-    skills: ['Media Sales', 'Agency Partnerships', 'Proposal Structuring'],
-    caseHref: '/work/kreedon/',
-    isVentures: false,
+    step: '02',
+    eyebrow: 'Why me · 2 of 3',
+    headA: 'I run the',
+    headItalic: 'deal.',
+    copy: "First call to final signature, I own it: discovery, proposal, pricing, negotiation. You don't chase me for updates. You hear about it when it's signed.",
+    metric: 'VP / CXO',
+    metricLabel: "buyers I've sat across from, run discovery with and negotiated with",
   },
   {
-    id: 'collegedunia',
-    monogram: 'CD',
-    company: 'CollegeDunia Web Pvt. Ltd.',
-    whatTheyDo: 'Higher-education portal connecting universities with prospective students.',
-    role: 'Senior Manager – Business Development',
-    period: 'Apr 2023 – Sep 2023',
-    workType: 'Full-time · India',
-    resultHighlight: 'Full-cycle institutional BD',
-    bullets: [
-      'Sold student-acquisition and digital marketing programs to universities, coaching institutes, and education businesses.',
-      'Conducted consultative discovery with VP- and CXO-level stakeholders through commercial sign-off.',
-      'Negotiated annual and campaign pricing terms directly with institutional buyers.',
-    ],
-    skills: ['Enterprise Discovery', 'Consultative Selling', 'Commercial Negotiation'],
-    caseHref: '/work/collegedunia/',
-    isVentures: false,
-  },
-  {
-    id: 'ventures',
-    monogram: 'FV',
-    company: 'Founder Ventures',
-    whatTheyDo: 'Built and operated three businesses across Delhi-NCR from zero.',
-    role: 'Founder / Co-Founder',
-    period: 'Jul 2017 – Feb 2023',
-    workType: 'Delhi-NCR · Entrepreneurship',
-    resultHighlight: '100+ retailers · 50+ garages',
-    bullets: [
-      'Built a 100+ retailer B2B distribution network and onboarded 50+ automotive service centers.',
-      'Fulfilled 1,000+ customer transactions while managing pricing, payment terms, and supplier agreements.',
-      'Built internal reporting tracking daily sales, stock movement, supplier payables, and receivables.',
-    ],
-    skills: ['0→1 GTM', 'Partner Onboarding', 'Unit Economics & Receivables'],
-    caseHref: '/work/ventures/',
-    isVentures: true,
+    step: '03',
+    eyebrow: 'Why me · 3 of 3',
+    headA: 'I sell like an',
+    headItalic: 'owner.',
+    copy: "I've built three businesses from zero. I've negotiated suppliers, set payment terms and lived with every promise made in a sale. Your revenue gets treated like it's mine.",
+    metric: '3',
+    metricLabel: 'businesses built from zero, with a 100+ retailer network and 1,000+ customers served',
   },
 ] as const;
 
-const NUMBERS = [
-  { target: 8, suffix: '+', label: 'Years in B2B sales & founding' },
-  { target: 9, suffix: 'M+', label: 'Subscriber channel sponsorships' },
-  { target: 20, suffix: '+', label: 'Sponsorship & media engagements at KreedOn' },
-  { target: 100, suffix: '+', label: 'Retailer network built' },
+const HOW_I_SELL_RULES = [
+  {
+    num: '01',
+    ruleA: 'Research first.',
+    ruleItalic: 'Pitch never.',
+    ruleAfter: '',
+    line: "By my first message, I know your buyer's business better than the last three salespeople who emailed them.",
+  },
+  {
+    num: '02',
+    ruleA: 'Ask the question',
+    ruleItalic: 'nobody asks.',
+    ruleAfter: '',
+    line: 'The real reason to buy sits three questions deep. I go and get it.',
+  },
+  {
+    num: '03',
+    ruleA: 'Sell in',
+    ruleItalic: 'their',
+    ruleAfter: 'numbers.',
+    line: 'Every proposal shows what the buyer wins, in their own figures, not mine.',
+  },
+  {
+    num: '04',
+    ruleA: 'Never let a deal',
+    ruleItalic: 'go quiet.',
+    ruleAfter: '',
+    line: "Deals die in silence. Mine don't.",
+  },
+  {
+    num: '05',
+    ruleA: 'Close it. Then',
+    ruleItalic: 'over-deliver.',
+    ruleAfter: '',
+    line: 'The second deal starts the day the first one is signed.',
+  },
 ] as const;
 
-const MANIFESTO_TOKENS = [
-  { text: 'I', serif: false },
-  { text: 'find', serif: false },
-  { text: 'the', serif: false },
-  { text: 'right', serif: false },
-  { text: 'accounts,', serif: false },
-  { text: 'earn', serif: false },
-  { text: 'the', serif: false },
-  { text: 'first', serif: false },
-  { text: 'meeting,', serif: false },
-  { text: 'and', serif: false },
-  { text: 'carry', serif: false },
-  { text: 'every', serif: false },
-  { text: 'deal', serif: false },
-  { text: 'to', serif: false },
-  { text: 'signature.', serif: true },
-  { text: 'For', serif: false },
-  { text: 'eight', serif: false },
-  { text: 'years,', serif: false },
-  { text: 'across', serif: false },
-  { text: 'universities,', serif: false },
-  { text: 'brands,', serif: false },
-  { text: 'agencies', serif: false },
-  { text: 'and', serif: false },
-  { text: 'my', serif: true },
-  { text: 'own', serif: true },
-  { text: 'companies.', serif: true },
+const DAY_ONE_STEPS = [
+  {
+    milestone: 'Day 1',
+    title: 'Selling, not settling in.',
+    detail: 'Product, buyer and the first 20 target accounts locked. Outreach starts the same week.',
+  },
+  {
+    milestone: 'Week 1',
+    title: 'First conversations.',
+    detail: 'Messages out across email, LinkedIn and phone. Replies coming in.',
+  },
+  {
+    milestone: 'Day 30',
+    title: 'A pipeline you can see.',
+    detail: 'Meetings on your calendar, every deal in the CRM, a weekly update in your inbox.',
+  },
+  {
+    milestone: 'Day 60',
+    title: 'Proposals out.',
+    detail: "Written in the buyer's numbers, negotiated by me.",
+  },
+  {
+    milestone: 'Day 90',
+    title: 'Deals closing.',
+    detail: 'Signed revenue, and a playbook your next sales hire can run from day one.',
+  },
 ] as const;
 
 const personSchema = {
@@ -185,13 +146,14 @@ const personSchema = {
   surface="ink"
   jsonLd={personSchema}
 >
-  <!-- 1. HERO (Ink #0B0C0E, 100vh) -->
+  <!-- 1. HERO (Ink #0B0C0E) -->
   <section
+    id="hero"
     data-hero-stage
     data-marquee-stage
     class="surface-ink relative min-h-[100dvh] flex flex-col justify-end overflow-hidden pt-20 pb-0 md:pt-28"
   >
-    <!-- Opposite-direction Marquee Typography Layer behind cutout (visible & moving on mobile + desktop) -->
+    <!-- Giant opposite-direction moving background text -->
     <div
       aria-hidden="true"
       class="pointer-events-none absolute inset-x-0 top-[15%] md:top-[17%] z-0 flex flex-col gap-2 md:gap-5 select-none overflow-hidden [contain:layout]"
@@ -210,28 +172,28 @@ const personSchema = {
       <div data-parallax-row="right">
         <div data-marquee-track class="hero-marquee-track-right items-baseline whitespace-nowrap">
           <span class="font-display font-semibold text-[2.6rem] sm:text-6xl lg:hero-scale text-[#F1EFEA]/10 pr-8">
-            first call to <span class="font-serif-italic text-[#C5F82A]/25">signed deal</span> · first call to <span class="font-serif-italic text-[#C5F82A]/25">signed deal</span> ·
+            first call to <span class="font-serif-italic text-[var(--accent)]/25">signed deal</span> · first call to <span class="font-serif-italic text-[var(--accent)]/25">signed deal</span> ·
           </span>
           <span class="font-display font-semibold text-[2.6rem] sm:text-6xl lg:hero-scale text-[#F1EFEA]/10 pr-8">
-            first call to <span class="font-serif-italic text-[#C5F82A]/25">signed deal</span> · first call to <span class="font-serif-italic text-[#C5F82A]/25">signed deal</span> ·
+            first call to <span class="font-serif-italic text-[var(--accent)]/25">signed deal</span> · first call to <span class="font-serif-italic text-[var(--accent)]/25">signed deal</span> ·
           </span>
         </div>
       </div>
     </div>
 
-    <!-- Portrait: on mobile top-aligned above chest gradient so full smiling face stays clear; desktop unchanged (bottom-aligned 86dvh) -->
+    <!-- Centered Cutout Portrait -->
     <div
-      class="pointer-events-none absolute inset-x-0 top-[72px] h-[56dvh] sm:top-[76px] sm:h-[62dvh] lg:top-auto lg:bottom-0 lg:h-[86dvh] z-10 flex justify-center items-start lg:items-end"
+      class="pointer-events-none absolute inset-x-0 top-[76px] h-[52dvh] sm:top-[80px] sm:h-[58dvh] lg:top-auto lg:bottom-0 lg:h-[86dvh] z-10 flex justify-center items-start lg:items-end"
     >
       <div
         aria-hidden="true"
         class="hidden lg:block absolute bottom-[16%] h-[580px] w-[580px] rounded-full"
-        style="background: radial-gradient(circle at 50% 48%, rgba(197, 248, 42, 0.22) 0%, rgba(197, 248, 42, 0.05) 45%, transparent 72%);"
+        style="background: radial-gradient(circle at 50% 48%, rgba(var(--accent-rgb), 0.22) 0%, rgba(var(--accent-rgb), 0.05) 45%, transparent 72%);"
       ></div>
       <div
         aria-hidden="true"
         class="lg:hidden absolute top-[12%] h-[280px] w-[280px] sm:h-[360px] sm:w-[360px] rounded-full"
-        style="background: radial-gradient(circle at 50% 45%, rgba(197, 248, 42, 0.22) 0%, rgba(197, 248, 42, 0.05) 45%, transparent 72%);"
+        style="background: radial-gradient(circle at 50% 45%, rgba(var(--accent-rgb), 0.22) 0%, rgba(var(--accent-rgb), 0.05) 45%, transparent 72%);"
       ></div>
 
       <div data-hero-cutout class="relative z-10 flex h-full items-start lg:items-end justify-center will-change-transform">
@@ -248,70 +210,74 @@ const personSchema = {
         />
       </div>
 
-      <!-- Dark Ink gradient vignette sitting cleanly across lower chest so foreground type reads crisply -->
       <div
         aria-hidden="true"
-        class="lg:hidden absolute inset-x-0 bottom-0 z-20 h-[42%] bg-gradient-to-t from-[#0B0C0E] via-[#0B0C0E]/85 to-transparent"
+        class="lg:hidden absolute inset-x-0 bottom-0 z-20 h-[44%] bg-gradient-to-t from-[#0B0C0E] via-[#0B0C0E]/88 to-transparent"
       ></div>
     </div>
 
-    <!-- Desktop vignette overlay inside hero -->
     <div
       aria-hidden="true"
-      class="pointer-events-none hidden lg:block absolute inset-x-0 bottom-0 z-20 h-64 bg-gradient-to-t from-[#0B0C0E] via-[#0B0C0E]/80 to-transparent"
+      class="pointer-events-none hidden lg:block absolute inset-x-0 bottom-0 z-20 h-64 bg-gradient-to-t from-[#0B0C0E] via-[#0B0C0E]/82 to-transparent"
     ></div>
 
-    <!-- Foreground Left-Bottom H1 & Deal Line / Right-Bottom Availability + CTAs -->
-    <div class="container-editorial relative z-30 w-full pt-2 pb-6 md:pb-12">
-      <div class="grid items-end gap-4 lg:gap-6 lg:grid-cols-12">
+    <!-- Foreground Bottom Layout -->
+    <div class="container-editorial relative z-30 w-full pt-2 pb-7 md:pb-12">
+      <div class="grid items-end gap-5 lg:gap-8 lg:grid-cols-12">
         <div class="min-w-0 lg:col-span-7">
-          <p class="mono-label text-[#A3A7AF] mb-2 break-words">
-            B2B Sales &amp; Partnerships · Remote Worldwide
-          </p>
+          <!-- Personalized Greeting Pill (visible only on /for/<slug> routes) -->
+          <div
+            data-personal-greeting
+            hidden
+            class="mb-4 max-w-full items-center gap-2.5 rounded-full border border-[var(--accent)]/40 bg-[#16181C]/90 py-1 pl-1.5 pr-4 text-sm font-medium text-[#F1EFEA] backdrop-blur-md"
+          >
+            <img
+              src={pillThumb.src}
+              width="30"
+              height="30"
+              alt="Vivek Dhoundiyal"
+              class="h-7 w-7 rounded-full object-cover object-[50%_20%]"
+            />
+            <span data-personal-greeting-text class="truncate text-[var(--accent)]"></span>
+          </div>
 
-          <h1 class="font-sans md:font-display font-semibold tracking-[-0.01em] md:tracking-[-0.03em] md:[word-spacing:0.08em] leading-[0.95] text-[#F1EFEA] text-[clamp(2.4rem,6.2vw,5.75rem)]">
+          <h1 class="font-sans md:font-display font-semibold tracking-normal md:tracking-[-0.035em] md:[word-spacing:0.06em] leading-[0.95] text-[#F1EFEA] text-[clamp(2.45rem,6vw,5.5rem)]">
             <span class="block overflow-hidden">
               <span class="hero-line-inner block">From first call</span>
             </span>
             <span class="block overflow-hidden">
               <span class="hero-line-inner block">
-                to <span class="font-serif-italic text-[#C5F82A]">signed deal.</span>
+                to <span class="font-serif-italic text-[var(--accent)]">signed deal.</span>
               </span>
             </span>
           </h1>
 
-          <!-- THE DEAL LINE starts under H1 -->
-          <div class="relative mt-4 h-8 md:h-12" aria-hidden="true">
-            <div
-              data-hero-deal-line
-              class="h-[2px] w-full max-w-md origin-left bg-[#C5F82A]"
-            ></div>
-            <div class="hidden lg:block absolute left-0 top-0 h-24 w-[2px] bg-[#C5F82A]"></div>
-          </div>
+          <p data-hero-lead class="mt-4 max-w-xl text-base sm:text-lg text-[#F1EFEA]/85 leading-relaxed">
+            I’ve sold as a founder, so I know every deal pays someone’s salary. Your next customers are already out there. I’ll find them, get them on a call and get it signed.
+          </p>
         </div>
 
         <div class="min-w-0 lg:col-span-5 flex flex-col items-stretch lg:items-end justify-end gap-3.5 pb-1">
           <div
             data-hero-reveal
-            class="inline-flex min-h-[38px] items-center gap-2 rounded-full border border-white/15 bg-[#16181C]/90 px-3.5 py-1.5 text-[13px] font-mono text-[#F1EFEA] backdrop-blur-sm max-w-full self-start lg:self-end"
+            class="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-white/15 bg-[#16181C]/90 px-4 py-1.5 text-[13px] font-mono text-[#F1EFEA] backdrop-blur-sm max-w-full self-start lg:self-end"
           >
             <span class="relative flex h-2 w-2 shrink-0" aria-hidden="true">
-              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#C5F82A] opacity-75"></span>
-              <span class="relative inline-flex rounded-full h-2 w-2 bg-[#C5F82A]"></span>
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--accent)] opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-2 w-2 bg-[var(--accent)]"></span>
             </span>
             <span class="leading-snug">
-              Open to remote · <span id="hero-delhi-time" class="tabular-nums">{initialDelhiTime}</span> Delhi <span id="hero-overlap-hours" class="text-[#C5F82A] tabular-nums">· {nyInitial.overlapHours}h overlap</span>
+              <span id="hero-delhi-time" class="tabular-nums">{initialDelhiTime}</span> in Delhi · replies within hours
             </span>
           </div>
 
-          <!-- Mobile: Full-width Book a call (lime) + WhatsApp (outline) | Desktop: Book + See my work -->
-          <div data-hero-reveal class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-center">
+          <div data-hero-reveal class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-center lg:justify-end">
             <a
               href={CONTACT.bookingUrl}
               target="_blank"
               rel="noopener noreferrer"
               data-magnetic
-              class="btn-pill-lime w-full lg:w-auto"
+              class="btn-pill-lime w-full sm:w-auto"
             >
               <Calendar class="h-4 w-4" aria-hidden="true" />
               <span>Book a 20-min call</span>
@@ -322,15 +288,11 @@ const personSchema = {
               href={CONTACT.whatsappHref}
               target="_blank"
               rel="noopener noreferrer"
-              class="btn-pill-outline-dark w-full lg:hidden"
+              data-wa-link
+              class="btn-pill-outline-dark w-full sm:w-auto"
             >
-              <MessageSquare class="h-4 w-4 text-[#C5F82A]" aria-hidden="true" />
-              <span>WhatsApp</span>
-            </a>
-
-            <a href="#experience" class="btn-pill-outline-dark hidden lg:inline-flex">
-              <span>See my work</span>
-              <ArrowDownRight class="h-4 w-4" aria-hidden="true" />
+              <MessageSquare class="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
+              <span>Message on WhatsApp</span>
             </a>
           </div>
         </div>
@@ -338,540 +300,245 @@ const personSchema = {
     </div>
   </section>
 
-  <!-- Continuous Left-Gutter Deal Line Spine Wrapper (Desktop lg+) -->
-  <div id="deal-line-flow-root" class="relative">
+  <!-- 2. INTRO VIDEO (Bone, only rendered if /media/intro.mp4 exists at build time) -->
+  {hasIntroVideo && (
+    <section id="intro-video" data-section-fade class="surface-bone section-pad border-b border-line-light">
+      <div class="container-editorial">
+        <div class="max-w-2xl">
+          <p class="mono-label text-[var(--accent-deep)] font-semibold">45 seconds, from me</p>
+          <h2 class="section-headline mt-3 text-ink">
+            Meet me before <span class="font-serif-italic text-[var(--accent-deep)]">we meet.</span>
+          </h2>
+        </div>
+
+        <div
+          id="intro-video-stage"
+          class="relative mt-10 aspect-video w-full overflow-hidden rounded-[32px] bg-[#0B0C0E] border border-line-light shadow-2xl"
+        >
+          <img
+            id="intro-video-poster"
+            src={videoPoster.src}
+            width="1200"
+            height="800"
+            alt="Vivek Dhoundiyal 45-second intro video poster"
+            class="h-full w-full object-cover object-[50%_20%]"
+          />
+          <div
+            id="intro-video-overlay"
+            class="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-[#0B0C0E]/90 via-[#0B0C0E]/30 to-transparent p-6 sm:p-10"
+          >
+            <button
+              type="button"
+              id="intro-video-play"
+              aria-label="Play 45-second introduction video"
+              class="absolute left-1/2 top-1/2 flex h-20 w-20 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[var(--accent)] text-[#0B0C0E] shadow-2xl transition-transform hover:scale-105 cursor-pointer"
+            >
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--accent)] opacity-35" aria-hidden="true"></span>
+              <Play class="relative h-7 w-7 fill-current ml-1" aria-hidden="true" />
+            </button>
+
+            <div class="max-w-xl text-[#F1EFEA]">
+              <p data-video-title class="font-sans text-xl sm:text-2xl font-semibold">
+                A 45-second hello
+              </p>
+              <p class="mt-1 text-sm sm:text-base text-[#A3A7AF]">
+                Who I am, what I sell, and how I’d help you grow. · 0:45
+              </p>
+            </div>
+          </div>
+
+          <video
+            id="intro-video-el"
+            controls
+            playsinline
+            preload="none"
+            class="hidden h-full w-full object-cover"
+          >
+            <track kind="captions" srclang="en" label="English captions" src="/media/intro.vtt" default />
+          </video>
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- 3. WHY ME (Ink, 3 full-height scenes + fixed right-edge 3-step indicator while in view) -->
+  <section id="why-me" data-section-fade class="surface-ink relative bg-[#0B0C0E] text-[#F1EFEA] border-t border-white/10">
+    <!-- Thin fixed right-edge 3-step indicator (visible only while #why-me is active) -->
     <div
+      id="why-me-progress"
       aria-hidden="true"
-      class="pointer-events-none hidden lg:block absolute left-[max(1.25rem,calc((100%-1320px)/2+2.5rem))] top-0 bottom-0 z-20 w-[2px]"
+      class="pointer-events-none fixed right-5 top-1/2 z-30 hidden -translate-y-1/2 flex-col items-center gap-3 transition-opacity duration-300 opacity-0 md:flex"
     >
-      <div class="h-full w-full bg-white/10"></div>
-      <div
-        id="deal-line-desktop-fill"
-        class="absolute inset-0 origin-top bg-[#C5F82A] scale-y-0"
-      ></div>
+      {WHY_ME_SCENES.map((_s, idx) => (
+        <div class="flex items-center gap-2">
+          <span
+            data-why-dot={idx}
+            class:list={[
+              'block w-1 rounded-full transition-all duration-300',
+              idx === 0 ? 'h-8 bg-[var(--accent)]' : 'h-4 bg-white/25',
+            ]}
+          ></span>
+        </div>
+      ))}
     </div>
 
-    <!-- 2. MANIFESTO (Bone #F1EFEA) -->
-    <section id="manifesto" data-lazy-sections data-section-fade class="surface-bone section-pad border-y border-line-light">
-      <div class="container-editorial lg:pl-12">
-        <div class="flex flex-col gap-6 lg:grid lg:grid-cols-12 lg:items-start">
-          <div class="lg:col-span-3">
-            <p class="mono-label text-lime-deep font-semibold">Thesis</p>
-            <div class="mt-3 flex items-center max-w-[140px] lg:hidden" aria-hidden="true">
-              <div class="h-[2px] flex-1 bg-lime-deep"></div>
-              <div class="h-2.5 w-2.5 rounded-full bg-lime-deep"></div>
-            </div>
-          </div>
-
-          <div class="lg:col-span-9">
-            <p class="manifesto-text text-ink">
-              {MANIFESTO_TOKENS.map((t, i) => (
-                <>
-                  <span
-                    data-manifesto-word
-                    class:list={[t.serif && 'font-serif-italic font-normal text-[#4D6B00]']}
-                  >
-                    {t.text}
-                  </span>
-                  {i < MANIFESTO_TOKENS.length - 1 ? ' ' : ''}
-                </>
-              ))}
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. WHAT I DO (Bone #F1EFEA, 4 plain Geist rows 01-04, NO boxed cards) -->
-    <section id="what-i-do" data-section-fade class="surface-bone section-pad border-b border-line-light">
-      <div class="container-editorial lg:pl-12">
-        <div class="flex flex-wrap items-end justify-between gap-4 pb-8 border-b border-line-light">
-          <div>
-            <p class="mono-label text-lime-deep font-semibold">Capabilities</p>
-            <h2 class="section-headline mt-3 text-ink">
-              What I <span class="font-serif-italic">do.</span>
-            </h2>
-            <div class="mt-4 flex items-center max-w-[160px] lg:hidden" aria-hidden="true">
-              <div class="h-[2px] flex-1 bg-lime-deep"></div>
-              <div class="h-2.5 w-2.5 rounded-full bg-lime-deep"></div>
-            </div>
-          </div>
-          <a href="/hire/" class="editorial-link mono-label text-lime-deep font-semibold">
-            <span>View 30-sec hiring kit</span>
-            <ArrowRight class="h-4 w-4" aria-hidden="true" />
-          </a>
-        </div>
-
-        <div class="divide-y divide-line-light border-b border-line-light">
-          {WHAT_I_DO.map((cap) => (
-            <div data-mobile-reveal class="grid gap-4 py-7 md:grid-cols-12 md:items-baseline">
-              <div class="md:col-span-2">
-                <span class="mono-label text-lime-deep font-semibold tabular-nums">{cap.num}</span>
-              </div>
-              <div class="md:col-span-4">
-                <h3 class="font-sans text-xl md:text-2xl font-semibold text-ink tracking-[-0.01em]">
-                  {cap.title}
-                </h3>
-              </div>
-              <div class="md:col-span-6 space-y-2">
-                <p class="text-base text-graphite leading-relaxed">{cap.description}</p>
-                <p class="mono-label text-ink font-medium">{cap.proof}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. EXPERIENCE LEDGER (Ink #0B0C0E, newest first, first row open by default, one open at a time, SVG ripple hover on desktop) -->
-    <section id="experience" data-section-fade class="surface-ink section-pad">
-      <div class="container-editorial lg:pl-12">
-        <div class="flex flex-wrap items-end justify-between gap-4 pb-10 border-b border-white/10">
-          <div>
-            <p class="mono-label text-[#C5F82A]">Track Record · 2017 – Present</p>
-            <h2 class="section-headline mt-3 text-[#F1EFEA]">
-              Experience <span class="font-serif-italic text-[#C5F82A]">ledger.</span>
-            </h2>
-            <div class="mt-4 flex items-center max-w-[160px] lg:hidden" aria-hidden="true">
-              <div class="h-[2px] flex-1 bg-[#C5F82A]"></div>
-              <div class="h-2.5 w-2.5 rounded-full bg-[#C5F82A]"></div>
-            </div>
-          </div>
-          <a href="/work/" class="editorial-link mono-label text-[#F1EFEA] hover:text-[#C5F82A]">
-            <span>All case studies</span>
-            <ArrowRight class="h-4 w-4" aria-hidden="true" />
-          </a>
-        </div>
-
-        <div class="divide-y divide-white/10 border-b border-white/10">
-          {EXPERIENCE_LEDGER.map((item, idx) => {
-            const panelId = `exp-panel-${idx}`;
-            const defaultOpen = idx === 0;
-            return (
-              <article data-exp-row data-mobile-reveal class="relative py-6 md:py-8">
-                <!-- Desktop left-gutter stage node aligned to Deal Line -->
-                <span
-                  data-exp-gutter-node
-                  aria-hidden="true"
-                  class:list={[
-                    'hidden lg:block absolute -left-8 top-10 h-3.5 w-3.5 rounded-full border-2 transition-transform duration-300',
-                    defaultOpen
-                      ? 'bg-[#C5F82A] border-[#C5F82A] scale-125'
-                      : 'bg-[#16181C] border-white/35',
-                  ]}
-                ></span>
-
-                <button
-                  type="button"
-                  data-exp-toggle
-                  aria-expanded={defaultOpen ? 'true' : 'false'}
-                  aria-controls={panelId}
-                  class="w-full min-h-[48px] text-left cursor-pointer focus-visible:outline-none"
-                >
-                  <div class="grid items-center gap-4 md:grid-cols-12">
-                    <div class="md:col-span-7 flex items-start gap-4">
-                      <!-- 2-letter Company Monogram Tile -->
-                      <span
-                        translate="no"
-                        class="mt-1 inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#16181C] font-mono text-sm font-semibold text-[#C5F82A]"
-                      >
-                        {item.monogram}
-                      </span>
-                      <div class="min-w-0">
-                        <h3 class="font-sans text-[24px] sm:text-[28px] font-semibold tracking-[-0.01em] leading-tight text-[#F1EFEA]">
-                          {item.company}
-                        </h3>
-                        <p class="mt-1 font-mono text-[13px] text-[#A3A7AF] tabular-nums">
-                          {item.role} · {item.period} · {item.workType}
-                        </p>
-                        <p class="mt-2 text-sm sm:text-base text-[#A3A7AF]">
-                          {item.whatTheyDo}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div class="md:col-span-5 flex items-center justify-between md:justify-end gap-4">
-                      <span class="font-sans text-lg sm:text-xl font-semibold text-[#C5F82A] md:text-right">
-                        {item.resultHighlight}
-                      </span>
-                      <span
-                        data-exp-sign
-                        aria-hidden="true"
-                        class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-white/20 font-mono text-lg text-[#F1EFEA] transition-colors hover:border-[#C5F82A]"
-                      >
-                        {defaultOpen ? '−' : '+'}
-                      </span>
-                    </div>
-                  </div>
-                </button>
-
-                <div
-                  id={panelId}
-                  data-open={defaultOpen ? 'true' : 'false'}
-                  class="acc-grid"
-                >
-                  <div class="acc-inner">
-                    <div class="mt-6 grid gap-6 border-t border-white/10 pt-6 md:grid-cols-12 md:items-center">
-                      <div class="md:col-span-8 space-y-5">
-                        <ul class="space-y-2.5 text-base text-[#F1EFEA]/90">
-                          {item.bullets.map((b) => (
-                            <li class="flex items-start gap-2.5">
-                              <span class="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#C5F82A]" aria-hidden="true" />
-                              <span>{b}</span>
-                            </li>
-                          ))}
-                        </ul>
-
-                        {item.isVentures && (
-                          <div class="divide-y divide-white/10 rounded-2xl border border-white/10 bg-[#16181C]/90 px-4 sm:px-5">
-                            {FOUNDER_VENTURES.map((v) => (
-                              <div class="py-4 flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-                                <div>
-                                  <div class="flex flex-wrap items-center gap-2.5">
-                                    <span class="font-sans text-base font-semibold text-[#F1EFEA]">{v.name}</span>
-                                    <span class="mono-label text-[#A3A7AF]">{v.period}</span>
-                                    {v.status === 'Sold' && (
-                                      <span class="rounded-full bg-[#C5F82A] px-2.5 py-0.5 mono-label font-semibold text-[#0B0C0E]">
-                                        Sold
-                                      </span>
-                                    )}
-                                  </div>
-                                  <p class="mt-1 text-sm text-[#A3A7AF]">{v.summary}</p>
-                                </div>
-                                <span class="mono-label text-[#C5F82A] shrink-0 sm:text-right">{v.result}</span>
-                              </div>
-                            ))}
-                          </div>
-                        )}
-
-                        <div class="flex flex-wrap items-center gap-2">
-                          {item.skills.map((sk) => (
-                            <span class="rounded-full border border-white/15 bg-[#16181C] px-3 py-1 mono-label text-[#F1EFEA]">
-                              {sk}
-                            </span>
-                          ))}
-                        </div>
-
-                        <div>
-                          <a
-                            href={item.caseHref}
-                            data-cursor="view"
-                            class="editorial-link inline-flex min-h-[48px] items-center gap-2 mono-label text-[#C5F82A] font-semibold"
-                          >
-                            <span>Read case study</span>
-                            <ArrowRight class="h-4 w-4" aria-hidden="true" />
-                          </a>
-                        </div>
-                      </div>
-
-                      <!-- Desktop-only subtle SVG pattern that ripples on hover -->
-                      <div class="hidden lg:block lg:col-span-4" data-cursor="view">
-                        <a href={item.caseHref} aria-label={`Inspect ${item.company} case study`} class="block">
-                          <WorkChapterArt slug={item.id} />
-                        </a>
-                      </div>
-                    </div>
-                  </div>
+    <div class="divide-y divide-white/10">
+      {WHY_ME_SCENES.map((scene, idx) => (
+        <article
+          data-why-scene={idx}
+          class="min-h-[82svh] md:min-h-[92svh] flex items-center py-20 md:py-28"
+        >
+          <div class="container-editorial w-full">
+            <div class="grid items-center gap-10 lg:grid-cols-12">
+              <div class="lg:col-span-7 space-y-5">
+                <p class="mono-label text-[var(--accent)]">{scene.eyebrow}</p>
+                <div class="overflow-hidden">
+                  <h2 data-why-headline class="section-headline text-[#F1EFEA]">
+                    {scene.headA} <span class="font-serif-italic text-[var(--accent)]">{scene.headItalic}</span>
+                  </h2>
                 </div>
-              </article>
-            );
-          })}
-        </div>
-      </div>
-    </section>
-
-    <!-- 5. NUMBERS (Full Signal Lime #C5F82A, Ink #0B0C0E text, container-query responsive grid, Ink Deal Line crossing) -->
-    <section id="numbers" data-section-fade class="surface-lime relative overflow-hidden py-16 md:py-24">
-      <div
-        aria-hidden="true"
-        class="pointer-events-none hidden lg:flex items-center absolute inset-x-0 top-1/2 -translate-y-1/2 px-6"
-      >
-        <div class="h-[2px] flex-1 bg-[#0B0C0E]/20"></div>
-        <div class="h-2.5 w-2.5 rounded-full bg-[#0B0C0E]"></div>
-      </div>
-
-      <div class="container-editorial lg:pl-12 relative z-10">
-        <div class="flex flex-wrap items-baseline justify-between gap-4 border-b border-[#0B0C0E]/20 pb-6 mb-10">
-          <h2 class="font-sans text-3xl sm:text-4xl lg:text-5xl font-semibold text-[#0B0C0E]">
-            Verified track record.
-          </h2>
-          <span class="mono-label text-[#0B0C0E]">2017 — Present · Real numbers only</span>
-        </div>
-
-        <div class="grid grid-cols-1 gap-8 sm:grid-cols-2 xl:grid-cols-4">
-          {NUMBERS.map((stat) => (
-            <div data-mobile-reveal class="numbers-cq min-w-0 border-l-2 border-[#0B0C0E] pl-5 py-1">
-              <p
-                data-countup
-                data-target={stat.target}
-                data-suffix={stat.suffix}
-                class="stat-numeral text-[#0B0C0E] tabular-nums"
-              >
-                {stat.target}{stat.suffix}
-              </p>
-              <p class="mt-3 mono-label text-[#0B0C0E] leading-snug">
-                {stat.label}
-              </p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-
-    <!-- 6. REMOTE-READY (Ink #0B0C0E, Berlin replacing Sydney, exact 2-line headline) -->
-    <section id="remote" data-section-fade class="surface-ink section-pad border-b border-white/10">
-      <div class="container-editorial lg:pl-12">
-        <div class="grid gap-8 lg:grid-cols-12 items-end pb-10">
-          <div class="lg:col-span-8">
-            <p class="mono-label text-[#C5F82A]">Remote-Ready · Delhi (IST)</p>
-            <h2 class="section-headline mt-3 text-[#F1EFEA]">
-              Full days with Europe.<br />
-              <span class="font-serif-italic text-[#C5F82A]">Mornings</span> with the US.
-            </h2>
-            <div class="mt-4 flex items-center max-w-[160px] lg:hidden" aria-hidden="true">
-              <div class="h-[2px] flex-1 bg-[#C5F82A]"></div>
-              <div class="h-2.5 w-2.5 rounded-full bg-[#C5F82A]"></div>
-            </div>
-          </div>
-          <div class="lg:col-span-4 lg:text-right">
-            <a href="/tools/time-zone-overlap/" class="editorial-link mono-label text-[#C5F82A]">
-              <span>Open full overlap planner</span>
-              <ArrowRight class="h-4 w-4" aria-hidden="true" />
-            </a>
-          </div>
-        </div>
-
-        <WorldMapOverlap />
-      </div>
-    </section>
-
-    <!-- 7. WRITING (Bone #F1EFEA, Geist 600 headings below 48px) -->
-    <section id="writing" data-section-fade class="surface-bone section-pad border-b border-line-light">
-      <div class="container-editorial lg:pl-12">
-        <div class="flex flex-wrap items-end justify-between gap-4 pb-10 border-b border-line-light">
-          <div>
-            <p class="mono-label text-lime-deep font-semibold">Field Playbooks</p>
-            <h2 class="section-headline mt-3 text-ink">
-              How I run <span class="font-serif-italic">pipeline</span> &amp; deals.
-            </h2>
-            <div class="mt-4 flex items-center max-w-[160px] lg:hidden" aria-hidden="true">
-              <div class="h-[2px] flex-1 bg-lime-deep"></div>
-              <div class="h-2.5 w-2.5 rounded-full bg-lime-deep"></div>
-            </div>
-          </div>
-          <a href="/blog/" class="editorial-link mono-label text-lime-deep font-semibold">
-            <span>Browse all writing</span>
-            <ArrowRight class="h-4 w-4" aria-hidden="true" />
-          </a>
-        </div>
-
-        {featuredPost && (
-          <a
-            href={`/blog/${featuredPost.id}/`}
-            data-writing-row
-            data-mobile-reveal
-            data-cursor="view"
-            data-og-src={`/og/blog/${featuredPost.id}.png`}
-            class="group block border-b border-line-light py-10 md:py-12 transition-transform duration-200 hover:translate-x-2"
-          >
-            <div class="grid items-baseline gap-4 md:grid-cols-12">
-              <div class="md:col-span-2">
-                <span class="inline-flex rounded-full bg-[#0B0C0E] px-3 py-1 mono-label text-[#C5F82A]">
-                  Featured
-                </span>
-              </div>
-              <div class="md:col-span-7">
-                <h3 class="font-sans text-2xl sm:text-3xl md:text-4xl font-semibold tracking-[-0.01em] text-ink group-hover:text-lime-deep">
-                  {featuredPost.data.title}
-                </h3>
-                <p class="mt-3 text-base text-graphite">{featuredPost.data.description}</p>
-              </div>
-              <div class="md:col-span-3 md:text-right">
-                <p class="mono-label text-graphite">
-                  {PILLARS[featuredPost.data.pillar].shortLabel}
-                  {featuredPost.data.readingTime ? ` · ${featuredPost.data.readingTime}` : ''}
+                <p class="max-w-xl text-lg sm:text-xl text-[#A3A7AF] leading-relaxed">
+                  {scene.copy}
                 </p>
               </div>
-            </div>
-          </a>
-        )}
 
-        <div class="divide-y divide-line-light">
-          {otherPosts.map((post, idx) => (
-            <a
-              href={`/blog/${post.id}/`}
-              data-writing-row
-              data-mobile-reveal
-              data-cursor="view"
-              data-og-src={`/og/blog/${post.id}.png`}
-              class="group grid items-baseline gap-3 py-6 md:grid-cols-12 md:py-7 transition-transform duration-200 hover:translate-x-3"
-            >
-              <div class="md:col-span-2 font-mono text-sm font-medium text-graphite tabular-nums">
-                {String(idx + 2).padStart(2, '0')}
-              </div>
-              <div class="md:col-span-6">
-                <h3 class="font-sans text-xl md:text-2xl font-semibold tracking-[-0.01em] text-ink group-hover:text-lime-deep">
-                  {post.data.title}
-                </h3>
-              </div>
-              <div class="md:col-span-2 mono-label text-graphite">
-                {PILLARS[post.data.pillar].shortLabel}
-              </div>
-              <div class="md:col-span-2 flex items-center justify-between md:justify-end gap-3 mono-label text-graphite">
-                <span>{post.data.readingTime || '8 min'}</span>
-                <ArrowRight class="h-4 w-4 text-ink group-hover:text-lime-deep" aria-hidden="true" />
-              </div>
-            </a>
-          ))}
-        </div>
-      </div>
-    </section>
-
-    <!-- 8. TOOLS + COMPACT EDUCATION & CERTIFICATES ROW (Bone #F1EFEA) -->
-    <section id="tools" data-section-fade class="surface-bone section-pad">
-      <div class="container-editorial lg:pl-12 space-y-16">
-        <div>
-          <div class="flex flex-wrap items-end justify-between gap-4 pb-10">
-            <div>
-              <p class="mono-label text-lime-deep font-semibold">Free Browser Utilities</p>
-              <h2 class="section-headline mt-3 text-ink">
-                Interactive <span class="font-serif-italic">sales</span> tools.
-              </h2>
-              <div class="mt-4 flex items-center max-w-[160px] lg:hidden" aria-hidden="true">
-                <div class="h-[2px] flex-1 bg-lime-deep"></div>
-                <div class="h-2.5 w-2.5 rounded-full bg-lime-deep"></div>
-              </div>
-            </div>
-            <a href="/tools/" class="editorial-link mono-label text-lime-deep font-semibold">
-              <span>All tools &amp; IST tables</span>
-              <ArrowRight class="h-4 w-4" aria-hidden="true" />
-            </a>
-          </div>
-
-          <div class="grid gap-6 md:grid-cols-3">
-            {TOOLS_LIST.map((tool, idx) => (
-              <a
-                href={tool.href}
-                data-tilt-card
-                data-mobile-reveal
-                data-cursor="view"
-                class="bento-card group flex flex-col justify-between p-7 hover:border-[#0B0C0E]"
-              >
-                <div>
-                  <div class="flex items-center justify-between gap-3">
-                    <span class="mono-label text-lime-deep font-semibold">
-                      {tool.tag}
-                    </span>
-                    <span class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#C5F82A] text-[#0B0C0E]">
-                      {idx === 0 && <Calculator class="h-5 w-5" aria-hidden="true" />}
-                      {idx === 1 && <Clock class="h-5 w-5" aria-hidden="true" />}
-                      {idx === 2 && <FileSpreadsheet class="h-5 w-5" aria-hidden="true" />}
-                    </span>
-                  </div>
-                  <h3 class="mt-5 font-sans text-xl md:text-2xl font-semibold tracking-[-0.01em] text-ink">
-                    {tool.title}
-                  </h3>
-                  <p class="mt-2 text-sm sm:text-base text-graphite leading-relaxed">{tool.description}</p>
+              <div class="lg:col-span-5">
+                <div
+                  data-why-card
+                  class="rounded-3xl border border-white/12 bg-[#16181C] p-8 sm:p-10 shadow-2xl"
+                >
+                  <p class="mono-label text-[#A3A7AF]">Proof · {scene.step}</p>
+                  <p class="hero-scale mt-4 text-[var(--accent)] tabular-nums">
+                    {scene.metric}
+                  </p>
+                  <p class="mt-4 text-base sm:text-lg font-medium text-[#F1EFEA] leading-relaxed">
+                    {scene.metricLabel}
+                  </p>
                 </div>
-                <span class="mt-8 inline-flex min-h-[48px] items-center gap-1.5 mono-label font-semibold text-ink">
-                  <span>Launch tool</span>
-                  <ArrowRight class="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-                </span>
-              </a>
-            ))}
+              </div>
+            </div>
           </div>
-        </div>
+        </article>
+      ))}
+    </div>
+  </section>
 
-        <!-- Compact Education & Certificates Row -->
-        <div class="border-t border-line-light pt-10 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-          <div class="flex items-start gap-3">
-            <GraduationCap class="mt-1 h-5 w-5 shrink-0 text-lime-deep" aria-hidden="true" />
-            <div>
-              <p class="mono-label text-graphite">Education</p>
-              <p class="mt-1 font-sans text-base font-semibold text-ink">
-                {EDUCATION.degree} · {EDUCATION.school} ({EDUCATION.period})
+  <!-- 4. FOUNDER BAND (Full Accent surface, Ink text, max 16ch Clash headline) -->
+  <section id="founder-band" class="surface-accent py-24 md:py-36">
+    <div class="container-editorial">
+      <div class="overflow-hidden">
+        <p
+          data-founder-band-text
+          class="font-display font-semibold text-[#0B0C0E] text-[clamp(3rem,6.6vw,6.2rem)] leading-[0.95] tracking-[-0.035em] [word-spacing:0.06em] max-w-[16ch]"
+        >
+          You’re not hiring a salesperson. You’re hiring a <span class="font-serif-italic font-normal">founder who chose sales.</span>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. HOW I SELL (Bone, 5 full-width rows, desktop hover fills Ink -> text Bone) -->
+  <section id="how-i-sell" data-section-fade class="surface-bone section-pad border-b border-line-light">
+    <div class="container-editorial">
+      <div class="pb-10 border-b border-line-light">
+        <p class="mono-label text-[var(--accent-deep)] font-semibold">Five rules I don’t break</p>
+        <h2 class="section-headline mt-3 text-ink">
+          How I <span class="font-serif-italic text-[var(--accent-deep)]">sell.</span>
+        </h2>
+      </div>
+
+      <div class="divide-y divide-line-light border-b border-line-light">
+        {HOW_I_SELL_RULES.map((item) => (
+          <article
+            data-sell-row
+            class="group grid gap-4 px-4 py-8 sm:px-6 md:grid-cols-12 md:items-baseline md:py-10 transition-colors duration-250 md:hover:bg-[#0B0C0E] md:hover:text-[#F1EFEA]"
+          >
+            <div class="md:col-span-6">
+              <h3 class="clash-headline text-3xl sm:text-4xl md:text-[3rem] text-ink md:group-hover:text-[#F1EFEA]">
+                {item.ruleA}{' '}
+                <span class="font-serif-italic text-[var(--accent-deep)] md:group-hover:text-[var(--accent)]">
+                  {item.ruleItalic}
+                </span>
+                {item.ruleAfter ? ` ${item.ruleAfter}` : ''}
+              </h3>
+            </div>
+            <div class="md:col-span-6 md:pl-6">
+              <p class="text-base sm:text-lg text-graphite leading-relaxed md:group-hover:text-[#A3A7AF]">
+                {item.line}
               </p>
             </div>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2.5">
-            {CERTIFICATES.map((cert) => (
-              <a
-                href={cert.verifyUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-line-light bg-paper px-4 py-2 text-sm font-medium text-ink transition-colors hover:border-ink"
-              >
-                <Award class="h-4 w-4 shrink-0 text-lime-deep" aria-hidden="true" />
-                <span>{cert.name.replace(' Professional Certificate', '')}</span>
-                <span class="mono-label text-lime-deep font-semibold">Verify ↗</span>
-              </a>
-            ))}
-          </div>
-        </div>
+          </article>
+        ))}
       </div>
-    </section>
-  </div>
+    </div>
+  </section>
+
+  <!-- 6. DAY ONE (Ink, Horizontal 5-node scrubbed track on desktop, vertical on mobile) -->
+  <section id="day-one" data-section-fade class="surface-ink section-pad bg-[#0B0C0E] text-[#F1EFEA]">
+    <div class="container-editorial">
+      <div class="max-w-2xl">
+        <p data-dayone-eyebrow class="mono-label text-[var(--accent)]">If you hire me</p>
+        <h2 class="section-headline mt-3 text-[#F1EFEA]">
+          Day one, I’m <span class="font-serif-italic text-[var(--accent)]">selling.</span>
+        </h2>
+        <p class="mt-4 text-lg text-[#A3A7AF] leading-relaxed">
+          No six-month ramp-up. Here’s what you’ll see, and when.
+        </p>
+      </div>
+
+      <!-- Desktop Horizontal Scrubbed Track -->
+      <div class="relative mt-14">
+        <div
+          aria-hidden="true"
+          class="hidden lg:block absolute left-0 right-0 top-[9px] h-[2px] bg-white/12"
+        >
+          <div
+            id="day-one-line-fill"
+            class="h-full w-full origin-left bg-[var(--accent)] scale-x-0"
+          ></div>
+        </div>
+
+        <ol class="relative grid gap-8 lg:grid-cols-5 lg:gap-6 border-l-2 border-white/12 pl-6 lg:border-l-0 lg:pl-0">
+          {DAY_ONE_STEPS.map((step, idx) => (
+            <li data-dayone-step={idx} class="relative lg:pt-8">
+              <!-- Glowing Node -->
+              <span
+                aria-hidden="true"
+                data-dayone-node
+                class="absolute -left-[31px] top-1.5 h-3.5 w-3.5 rounded-full bg-[var(--accent)] shadow-[0_0_14px_rgba(var(--accent-rgb),0.75)] lg:left-0 lg:top-[2px]"
+              ></span>
+
+              <p class="clash-headline text-3xl sm:text-4xl lg:text-[3rem] text-[var(--accent)] tabular-nums">
+                {step.milestone}
+              </p>
+              <h3 class="mt-2 font-sans text-lg font-semibold text-[#F1EFEA]">
+                {step.title}
+              </h3>
+              <p class="mt-2 text-sm sm:text-base text-[#A3A7AF] leading-relaxed">
+                {step.detail}
+              </p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. YOUR HOURS, COVERED (Carbon: Canvas 2D Globe + 46-City Picker + 2-Col Analog Clocks) -->
+  <HoursGlobeSection />
 </BaseLayout>
 
 <script>
-  import { formatTimeInZone, IST_TIMEZONE, calculateTimezoneOverlap } from '../lib/timezone';
-  import { initEditorialHero, cleanupEditorialHero } from '../scripts/editorial-hero';
-
-  let lazyIo: IntersectionObserver | null = null;
-  let sectionsLoaded = false;
-
-  function hydrateHeroClock() {
-    const delhiEl = document.getElementById('hero-delhi-time');
-    const overlapEl = document.getElementById('hero-overlap-hours');
-    if (delhiEl) delhiEl.textContent = formatTimeInZone(IST_TIMEZONE, new Date());
-    if (overlapEl) {
-      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/New_York';
-      const ov = calculateTimezoneOverlap(tz, { vivekWindowIst: { startHour: 13, endHour: 22 } });
-      overlapEl.textContent = `· ${ov.overlapHours}h overlap`;
-    }
-  }
-
-  function observeLazySections() {
-    lazyIo?.disconnect();
-    const trigger = document.querySelector('[data-lazy-sections]');
-    if (!trigger) return;
-
-    const loadSections = async () => {
-      const mod = await import('../scripts/editorial-sections');
-      mod.initEditorialSections();
-      sectionsLoaded = true;
-    };
-
-    if (sectionsLoaded) {
-      loadSections();
-      return;
-    }
-
-    lazyIo = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((e) => e.isIntersecting)) return;
-        lazyIo?.disconnect();
-        loadSections();
-      },
-      { rootMargin: '320px 0px' }
-    );
-    lazyIo.observe(trigger);
-  }
+  import { applyPersonalization } from '../lib/personalize';
+  import { initFounderHome } from '../scripts/founder-home';
+  import { initHoursSection } from '../scripts/hours-globe';
 
   function bootHome() {
-    hydrateHeroClock();
-    initEditorialHero();
-    observeLazySections();
+    applyPersonalization();
+    initFounderHome();
+    initHoursSection();
   }
 
   bootHome();
-  document.addEventListener('astro:before-swap', () => {
-    lazyIo?.disconnect();
-    cleanupEditorialHero();
-    if (sectionsLoaded) {
-      import('../scripts/editorial-sections').then((m) => m.cleanupEditorialSections());
-    }
-  });
   document.addEventListener('astro:page-load', bootHome);
 </script>

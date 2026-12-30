@@ -1,0 +1,347 @@
+---
+import { ArrowRight, ArrowUpRight, BadgeCheck, GraduationCap, Wrench } from '@lucide/astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import {
+  CERTIFICATES,
+  EDUCATION,
+  SITE,
+  TOOLS_GROUPED,
+} from '../data/site';
+import { FOUNDER_VENTURES } from '../data/work';
+
+const EXPERIENCE_ROWS = [
+  {
+    id: 'supersurge',
+    monogram: 'SS',
+    company: 'SuperSurge',
+    role: 'Growth & Revenue Consultant',
+    period: 'Oct 2024 – Present',
+    workType: 'Remote · Consulting',
+    whatTheyDo: 'Creator & brand partnership advisory.',
+    result: '9M+ subscriber channel sponsorships',
+    isPlain: false,
+    bullets: [
+      'Own business development across brand partnerships and creator media sponsorships, including a 9M+ subscriber YouTube channel.',
+      'Build target-account lists and run outbound campaigns from initial outreach through pricing negotiation and signed proposals.',
+      'Manage ongoing commercial relationships with brands, agencies, creators, and senior marketing stakeholders.',
+    ],
+    skills: ['Brand Sponsorships', 'Outbound Pipeline', 'Pricing Negotiation'],
+    caseHref: '/work/supersurge/',
+    isVentures: false,
+  },
+  {
+    id: 'kreedon',
+    monogram: 'KR',
+    company: 'KreedOn',
+    role: 'Media Sales Manager',
+    period: 'Dec 2023 – Oct 2024',
+    workType: 'Full-time · India',
+    whatTheyDo: 'Sports media platform connecting brands with Indian sports audiences.',
+    result: '20+ sponsorship engagements',
+    isPlain: true,
+    bullets: [
+      'Closed 20+ sponsorship and media campaigns across brand marketing teams and agencies.',
+      'Built and ran an outbound sales pipeline from initial discovery through proposal sign-off.',
+      'Turned first-time sponsors into repeat engagements across tournament and content windows.',
+    ],
+    skills: ['Media Sales', 'Agency Partnerships', 'Proposal Structuring'],
+    caseHref: '/work/kreedon/',
+    isVentures: false,
+  },
+  {
+    id: 'collegedunia',
+    monogram: 'CD',
+    company: 'CollegeDunia Web Pvt. Ltd.',
+    role: 'Senior Manager – Business Development',
+    period: 'Apr 2023 – Sep 2023',
+    workType: 'Full-time · India',
+    whatTheyDo: 'Higher-education portal connecting universities with prospective students.',
+    result: 'Full-cycle institutional BD',
+    isPlain: false,
+    bullets: [
+      'Sold student-acquisition and digital marketing programs to universities, coaching institutes, and education businesses.',
+      'Conducted consultative discovery with VP- and CXO-level stakeholders through commercial sign-off.',
+      'Negotiated annual and campaign pricing terms directly with institutional buyers.',
+    ],
+    skills: ['Enterprise Discovery', 'Consultative Selling', 'Commercial Negotiation'],
+    caseHref: '/work/collegedunia/',
+    isVentures: false,
+  },
+  {
+    id: 'ventures',
+    monogram: 'FV',
+    company: 'Founder Ventures',
+    role: 'Founder / Co-Founder',
+    period: 'Jul 2017 – Feb 2023',
+    workType: 'Delhi-NCR · Entrepreneurship',
+    whatTheyDo: 'Three operating businesses built across Delhi-NCR from zero.',
+    result: '100+ retailers · 50+ garages',
+    isPlain: false,
+    bullets: [
+      'Built a 100+ retailer B2B distribution network and onboarded 50+ automotive service centers.',
+      'Fulfilled 1,000+ customer transactions while managing pricing, payment terms, and supplier agreements.',
+      'Maintained unit-level reporting tracking daily sales, stock movement, supplier payables, and receivables.',
+    ],
+    skills: ['0→1 GTM', 'Partner Onboarding', 'Unit Economics & Receivables'],
+    caseHref: '/work/ventures/',
+    isVentures: true,
+  },
+] as const;
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Experience', item: `${SITE.url}/experience/` },
+  ],
+};
+---
+
+<BaseLayout
+  title="Experience · B2B Sales, Partnerships & Ventures"
+  description="Reverse-chronological commercial track record across SuperSurge, KreedOn, CollegeDunia, and three founded businesses, plus education and tools."
+  canonicalPath="/experience/"
+  jsonLd={breadcrumbSchema}
+>
+  <PageHero
+    breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Experience' }]}
+    title="Experience ledger."
+    italicWord="ledger."
+    subtitle="Eight years spanning creator sponsorships, institutional B2B sales, and founding three businesses from zero."
+    metaTag="2017 – Present · Newest First"
+  />
+
+  <!-- Accordion Ledger on Ink -->
+  <section class="surface-ink section-pad bg-[#0B0C0E] text-[#F1EFEA]">
+    <div class="container-editorial max-w-6xl">
+      <div class="divide-y divide-white/10 border-y border-white/10">
+        {EXPERIENCE_ROWS.map((item, idx) => {
+          const panelId = `experience-panel-${idx}`;
+          const defaultOpen = idx === 0;
+          return (
+            <article data-exp-page-row class="py-7 md:py-9">
+              <button
+                type="button"
+                data-exp-page-toggle
+                aria-expanded={defaultOpen ? 'true' : 'false'}
+                aria-controls={panelId}
+                class="w-full min-h-[48px] text-left cursor-pointer"
+              >
+                <div class="grid items-center gap-4 md:grid-cols-12">
+                  <div class="md:col-span-7 flex items-start gap-4">
+                    <span
+                      translate="no"
+                      class:list={[
+                        'mt-1 inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border font-mono text-sm font-semibold',
+                        item.isPlain
+                          ? 'border-white/10 bg-[#16181C] text-[#A3A7AF]'
+                          : 'border-white/15 bg-[#16181C] text-[var(--accent)]',
+                      ]}
+                    >
+                      {item.monogram}
+                    </span>
+                    <div class="min-w-0">
+                      <h2 class="font-sans text-2xl sm:text-[28px] font-semibold text-[#F1EFEA]">
+                        {item.company}
+                      </h2>
+                      <p class="mt-1 font-mono text-[13px] text-[#A3A7AF] tabular-nums">
+                        {item.role} · {item.period} · {item.workType}
+                      </p>
+                      <p class="mt-2 text-sm sm:text-base text-[#A3A7AF]">
+                        {item.whatTheyDo}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div class="md:col-span-5 flex items-center justify-between md:justify-end gap-4">
+                    <span
+                      class:list={[
+                        'font-sans text-lg font-semibold md:text-right',
+                        item.isPlain ? 'text-[#A3A7AF] font-medium' : 'text-[var(--accent)]',
+                      ]}
+                    >
+                      {item.result}
+                    </span>
+                    <span
+                      data-exp-page-sign
+                      aria-hidden="true"
+                      class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-white/20 font-mono text-lg text-[#F1EFEA]"
+                    >
+                      {defaultOpen ? '−' : '+'}
+                    </span>
+                  </div>
+                </div>
+              </button>
+
+              <div
+                id={panelId}
+                data-exp-page-panel
+                data-open={defaultOpen ? 'true' : 'false'}
+                class="acc-grid"
+              >
+                <div class="acc-inner">
+                  <div class="pt-6 md:pl-16 space-y-5">
+                    <ul class="space-y-2.5 text-base text-[#F1EFEA]/90 max-w-3xl">
+                      {item.bullets.map((b) => (
+                        <li class="flex items-start gap-2.5">
+                          <span
+                            class:list={[
+                              'mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full',
+                              item.isPlain ? 'bg-[#A3A7AF]' : 'bg-[var(--accent)]',
+                            ]}
+                            aria-hidden="true"
+                          ></span>
+                          <span>{b}</span>
+                        </li>
+                      ))}
+                    </ul>
+
+                    {item.isVentures && (
+                      <div class="grid gap-3 pt-2 md:grid-cols-3">
+                        {FOUNDER_VENTURES.map((v) => (
+                          <div class="rounded-2xl border border-white/10 bg-[#16181C] p-5 space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                              <span class="mono-label text-[#A3A7AF]">{v.period}</span>
+                              {v.status === 'Sold' && (
+                                <span class="rounded-full bg-[var(--accent)] px-2.5 py-0.5 mono-label font-semibold text-[#0B0C0E]">
+                                  Sold
+                                </span>
+                              )}
+                            </div>
+                            <h3 class="font-sans text-lg font-semibold text-[#F1EFEA]">{v.name}</h3>
+                            <p class="text-sm text-[#A3A7AF]">{v.summary}</p>
+                            <p class="mono-label text-[var(--accent)]">{v.result}</p>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    <div class="flex flex-wrap items-center justify-between gap-4 pt-1">
+                      <div class="flex flex-wrap gap-2">
+                        {item.skills.map((sk) => (
+                          <span class="rounded-full border border-white/12 bg-[#16181C] px-3 py-1 mono-label text-[#A3A7AF]">
+                            {sk}
+                          </span>
+                        ))}
+                      </div>
+
+                      <a
+                        href={item.caseHref}
+                        class="editorial-link inline-flex min-h-[48px] items-center mono-label text-[var(--accent)]"
+                      >
+                        <span>Read case study</span>
+                        <ArrowRight class="h-4 w-4" aria-hidden="true" />
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <!-- Education & 3 Certificates + Tools on Bone -->
+  <section class="surface-bone section-pad bg-bone">
+    <div class="container-editorial max-w-6xl space-y-16">
+      <div class="space-y-6">
+        <p class="mono-label text-[var(--accent-deep)] font-semibold inline-flex items-center gap-2">
+          <GraduationCap class="h-4 w-4" aria-hidden="true" />
+          <span>Education &amp; Verified Certificates</span>
+        </p>
+
+        <div class="bento-card p-6 sm:p-8 flex flex-wrap items-center justify-between gap-6">
+          <div>
+            <h2 class="font-sans text-2xl font-semibold text-ink">{EDUCATION.degree}</h2>
+            <p class="mt-1 text-base text-graphite">
+              {EDUCATION.school} · {EDUCATION.period}
+            </p>
+          </div>
+        </div>
+
+        <div class="grid gap-4 md:grid-cols-3">
+          {CERTIFICATES.map((cert) => (
+            <a
+              href={cert.verifyUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="bento-card group flex flex-col justify-between p-6 hover:border-ink"
+            >
+              <div>
+                <p class="mono-label text-[var(--accent-deep)] font-semibold inline-flex items-center gap-1.5">
+                  <BadgeCheck class="h-4 w-4" aria-hidden="true" />
+                  <span>{cert.issuer}</span>
+                </p>
+                <h3 class="mt-3 font-sans text-lg font-semibold text-ink group-hover:text-[var(--accent-deep)]">
+                  {cert.name}
+                </h3>
+                <p class="mt-1 text-sm text-graphite">{cert.date}</p>
+              </div>
+              <span class="mt-5 inline-flex items-center gap-1.5 mono-label text-ink font-semibold">
+                <span>Verify credential</span>
+                <ArrowUpRight class="h-4 w-4" aria-hidden="true" />
+              </span>
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <div class="border-t border-line-light pt-12 space-y-6">
+        <div>
+          <p class="mono-label text-[var(--accent-deep)] font-semibold inline-flex items-center gap-2">
+            <Wrench class="h-4 w-4" aria-hidden="true" />
+            <span>Tools I Use Daily</span>
+          </p>
+          <h2 class="mt-2 font-sans text-2xl sm:text-3xl font-semibold text-ink">
+            Outbound, CRM &amp; workflow stack
+          </h2>
+        </div>
+
+        <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+          {TOOLS_GROUPED.map((group) => (
+            <div class="bento-card p-6 space-y-3">
+              <p class="mono-label text-graphite">{group.group}</p>
+              <div class="flex flex-wrap gap-2">
+                {group.items.map((tool) => (
+                  <span class="rounded-full border border-line-light bg-bone px-3 py-1.5 text-sm font-medium text-ink">
+                    {tool}
+                  </span>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  function initExperienceAccordion() {
+    const rows = Array.from(document.querySelectorAll<HTMLElement>('[data-exp-page-row]'));
+    if (!rows.length) return;
+
+    rows.forEach((row) => {
+      const btn = row.querySelector<HTMLButtonElement>('[data-exp-page-toggle]');
+      const panel = row.querySelector<HTMLElement>('[data-exp-page-panel]');
+      const sign = row.querySelector<HTMLElement>('[data-exp-page-sign]');
+      if (!btn || !panel || btn.dataset.bound) return;
+      btn.dataset.bound = '1';
+
+      btn.addEventListener('click', () => {
+        const open = btn.getAttribute('aria-expanded') === 'true';
+        const next = !open;
+        btn.setAttribute('aria-expanded', String(next));
+        panel.setAttribute('data-open', String(next));
+        if (sign) sign.textContent = next ? '−' : '+';
+      });
+    });
+  }
+
+  initExperienceAccordion();
+  document.addEventListener('astro:page-load', initExperienceAccordion);
+</script>

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { onRequest } from '../functions/_middleware.js';
+import { onRequest as onForSlugRequest } from '../functions/for/[slug].js';
 
 function makeContext(urlStr: string) {
   let calledNext = false;
@@ -42,5 +43,29 @@ describe('Cloudflare Pages middleware domain redirects', () => {
       expect(res.status).toBe(200);
       expect(ctx.wasNextCalled()).toBe(true);
     }
+  });
+});
+
+describe('Cloudflare Pages /for/[slug] handler', () => {
+  it('fetches root homepage asset with X-Robots-Tag: noindex, nofollow header', async () => {
+    let fetchedUrl = '';
+    const res = await onForSlugRequest({
+      request: new Request('https://vivekdhoundiyal.online/for/acme?name=Priya&co=Acme'),
+      env: {
+        ASSETS: {
+          fetch: async (req: Request) => {
+            fetchedUrl = req.url;
+            return new Response('<html><title>Home</title></html>', {
+              status: 200,
+              headers: { 'Content-Type': 'text/html; charset=utf-8' },
+            });
+          },
+        },
+      },
+    });
+    expect(fetchedUrl).toBe('https://vivekdhoundiyal.online/');
+    expect(res.status).toBe(200);
+    expect(res.headers.get('X-Robots-Tag')).toBe('noindex, nofollow');
+    expect(await res.text()).toContain('<title>Home</title>');
   });
 });

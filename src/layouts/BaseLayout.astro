@@ -20,9 +20,10 @@ export interface Props {
   modifiedTime?: string;
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   surface?: 'bone' | 'ink';
+  pagefindIgnore?: boolean;
 }
 
-const { surface = 'bone', ...seoProps } = Astro.props;
+const { surface = 'bone', pagefindIgnore = false, ...seoProps } = Astro.props;
 ---
 
 <!doctype html>
@@ -35,8 +36,9 @@ const { surface = 'bone', ...seoProps } = Astro.props;
         var root = document.documentElement;
         root.classList.add('js');
         try {
+          var isPersonal = window.location.pathname.indexOf('/for/') === 0;
           var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-          if (reduced || sessionStorage.getItem('vd-preloader-done') === '1') {
+          if (isPersonal || reduced || sessionStorage.getItem('vd-preloader-done') === '1') {
             root.classList.add('preloader-skip');
           }
           if (!reduced && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
@@ -61,7 +63,12 @@ const { surface = 'bone', ...seoProps } = Astro.props;
 
     <Navigation />
 
-    <main id="main-content" tabindex="-1" class="flex-1 focus:outline-none" data-pagefind-body>
+    <main
+      id="main-content"
+      tabindex="-1"
+      class="flex-1 focus:outline-none"
+      {...(pagefindIgnore ? { 'data-pagefind-ignore': '' } : { 'data-pagefind-body': '' })}
+    >
       <slot />
     </main>
 

@@ -3,9 +3,6 @@
 /thinking/* /blog/:splat 301
 /projects /work/ 301
 /projects/ /work/ 301
-/experience /about/ 301
-/experience/ /about/ 301
-/experience/* /about/ 301
 /capabilities /about/ 301
 /capabilities/ /about/ 301
 /capabilities/* /about/ 301

@@ -1,0 +1,221 @@
+---
+import { ArrowUpRight, Check, Copy, Link, Sparkles } from '@lucide/astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../data/site';
+---
+
+<BaseLayout
+  title="Personal Link Generator"
+  description="Private generator for personalized founder outreach links."
+  canonicalPath="/link/"
+  noindex={true}
+  pagefindIgnore={true}
+  surface="ink"
+>
+  <section data-pagefind-ignore class="surface-ink min-h-[85vh] pt-32 pb-20 md:pt-36">
+    <div class="container-editorial max-w-3xl space-y-10">
+      <div>
+        <p class="mono-label text-[var(--accent)]">Private Outreach Utility · Noindex</p>
+        <h1 class="section-headline mt-3 text-[#F1EFEA]">
+          Personal <span class="font-serif-italic text-[var(--accent)]">link</span> builder.
+        </h1>
+        <p class="mt-3 text-base text-[#A3A7AF] max-w-xl">
+          Create a custom `/for/company` link tailored for a founder or hiring leader. Only letters, numbers, spaces, amp, dots, and hyphens are kept client-side.
+        </p>
+      </div>
+
+      <div class="rounded-3xl border border-white/10 bg-[#16181C] p-6 sm:p-8 space-y-6">
+        <div class="grid gap-5 sm:grid-cols-2">
+          <div>
+            <label for="pl-name" class="mono-label text-[#A3A7AF] block mb-2">
+              First name (max 30)
+            </label>
+            <input
+              id="pl-name"
+              type="text"
+              maxlength="30"
+              placeholder="Priya"
+              class="w-full min-h-[48px] rounded-2xl border border-white/15 bg-[#0B0C0E] px-4 py-3 text-base text-[#F1EFEA] placeholder:text-[#A3A7AF]/50 focus:border-[var(--accent)] focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label for="pl-company" class="mono-label text-[#A3A7AF] block mb-2">
+              Company (slug source, max 40)
+            </label>
+            <input
+              id="pl-company"
+              type="text"
+              maxlength="40"
+              placeholder="Acme"
+              class="w-full min-h-[48px] rounded-2xl border border-white/15 bg-[#0B0C0E] px-4 py-3 text-base text-[#F1EFEA] placeholder:text-[#A3A7AF]/50 focus:border-[var(--accent)] focus:outline-none"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label for="pl-co-exact" class="mono-label text-[#A3A7AF] block mb-2">
+            Company exact spelling (optional, max 40)
+          </label>
+          <input
+            id="pl-co-exact"
+            type="text"
+            maxlength="40"
+            placeholder="Acme Labs"
+            class="w-full min-h-[48px] rounded-2xl border border-white/15 bg-[#0B0C0E] px-4 py-3 text-base text-[#F1EFEA] placeholder:text-[#A3A7AF]/50 focus:border-[var(--accent)] focus:outline-none"
+          />
+        </div>
+
+        <!-- Live Generated URL -->
+        <div class="rounded-2xl border border-white/10 bg-[#0B0C0E] p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <span class="mono-label text-[var(--accent)] inline-flex items-center gap-1.5">
+              <Link class="h-4 w-4" aria-hidden="true" />
+              Generated URL
+            </span>
+            <span id="pl-slug-badge" class="mono-label text-[#A3A7AF]">/for/acme</span>
+          </div>
+
+          <p
+            id="pl-output-url"
+            class="font-mono text-sm text-[#F1EFEA] break-all rounded-xl border border-white/10 bg-[#16181C] px-4 py-3"
+          >
+            {`${SITE.url}/for/acme?name=Priya&co=Acme`}
+          </p>
+
+          <div class="flex flex-wrap gap-3">
+            <button
+              type="button"
+              id="pl-copy-url"
+              class="btn-pill-lime"
+            >
+              <Copy class="h-4 w-4" data-copy-icon aria-hidden="true" />
+              <Check class="hidden h-4 w-4" data-check-icon aria-hidden="true" />
+              <span data-copy-text>Copy link</span>
+            </button>
+
+            <a
+              id="pl-open-url"
+              href="/for/acme?name=Priya&co=Acme"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-pill-outline-dark"
+            >
+              <span>Open link</span>
+              <ArrowUpRight class="h-4 w-4" aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+
+        <!-- Copyable 3-line Email P.S. -->
+        <div class="rounded-2xl border border-white/10 bg-[#0B0C0E] p-5 space-y-4">
+          <span class="mono-label text-[var(--accent)] inline-flex items-center gap-1.5">
+            <Sparkles class="h-4 w-4" aria-hidden="true" />
+            3-line email P.S.
+          </span>
+
+          <pre
+            id="pl-ps-output"
+            class="whitespace-pre-wrap font-sans text-sm leading-relaxed text-[#F1EFEA] rounded-xl border border-white/10 bg-[#16181C] p-4"
+          ></pre>
+
+          <button
+            type="button"
+            id="pl-copy-ps"
+            class="btn-pill-outline-dark"
+          >
+            <Copy class="h-4 w-4" data-copy-icon aria-hidden="true" />
+            <Check class="hidden h-4 w-4 text-[var(--accent)]" data-check-icon aria-hidden="true" />
+            <span data-copy-text>Copy 3-line P.S.</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script define:vars={{ siteUrl: SITE.url }}>
+  window.__vdSiteOrigin = siteUrl;
+</script>
+<script>
+  import { sanitizeParam } from '../lib/personalize';
+
+  function toSlug(val: string): string {
+    return val
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '') || 'team';
+  }
+
+  function initLinkGenerator() {
+    const nameIn = document.getElementById('pl-name') as HTMLInputElement | null;
+    const coIn = document.getElementById('pl-company') as HTMLInputElement | null;
+    const exactIn = document.getElementById('pl-co-exact') as HTMLInputElement | null;
+    const urlOut = document.getElementById('pl-output-url');
+    const slugBadge = document.getElementById('pl-slug-badge');
+    const openLink = document.getElementById('pl-open-url') as HTMLAnchorElement | null;
+    const psOut = document.getElementById('pl-ps-output');
+    const copyUrlBtn = document.getElementById('pl-copy-url');
+    const copyPsBtn = document.getElementById('pl-copy-ps');
+
+    if (!nameIn || !coIn || !exactIn || !urlOut || !psOut || nameIn.dataset.bound) return;
+    nameIn.dataset.bound = '1';
+
+    const origin = (window as unknown as { __vdSiteOrigin?: string }).__vdSiteOrigin || 'https://vivekdhoundiyal.online';
+
+    const refresh = () => {
+      const firstName = sanitizeParam(nameIn.value, 30);
+      const baseCo = sanitizeParam(coIn.value, 40) || 'Acme';
+      const exactCo = sanitizeParam(exactIn.value, 40) || baseCo;
+      const slug = toSlug(baseCo);
+
+      const params = new URLSearchParams();
+      if (firstName) params.set('name', firstName);
+      if (exactCo) params.set('co', exactCo);
+
+      const rel = `/for/${slug}?${params.toString()}`;
+      const fullUrl = `${origin}${rel}`;
+
+      urlOut.textContent = fullUrl;
+      if (slugBadge) slugBadge.textContent = `/for/${slug}`;
+      if (openLink) openLink.href = rel;
+
+      const psLines = [
+        `P.S. I made you a 60-second page: ${fullUrl}`,
+        `It shows how I prospect into ${exactCo}'s buyers and run deals from first call to signature.`,
+        `Happy to bring the first 20 target accounts on a 20-minute call.`,
+      ].join('\n');
+      psOut.textContent = psLines;
+    };
+
+    nameIn.addEventListener('input', refresh);
+    coIn.addEventListener('input', refresh);
+    exactIn.addEventListener('input', refresh);
+
+    const bindCopy = (btn: HTMLElement | null, getText: () => string, defaultLabel: string) => {
+      btn?.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(getText());
+          const copyIcon = btn.querySelector('[data-copy-icon]');
+          const checkIcon = btn.querySelector('[data-check-icon]');
+          const label = btn.querySelector('[data-copy-text]');
+          copyIcon?.classList.add('hidden');
+          checkIcon?.classList.remove('hidden');
+          if (label) label.textContent = 'Copied';
+          window.setTimeout(() => {
+            copyIcon?.classList.remove('hidden');
+            checkIcon?.classList.add('hidden');
+            if (label) label.textContent = defaultLabel;
+          }, 1800);
+        } catch {}
+      });
+    };
+
+    bindCopy(copyUrlBtn, () => urlOut.textContent || '', 'Copy link');
+    bindCopy(copyPsBtn, () => psOut.textContent || '', 'Copy 3-line P.S.');
+    refresh();
+  }
+
+  initLinkGenerator();
+  document.addEventListener('astro:page-load', initLinkGenerator);
+</script>

@@ -9,37 +9,58 @@ export interface Props {
 const { variant = 'dark' } = Astro.props;
 const isDark = variant === 'dark';
 
-const cardCls = isDark
-  ? 'group flex flex-col justify-between rounded-2xl border border-white/10 bg-[#16181C] p-5 transition-colors hover:border-[#C5F82A]'
-  : 'group flex flex-col justify-between rounded-2xl border border-line-light bg-paper p-5 transition-colors hover:border-ink';
+const primaryDark =
+  'group flex flex-col justify-between rounded-2xl border border-[var(--accent)] bg-[var(--accent)] p-5 text-[#0B0C0E] transition-transform duration-200 hover:-translate-y-0.5';
+const tileDark =
+  'group flex flex-col justify-between rounded-2xl border border-white/12 bg-[#16181C] p-5 text-[#F1EFEA] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent)] hover:bg-[var(--accent)] hover:text-[#0B0C0E]';
+const tileLight =
+  'group flex flex-col justify-between rounded-2xl border border-line-light bg-paper p-5 text-ink transition-all duration-200 hover:-translate-y-0.5 hover:border-ink hover:bg-[var(--accent)] hover:text-[#0B0C0E]';
 
-const labelCls = isDark ? 'mono-label text-[#C5F82A]' : 'mono-label text-lime-deep font-semibold';
-const valCls = isDark ? 'mt-2 font-sans text-[15px] font-semibold text-[#F1EFEA] break-words' : 'mt-2 font-sans text-[15px] font-semibold text-ink break-words';
-const actionCls = isDark ? 'mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[#F1EFEA] group-hover:text-[#C5F82A]' : 'mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-ink group-hover:text-lime-deep';
+const labelCls = isDark
+  ? 'mono-label text-[var(--accent)] group-hover:text-[#0B0C0E]'
+  : 'mono-label text-[var(--accent-deep)] font-semibold group-hover:text-[#0B0C0E]';
+const valCls = 'mt-2 font-sans text-[15px] font-semibold break-words';
+const actionCls = 'mt-5 inline-flex items-center gap-1.5 text-sm font-semibold';
 ---
 
 <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-  <!-- 1. Book a 20-min call -->
-  <a href={CONTACT.bookingUrl} target="_blank" rel="noopener noreferrer" class={cardCls}>
+  <!-- 1. Book a 20-min call (highlighted accent tile) -->
+  <a
+    href={CONTACT.bookingUrl}
+    target="_blank"
+    rel="noopener noreferrer"
+    class={primaryDark}
+  >
     <div>
       <div class="flex items-center justify-between gap-2">
-        <span class={labelCls}>Book Call</span>
-        <Calendar class={isDark ? 'h-4 w-4 text-[#C5F82A]' : 'h-4 w-4 text-lime-deep'} aria-hidden="true" />
+        <span class="mono-label font-semibold text-[#0B0C0E]">Book a 20-min call</span>
+        <Calendar class="h-4 w-4 text-[#0B0C0E]" aria-hidden="true" />
       </div>
-      <p class={valCls}>20-min Google Calendar</p>
+      <p class="mt-2 font-sans text-[15px] font-semibold text-[#0B0C0E] break-words">
+        Google Calendar
+      </p>
     </div>
-    <span class={actionCls}>
-      <span>Schedule slot</span>
+    <span class="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[#0B0C0E]">
+      <span>Schedule now</span>
       <ArrowUpRight class="h-4 w-4 shrink-0" aria-hidden="true" />
     </span>
   </a>
 
   <!-- 2. WhatsApp -->
-  <a href={CONTACT.whatsappHref} target="_blank" rel="noopener noreferrer" class={cardCls}>
+  <a
+    href={CONTACT.whatsappHref}
+    target="_blank"
+    rel="noopener noreferrer"
+    data-wa-link
+    class={isDark ? tileDark : tileLight}
+  >
     <div>
       <div class="flex items-center justify-between gap-2">
         <span class={labelCls}>WhatsApp</span>
-        <MessageSquare class={isDark ? 'h-4 w-4 text-[#C5F82A]' : 'h-4 w-4 text-lime-deep'} aria-hidden="true" />
+        <MessageSquare
+          class={isDark ? 'h-4 w-4 text-[var(--accent)] group-hover:text-[#0B0C0E]' : 'h-4 w-4 text-[var(--accent-deep)] group-hover:text-[#0B0C0E]'}
+          aria-hidden="true"
+        />
       </div>
       <p class={valCls}>{CONTACT.phoneDisplay}</p>
     </div>
@@ -49,12 +70,15 @@ const actionCls = isDark ? 'mt-4 inline-flex items-center gap-1.5 text-sm font-s
     </span>
   </a>
 
-  <!-- 3. Phone Call -->
-  <a href={CONTACT.phoneHref} class={cardCls}>
+  <!-- 3. Call me -->
+  <a href={CONTACT.phoneHref} class={isDark ? tileDark : tileLight}>
     <div>
       <div class="flex items-center justify-between gap-2">
-        <span class={labelCls}>Call</span>
-        <Phone class={isDark ? 'h-4 w-4 text-[#C5F82A]' : 'h-4 w-4 text-lime-deep'} aria-hidden="true" />
+        <span class={labelCls}>Call me</span>
+        <Phone
+          class={isDark ? 'h-4 w-4 text-[var(--accent)] group-hover:text-[#0B0C0E]' : 'h-4 w-4 text-[var(--accent-deep)] group-hover:text-[#0B0C0E]'}
+          aria-hidden="true"
+        />
       </div>
       <p class={valCls}>{CONTACT.phoneDisplay}</p>
     </div>
@@ -64,12 +88,15 @@ const actionCls = isDark ? 'mt-4 inline-flex items-center gap-1.5 text-sm font-s
     </span>
   </a>
 
-  <!-- 4. Email (+ Copy + Open in Gmail) -->
-  <div class={cardCls}>
+  <!-- 4. Email (+ Copy with toast) -->
+  <div class={isDark ? tileDark : tileLight}>
     <div>
       <div class="flex items-center justify-between gap-2">
         <span class={labelCls}>Email</span>
-        <Mail class={isDark ? 'h-4 w-4 text-[#C5F82A]' : 'h-4 w-4 text-lime-deep'} aria-hidden="true" />
+        <Mail
+          class={isDark ? 'h-4 w-4 text-[var(--accent)] group-hover:text-[#0B0C0E]' : 'h-4 w-4 text-[var(--accent-deep)] group-hover:text-[#0B0C0E]'}
+          aria-hidden="true"
+        />
       </div>
       <a href={CONTACT.mailtoHref} class={`${valCls} block break-all hover:underline`}>
         {CONTACT.email}
@@ -80,38 +107,33 @@ const actionCls = isDark ? 'mt-4 inline-flex items-center gap-1.5 text-sm font-s
         type="button"
         data-copy-email={CONTACT.email}
         class:list={[
-          'inline-flex min-h-[48px] items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-mono uppercase tracking-wider cursor-pointer transition-colors',
+          'inline-flex min-h-[48px] items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-mono uppercase tracking-wider cursor-pointer transition-colors',
           isDark
-            ? 'border-white/20 text-[#F1EFEA] hover:border-[#C5F82A] hover:text-[#C5F82A]'
-            : 'border-line-light text-ink hover:border-ink',
+            ? 'border-white/25 text-[#F1EFEA] group-hover:border-[#0B0C0E] group-hover:text-[#0B0C0E]'
+            : 'border-line-light text-ink group-hover:border-[#0B0C0E] group-hover:text-[#0B0C0E]',
         ]}
       >
         <Copy class="h-3.5 w-3.5" data-copy-icon aria-hidden="true" />
-        <Check class="hidden h-3.5 w-3.5 text-[#C5F82A]" data-check-icon aria-hidden="true" />
+        <Check class="hidden h-3.5 w-3.5" data-check-icon aria-hidden="true" />
         <span data-copy-label>Copy</span>
       </button>
-      <a
-        href={CONTACT.gmailComposeUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        class:list={[
-          'inline-flex min-h-[48px] items-center gap-1 rounded-full px-2.5 text-xs font-semibold hover:underline',
-          isDark ? 'text-[#C5F82A]' : 'text-lime-deep',
-        ]}
-      >
-        <span>Open in Gmail</span>
-        <ArrowUpRight class="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-      </a>
-      <span class="sr-only" aria-live="polite" data-copy-toast></span>
     </div>
   </div>
 
   <!-- 5. LinkedIn -->
-  <a href={CONTACT.linkedinUrl} target="_blank" rel="noopener noreferrer" class={cardCls}>
+  <a
+    href={CONTACT.linkedinUrl}
+    target="_blank"
+    rel="noopener noreferrer"
+    class={isDark ? tileDark : tileLight}
+  >
     <div>
       <div class="flex items-center justify-between gap-2">
         <span class={labelCls}>LinkedIn</span>
-        <ArrowUpRight class={isDark ? 'h-4 w-4 text-[#C5F82A]' : 'h-4 w-4 text-lime-deep'} aria-hidden="true" />
+        <ArrowUpRight
+          class={isDark ? 'h-4 w-4 text-[var(--accent)] group-hover:text-[#0B0C0E]' : 'h-4 w-4 text-[var(--accent-deep)] group-hover:text-[#0B0C0E]'}
+          aria-hidden="true"
+        />
       </div>
       <p class={valCls}>/in/vivekdhoundiyal</p>
     </div>
@@ -120,4 +142,13 @@ const actionCls = isDark ? 'mt-4 inline-flex items-center gap-1.5 text-sm font-s
       <ArrowUpRight class="h-4 w-4 shrink-0" aria-hidden="true" />
     </span>
   </a>
+</div>
+
+<div
+  id="copy-toast"
+  role="status"
+  aria-live="polite"
+  class="fixed bottom-24 right-6 z-[70] hidden rounded-full bg-[var(--accent)] px-4 py-2 font-mono text-xs font-semibold uppercase tracking-wider text-[#0B0C0E] shadow-xl lg:bottom-8"
+>
+  Email copied to clipboard
 </div>

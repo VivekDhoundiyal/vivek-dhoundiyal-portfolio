@@ -1,104 +1,75 @@
 ---
-import { ArrowUpRight } from '@lucide/astro';
 import ContactChannels from './ContactChannels.astro';
 import NewsletterForm from './NewsletterForm.astro';
 import { CONTACT } from '../data/contact';
-import { FOOTER_COLUMNS, SITE } from '../data/site';
+import { SITE } from '../data/site';
+
+const FOOTER_LINKS = [
+  { label: 'Experience', href: '/experience/' },
+  { label: 'Writing', href: '/blog/' },
+  { label: 'Tools', href: '/tools/' },
+  { label: 'Resume', href: '/resume/' },
+  { label: 'Hire', href: '/hire/' },
+] as const;
 ---
 
-<footer data-pagefind-ignore class="mt-auto bg-[#0B0C0E] text-[#F1EFEA] border-t border-white/10 overflow-hidden">
-  <div class="container-editorial pt-20 pb-12 md:pt-28 md:pb-14">
-    <!-- Footer CTA + Deal Line End Node -->
-    <div data-footer-contact-block class="space-y-10">
-      <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <p class="mono-label text-[#C5F82A]">
-            {CONTACT.replyHint}
-          </p>
-          <div class="mt-4 flex flex-wrap items-baseline gap-3">
-            <h2 class="section-headline text-[#F1EFEA]">
-              Let’s <span class="font-serif-italic text-[#C5F82A]">close</span> something
-            </h2>
-            <span
-              data-deal-line-end-dot
-              class="inline-block h-3.5 w-3.5 rounded-full bg-[#C5F82A] shrink-0"
-              aria-hidden="true"
-            ></span>
-          </div>
-        </div>
-
-        <a href="/contact/" class="editorial-link mono-label text-[#F1EFEA] hover:text-[#C5F82A]">
-          <span>Open contact &amp; vCard page</span>
-          <ArrowUpRight class="h-4 w-4" aria-hidden="true" />
-        </a>
+<footer
+  id="lets-talk"
+  data-pagefind-ignore
+  class="surface-ink mt-auto bg-[#0B0C0E] text-[#F1EFEA] border-t border-white/10 overflow-hidden"
+>
+  <div class="container-editorial pt-20 pb-10 md:pt-28 md:pb-12">
+    <div data-footer-contact-block class="space-y-8">
+      <div>
+        <p class="mono-label text-[var(--accent)]">
+          {CONTACT.replyHint}
+        </p>
+        <h2 class="section-headline mt-4 text-[#F1EFEA]">
+          Let’s <span class="font-serif-italic text-[var(--accent)]">talk.</span>
+        </h2>
+        <p data-contact-line class="mt-4 max-w-2xl text-lg text-[#A3A7AF] leading-relaxed">
+          You built the product. Let me bring in the customers. One message, and I’ll reply within hours.
+        </p>
       </div>
 
       <!-- 5 Large Contact Tiles -->
       <ContactChannels variant="dark" />
     </div>
 
-    <!-- Inline Single-Row Newsletter inside Footer -->
-    <div class="mt-12">
+    <!-- Compact Single-Row Newsletter inside Footer -->
+    <div class="mt-10">
       <NewsletterForm sourcePage="/" inline />
-    </div>
-
-    <!-- Links & Delhi live clock -->
-    <div class="mt-12 grid gap-10 border-t border-white/10 pt-10 md:grid-cols-12">
-      <div class="md:col-span-5">
-        <p class="text-sm text-[#A3A7AF] max-w-sm">
-          {SITE.status}. Based in {SITE.location}, working remotely with teams across the US, Europe, and APAC.
-        </p>
-        <p class="mt-4 mono-label text-[#F1EFEA] tabular-nums" data-footer-ist-time>
-          {SITE.location} · {SITE.timezoneLabel}
-        </p>
-      </div>
-
-      <div class="grid grid-cols-2 gap-8 sm:grid-cols-3 md:col-span-7">
-        {FOOTER_COLUMNS.map((col) => (
-          <div>
-            <h3 class="mono-label text-[#A3A7AF]">
-              {col.heading}
-            </h3>
-            <ul class="mt-4 space-y-2.5">
-              {col.links.map((item) => (
-                <li>
-                  <a
-                    href={item.href}
-                    target={'external' in item && item.external ? '_blank' : undefined}
-                    rel={'external' in item && item.external ? 'noopener noreferrer' : undefined}
-                    class="editorial-link inline-flex min-h-[36px] items-center gap-1 text-sm text-[#F1EFEA]/90 hover:text-[#C5F82A]"
-                  >
-                    <span>{item.label}</span>
-                    {'external' in item && item.external && (
-                      <ArrowUpRight class="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    )}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
     </div>
   </div>
 
-  <!-- Mist 35% Dot-Matrix "VIVEK DHOUNDIYAL" Wordmark (fills left-to-right on enter, interactive lime cursor hover on desktop) -->
-  <div class="relative w-full border-t border-white/10 pt-8 pb-4 select-none" aria-hidden="true">
+  <!-- Interactive Particle Dot-Matrix "VIVEK" Wordmark -->
+  <div class="relative w-full border-t border-white/10 pt-6 pb-4 select-none" aria-hidden="true">
     <canvas
       id="footer-dot-wordmark"
-      class="block w-full h-24 sm:h-32 md:h-40"
+      class="block w-full h-28 sm:h-40 md:h-48"
     ></canvas>
     <p
       id="footer-dot-fallback"
-      class="container-editorial text-center font-display text-4xl sm:text-6xl font-semibold tracking-tight uppercase text-[#A3A7AF]/35"
+      class="container-editorial text-center font-display text-5xl sm:text-7xl font-semibold tracking-tight uppercase text-[#A3A7AF]/35"
     >
-      VIVEK DHOUNDIYAL
+      VIVEK
     </p>
   </div>
 
-  <div class="container-editorial pb-20 lg:pb-8 pt-2 flex flex-wrap items-center justify-between gap-4 mono-label text-[#A3A7AF]">
+  <div class="container-editorial pb-24 min-[861px]:pb-8 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-4 mono-label text-[#A3A7AF]">
     <span>© {new Date().getFullYear()} {SITE.name}</span>
-    <span>B2B Sales &amp; Partnerships · {SITE.location}</span>
+
+    <nav aria-label="Footer navigation" class="flex flex-wrap items-center gap-4 sm:gap-6">
+      {FOOTER_LINKS.map((link) => (
+        <a href={link.href} class="hover:text-[var(--accent)] transition-colors py-1">
+          {link.label}
+        </a>
+      ))}
+    </nav>
+
+    <span class="tabular-nums text-[#F1EFEA]" data-footer-ist-time>
+      Delhi, India · {SITE.timezoneLabel}
+    </span>
   </div>
 </footer>
 
@@ -111,33 +82,44 @@ import { FOOTER_COLUMNS, SITE } from '../data/site';
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-
     if (fallback) fallback.classList.add('hidden');
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const fine = window.matchMedia('(pointer: fine)').matches;
+    const touch =
+      window.matchMedia('(pointer: coarse)').matches ||
+      'ontouchstart' in window ||
+      navigator.maxTouchPoints > 0;
+    const interactive = !reduced && !touch && window.matchMedia('(hover: hover)').matches;
 
-    interface Dot {
+    interface ParticleDot {
+      homeX: number;
+      homeY: number;
       x: number;
       y: number;
-      nx: number;
+      vx: number;
+      vy: number;
       energy: number;
     }
 
-    let dots: Dot[] = [];
+    let dots: ParticleDot[] = [];
     let width = 0;
     let height = 0;
     let pointerX = -9999;
     let pointerY = -9999;
     let pointerActive = false;
-    let revealProgress = reduced ? 1 : 0;
-    let revealed = reduced;
     let rafId = 0;
+    let accentRgb = '197, 248, 42';
+
+    const readAccentRgb = () => {
+      const val = getComputedStyle(document.documentElement).getPropertyValue('--accent-rgb').trim();
+      if (val) accentRgb = val;
+    };
 
     const buildDots = () => {
+      readAccentRgb();
       const rect = canvas.getBoundingClientRect();
       width = Math.max(320, Math.floor(rect.width));
-      height = Math.max(88, Math.floor(rect.height));
+      height = Math.max(100, Math.floor(rect.height));
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = width * dpr;
       canvas.height = height * dpr;
@@ -149,23 +131,22 @@ import { FOOTER_COLUMNS, SITE } from '../data/site';
       const octx = off.getContext('2d');
       if (!octx) return;
 
-      const fontSize = Math.min(height * 0.72, width * 0.082);
+      const fontSize = Math.min(height * 0.86, width * 0.23);
       octx.fillStyle = '#ffffff';
       octx.font = `700 ${fontSize}px "Clash Display", "Geist Variable", sans-serif`;
       octx.textAlign = 'center';
       octx.textBaseline = 'middle';
-      octx.fillText('VIVEK DHOUNDIYAL', width / 2, height / 2);
+      octx.fillText('VIVEK', width / 2, height / 2 + fontSize * 0.04);
 
       const imgData = octx.getImageData(0, 0, width, height).data;
-      // Larger spacing between dots so letters read distinctly
       const step = width < 640 ? 6 : 9;
-      const sampled: Dot[] = [];
+      const sampled: ParticleDot[] = [];
 
       for (let y = Math.floor(step / 2); y < height; y += step) {
         for (let x = Math.floor(step / 2); x < width; x += step) {
           const alpha = imgData[(y * width + x) * 4 + 3];
           if (alpha > 105) {
-            sampled.push({ x, y, nx: x / width, energy: 0 });
+            sampled.push({ homeX: x, homeY: y, x, y, vx: 0, vy: 0, energy: 0 });
           }
         }
       }
@@ -173,48 +154,68 @@ import { FOOTER_COLUMNS, SITE } from '../data/site';
       draw();
     };
 
+    const [ar, ag, ab] = accentRgb.split(',').map((s) => Number(s.trim()));
+
     const draw = () => {
       ctx.clearRect(0, 0, width, height);
-      const baseR = width < 640 ? 1.8 : 2.5;
-      const influenceR = 115;
-      let needsMore = false;
+      const baseR = width < 640 ? 2.0 : 2.8;
+      const radius = 110;
+      const spring = 0.08;
+      const damping = 0.78;
+      let moving = false;
 
-      if (!revealed && revealProgress < 1) {
-        revealProgress = Math.min(1, revealProgress + 0.045);
-        needsMore = true;
-        if (revealProgress >= 1) revealed = true;
-      }
+      const [rAcc, gAcc, bAcc] = accentRgb.split(',').map((s) => Number(s.trim())) || [ar, ag, ab];
 
       for (let i = 0; i < dots.length; i++) {
         const d = dots[i];
-        if (!reduced && d.nx > revealProgress) continue;
+        if (interactive) {
+          const dx = d.x - pointerX;
+          const dy = d.y - pointerY;
+          const dist = Math.hypot(dx, dy);
+          let targetEnergy = 0;
 
-        let target = 0;
-        if (pointerActive && !reduced) {
-          const dist = Math.hypot(d.x - pointerX, d.y - pointerY);
-          if (dist < influenceR) target = 1 - dist / influenceR;
+          if (pointerActive && dist < radius && dist > 0.1) {
+            const force = (1 - dist / radius) * 2.6;
+            d.vx += (dx / dist) * force;
+            d.vy += (dy / dist) * force;
+            targetEnergy = 1 - dist / radius;
+          }
+
+          d.vx += (d.homeX - d.x) * spring;
+          d.vy += (d.homeY - d.y) * spring;
+          d.vx *= damping;
+          d.vy *= damping;
+          d.x += d.vx;
+          d.y += d.vy;
+          d.energy += (targetEnergy - d.energy) * 0.2;
+
+          if (
+            Math.abs(d.vx) > 0.04 ||
+            Math.abs(d.vy) > 0.04 ||
+            Math.abs(d.homeX - d.x) > 0.1 ||
+            d.energy > 0.02
+          ) {
+            moving = true;
+          }
         }
-        d.energy += (target - d.energy) * 0.18;
-        if (Math.abs(target - d.energy) > 0.015) needsMore = true;
 
-        const r = baseR + d.energy * 2.2;
-        if (d.energy > 0.08) {
-          const mix = d.energy;
-          // Mist #A3A7AF (163,167,175) at 35% -> Signal Lime #C5F82A (197,248,42) at 100%
-          const rr = Math.round(163 + (197 - 163) * mix);
-          const gg = Math.round(167 + (248 - 167) * mix);
-          const bb = Math.round(175 + (42 - 175) * mix);
-          ctx.fillStyle = `rgba(${rr}, ${gg}, ${bb}, ${0.35 + mix * 0.65})`;
+        const dotR = baseR + d.energy * 1.9;
+        if (d.energy > 0.06) {
+          const m = d.energy;
+          const rr = Math.round(163 + ((rAcc || 197) - 163) * m);
+          const gg = Math.round(167 + ((gAcc || 248) - 167) * m);
+          const bb = Math.round(175 + ((bAcc || 42) - 175) * m);
+          ctx.fillStyle = `rgba(${rr}, ${gg}, ${bb}, ${0.36 + m * 0.64})`;
         } else {
-          ctx.fillStyle = 'rgba(163, 167, 175, 0.35)';
+          ctx.fillStyle = 'rgba(163, 167, 175, 0.36)';
         }
 
         ctx.beginPath();
-        ctx.arc(d.x, d.y, r, 0, Math.PI * 2);
+        ctx.arc(d.x, d.y, dotR, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      if (needsMore && !reduced) {
+      if (moving && interactive) {
         rafId = window.requestAnimationFrame(draw);
       } else {
         rafId = 0;
@@ -222,10 +223,10 @@ import { FOOTER_COLUMNS, SITE } from '../data/site';
     };
 
     const kick = () => {
-      if (!rafId && !reduced) rafId = window.requestAnimationFrame(draw);
+      if (!rafId && interactive) rafId = window.requestAnimationFrame(draw);
     };
 
-    if (fine && !reduced) {
+    if (interactive) {
       canvas.addEventListener('pointermove', (e) => {
         const r = canvas.getBoundingClientRect();
         pointerX = e.clientX - r.left;
@@ -243,7 +244,6 @@ import { FOOTER_COLUMNS, SITE } from '../data/site';
       (entries) => {
         if (entries.some((e) => e.isIntersecting)) {
           buildDots();
-          if (!reduced && !revealed) kick();
         }
       },
       { rootMargin: '180px 0px' }

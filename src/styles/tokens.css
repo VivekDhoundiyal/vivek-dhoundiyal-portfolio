@@ -6,38 +6,41 @@
   --carbon: #16181C;
   --bone: #F1EFEA;
   --paper: #FAF9F6;
-  --graphite: #5E6168;
+  --graphite: #55585F;
   --mist: #A3A7AF;
-  --line-dark: rgba(255, 255, 255, 0.08);
-  --line-light: rgba(11, 12, 14, 0.10);
+  --line-dark: rgba(255, 255, 255, 0.10);
+  --line-light: rgba(11, 12, 14, 0.12);
 
-  /* Signal Lime Accent System */
-  --lime: #C5F82A;
-  --lime-deep: #4D6B00;
-  --lime-soft: rgba(197, 248, 42, 0.16);
+  /* Swap Accent System Here (one change re-themes the entire brand) */
+  --accent: #C5F82A;
+  --accent-rgb: 197, 248, 42;
+  --accent-deep: #4D6B00;
 
-  /* Surface defaults (Light pages default to Bone + Ink text; Dark sections scope overrides) */
+  /* Aliases pointing strictly to the accent variables above */
+  --lime: var(--accent);
+  --lime-deep: var(--accent-deep);
+  --lime-soft: rgba(var(--accent-rgb), 0.16);
+
+  /* Surface defaults (Bone + Ink) */
   --bg-page: var(--bone);
   --bg-raised: var(--paper);
   --fg-page: var(--ink);
   --fg-muted: var(--graphite);
   --border-subtle: var(--line-light);
 
-  /* Compatibility aliases so un-refactored inner templates preserve >= 4.5:1 contrast until Checkpoint 3 */
+  /* Inner-template compatibility tokens */
   --surface: var(--paper);
   --muted: var(--graphite);
   --line: var(--line-light);
   --hairline: var(--line-light);
-  --cobalt: var(--lime-deep);
+  --cobalt: var(--accent-deep);
   --cobalt-soft: rgba(77, 107, 0, 0.10);
-  --accent: var(--lime);
-  --accent-text: var(--lime-deep);
-  --accent-soft: rgba(197, 248, 42, 0.22);
+  --accent-text: var(--accent-deep);
+  --accent-soft: rgba(var(--accent-rgb), 0.22);
   --success: #0F766E;
   --shadow-card: 0 1px 2px rgba(11, 12, 14, 0.05);
 }
 
-/* Dark / Ink Section Surface Scoping */
 .surface-ink {
   --bg-page: var(--ink);
   --bg-raised: var(--carbon);
@@ -46,8 +49,21 @@
   --border-subtle: var(--line-dark);
   --hairline: var(--line-dark);
   --line: var(--line-dark);
-  --accent-text: var(--lime);
+  --accent-text: var(--accent);
   background-color: var(--ink);
+  color: var(--bone);
+}
+
+.surface-carbon {
+  --bg-page: var(--carbon);
+  --bg-raised: var(--ink);
+  --fg-page: var(--bone);
+  --fg-muted: var(--mist);
+  --border-subtle: var(--line-dark);
+  --hairline: var(--line-dark);
+  --line: var(--line-dark);
+  --accent-text: var(--accent);
+  background-color: var(--carbon);
   color: var(--bone);
 }
 
@@ -59,19 +75,20 @@
   --border-subtle: var(--line-light);
   --hairline: var(--line-light);
   --line: var(--line-light);
-  --accent-text: var(--lime-deep);
+  --accent-text: var(--accent-deep);
   background-color: var(--bone);
   color: var(--ink);
 }
 
+.surface-accent,
 .surface-lime {
-  --bg-page: var(--lime);
-  --bg-raised: var(--lime);
+  --bg-page: var(--accent);
+  --bg-raised: var(--accent);
   --fg-page: var(--ink);
   --fg-muted: #2B3307;
   --border-subtle: rgba(11, 12, 14, 0.18);
   --hairline: rgba(11, 12, 14, 0.18);
   --line: rgba(11, 12, 14, 0.18);
-  background-color: var(--lime);
+  background-color: var(--accent);
   color: var(--ink);
 }
