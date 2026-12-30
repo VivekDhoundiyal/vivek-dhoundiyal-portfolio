@@ -10,9 +10,7 @@ let cachedPortraitDataUri: string | null = null;
 
 function loadDisplayFont(): Buffer {
   if (!cachedFont) {
-    cachedFont = fs.readFileSync(
-      path.resolve('node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2')
-    );
+    cachedFont = fs.readFileSync(path.resolve('public/fonts/clash-display-600.woff2'));
   }
   return cachedFont;
 }
@@ -20,7 +18,7 @@ function loadDisplayFont(): Buffer {
 function loadMonoFont(): Buffer {
   if (!cachedMonoFont) {
     cachedMonoFont = fs.readFileSync(
-      path.resolve('node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2')
+      path.resolve('node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2')
     );
   }
   return cachedMonoFont;
@@ -84,10 +82,10 @@ export async function renderOgPng({
             justifyContent: 'center',
             width: '40px',
             height: '40px',
-            borderRadius: '10px',
-            backgroundColor: '#14161A',
-            color: '#F7F5F0',
-            fontFamily: 'GeistMono',
+            borderRadius: '8px',
+            backgroundColor: '#0A0A0A',
+            color: '#EFEDE8',
+            fontFamily: 'JetBrainsMono',
             fontSize: '16px',
             fontWeight: 700,
           },
@@ -96,9 +94,9 @@ export async function renderOgPng({
         el(
           'div',
           {
-            fontFamily: 'GeistMono',
+            fontFamily: 'JetBrainsMono',
             fontSize: '18px',
-            color: '#B8460A',
+            color: '#1F3BFF',
             textTransform: 'uppercase',
             letterSpacing: '0.06em',
           },
@@ -110,20 +108,20 @@ export async function renderOgPng({
           'div',
           {
             fontSize: `${titleFontSize}px`,
-            fontWeight: 700,
-            lineHeight: 1.08,
+            fontWeight: 600,
+            lineHeight: 1.05,
             letterSpacing: '-0.03em',
-            color: '#14161A',
+            color: '#0A0A0A',
           },
           title
         ),
         el(
           'div',
           {
-            fontSize: '23px',
+            fontSize: '22px',
             lineHeight: 1.35,
-            color: '#4A4F57',
-            fontFamily: 'GeistMono',
+            color: '#5C5C5C',
+            fontFamily: 'JetBrainsMono',
           },
           subtitle
         ),
@@ -133,11 +131,11 @@ export async function renderOgPng({
         {
           display: 'flex',
           alignItems: 'center',
-          borderTop: '2px solid #E6E1D8',
+          borderTop: '2px solid #D9D6CF',
           paddingTop: '18px',
-          fontFamily: 'GeistMono',
+          fontFamily: 'JetBrainsMono',
           fontSize: '18px',
-          color: '#4A4F57',
+          color: '#5C5C5C',
         },
         'Vivek Dhoundiyal · Delhi, India (Remote · US / EU / APAC)'
       ),
@@ -153,10 +151,10 @@ export async function renderOgPng({
           display: 'flex',
           width: '310px',
           height: '506px',
-          borderRadius: '20px',
+          borderRadius: '16px',
           overflow: 'hidden',
-          border: '2px solid #E6E1D8',
-          backgroundColor: '#FFFFFF',
+          border: '1px solid #D9D6CF',
+          backgroundColor: '#F7F6F2',
         },
         {
           type: 'img',
@@ -179,9 +177,9 @@ export async function renderOgPng({
       display: 'flex',
       flexDirection: 'column',
       justifyContent: 'space-between',
-      backgroundColor: '#F7F5F0',
-      color: '#14161A',
-      fontFamily: 'Bricolage',
+      backgroundColor: '#EFEDE8',
+      color: '#0A0A0A',
+      fontFamily: 'ClashDisplay',
     },
     [
       el(
@@ -200,7 +198,7 @@ export async function renderOgPng({
       el('div', {
         width: '1200px',
         height: '14px',
-        backgroundColor: '#E8590C',
+        backgroundColor: '#1F3BFF',
       }),
     ]
   );
@@ -209,8 +207,8 @@ export async function renderOgPng({
     width: 1200,
     height: 630,
     fonts: [
-      { name: 'Bricolage', data: displayFont, weight: 700, style: 'normal' },
-      { name: 'GeistMono', data: monoFont, weight: 500, style: 'normal' },
+      { name: 'ClashDisplay', data: displayFont, weight: 600, style: 'normal' },
+      { name: 'JetBrainsMono', data: monoFont, weight: 500, style: 'normal' },
     ],
   });
 

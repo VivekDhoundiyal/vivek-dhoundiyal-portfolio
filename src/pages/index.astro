@@ -1,55 +1,11 @@
 ---
 import { Picture } from 'astro:assets';
-import { getCollection } from 'astro:content';
-import {
-  ArrowRight,
-  ArrowUpRight,
-  Calculator,
-  Calendar,
-  Check,
-  Clock,
-  Copy,
-  FileText,
-  Globe,
-  Handshake,
-  Mail,
-  MessageSquare,
-  Share2,
-  ShieldCheck,
-  Workflow,
-} from '@lucide/astro';
+import { ArrowDown, ArrowRight, ArrowUpRight } from '@lucide/astro';
 
-import vivekPortrait from '../assets/vivek-portrait.png';
+import vivekCutout from '../assets/vivek-cutout.png';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import TimezoneOverlap from '../components/TimezoneOverlap.astro';
-import DealFlowSvg from '../components/DealFlowSvg.astro';
-import NewsletterForm from '../components/NewsletterForm.astro';
-import { PILLARS, PILLAR_LIST } from '../data/pillars';
-import { WORK_CASES } from '../data/work';
-import {
-  EXPERIENCE_TIMELINE,
-  MARQUEE_NAMES,
-  PERSON_SCHEMA,
-  PROOF_STATS,
-  REMOTE_TOOLS,
-  SITE,
-  TESTIMONIALS,
-  TESTIMONIALS_MARKER,
-  TOOLS_LIST,
-  WHAT_I_DO,
-} from '../data/site';
-import { resolveValue } from '../lib/markers';
-
-const allPosts = await getCollection('blog', ({ data }) => !data.draft);
-const sortedPosts = allPosts.sort(
-  (a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime()
-);
-const featuredPost = sortedPosts.find((p) => p.data.featured) ?? sortedPosts[0];
-const recentPosts = sortedPosts
-  .filter((p) => p.id !== featuredPost?.id)
-  .slice(0, 3);
-
-const remoteSetupLine = resolveValue(SITE.remoteSetup);
+import { PERSON_SCHEMA, PROOF_STATS, SITE } from '../data/site';
 
 const webSiteSchema = {
   '@context': 'https://schema.org',
@@ -70,607 +26,184 @@ const profilePageSchema = {
     url: SITE.url,
   },
 };
+
+const manifestoBefore = 'I find the right accounts, earn the first meeting, and carry the deal to'.split(' ');
+const manifestoAfter = ', for teams anywhere in the world.'.split(' ');
 ---
 
 <BaseLayout jsonLd={[PERSON_SCHEMA, webSiteSchema, profilePageSchema]}>
-  <!-- 1a. HERO -->
-  <section class="pt-10 pb-16 md:pt-16 md:pb-24">
+  <!-- 1. MAGAZINE COVER HERO (100vh) -->
+  <section
+    data-hero-stage
+    class="relative flex min-h-[calc(100svh-4rem)] flex-col justify-between bg-bone pt-6 pb-8 overflow-x-clip md:pt-8 md:pb-10"
+  >
     <div class="container-editorial">
-      <div class="grid items-start gap-10 lg:grid-cols-12 lg:gap-12">
-        <div class="lg:col-span-7">
-          <div data-hero-item>
-            <TimezoneOverlap mode="pill" />
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <p class="text-sm font-semibold uppercase tracking-[0.12em] text-ink" data-hero-reveal>
+          B2B Sales &amp; Partnerships
+        </p>
+        <p class="font-mono text-xs text-graphite" data-hero-reveal>
+          Issue 01 · Delhi / Remote
+        </p>
+      </div>
+    </div>
+
+    <!-- Centerpiece: Giant Masthead + Overlapping Transparent Cutout (sits flush on bottom hairline) -->
+    <div class="container-editorial relative mt-auto flex flex-col items-center justify-end pt-6 md:pt-8">
+      <div class="relative w-full select-none">
+        <h1 class="sr-only">
+          Vivek Dhoundiyal — B2B Sales and Partnerships, from first call to signed deal.
+        </h1>
+
+        <div aria-hidden="true" class="relative z-0 flex flex-col items-center text-center pb-16 sm:pb-24 md:pb-28">
+          <div class="overflow-hidden w-full">
+            <span
+              data-masthead-first
+              class="hero-line-inner block hero-masthead text-ink will-change-transform"
+            >
+              VIVEK
+            </span>
           </div>
+          <div class="overflow-hidden w-full mt-1 md:mt-2">
+            <span
+              data-masthead-last
+              class="hero-line-inner block hero-masthead text-ink will-change-transform"
+            >
+              DHOUNDIYAL
+            </span>
+          </div>
+        </div>
 
-          <h1 data-hero-headline class="mt-6 text-ink">
-            B2B sales and partnerships, from first call to signed deal.
-          </h1>
+        <!-- Overlapping Foreground Cutout anchored flush to bottom rule -->
+        <div
+          class="pointer-events-none relative z-10 mx-auto -mt-24 w-[74vw] max-w-[320px] sm:-mt-32 sm:max-w-[380px] md:absolute md:inset-x-0 md:bottom-0 md:mt-0 md:w-[clamp(280px,30vw,420px)] md:max-w-none"
+        >
+          <div data-hero-cutout class="will-change-transform origin-bottom">
+            <Picture
+              src={vivekCutout}
+              alt={SITE.photoAlt}
+              formats={['avif', 'webp']}
+              widths={[420, 680, 960]}
+              sizes="(max-width: 767px) 78vw, 420px"
+              loading="eager"
+              fetchpriority="high"
+              class="block w-full h-auto drop-shadow-[0_18px_36px_rgba(10,10,10,0.14)]"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
 
-          <p data-hero-item class="mt-6 max-w-2xl text-lg text-muted">
-            8+ years selling to universities, brands and agencies, and building three
-            businesses. Based in Delhi, working remotely with teams in the US, Europe and APAC.
+    <!-- Hero Bottom Row: Pill, 1-line sub, CTA, Scroll -->
+    <div class="container-editorial relative z-20">
+      <div class="grid items-end gap-6 border-t border-hairline pt-6 lg:grid-cols-12">
+        <div class="lg:col-span-7 space-y-3" data-hero-reveal>
+          <TimezoneOverlap mode="pill" />
+          <p class="max-w-2xl text-base md:text-lg text-ink font-medium">
+            8+ years selling to universities, brands and agencies, and building three businesses — for global remote teams.
           </p>
+        </div>
 
-          <ul
-            data-hero-item
-            aria-label="Target roles"
-            class="mt-6 flex flex-wrap gap-2"
-          >
-            {['Account Executive', 'Business Development', 'Partnerships'].map((role) => (
-              <li class="rounded-full border border-line bg-surface px-3.5 py-1.5 text-sm font-medium text-ink">
-                {role}
-              </li>
-            ))}
-          </ul>
-
-          <div data-hero-item class="mt-8 flex flex-wrap items-center gap-3">
+        <div class="lg:col-span-5 flex flex-wrap items-center justify-between gap-4 lg:justify-end" data-hero-reveal>
+          <div class="flex flex-wrap items-center gap-3">
             <a
               href={SITE.bookingUrl}
               target="_blank"
               rel="noopener noreferrer"
-              data-magnetic-cta
+              data-magnetic
               class="btn-primary"
             >
-              <Calendar class="h-4 w-4" aria-hidden="true" />
               <span>Book a 20-min call</span>
               <ArrowUpRight class="h-4 w-4" aria-hidden="true" />
             </a>
-
             <a href="/hire/" class="btn-secondary">
               <span>Hire me</span>
               <ArrowRight class="h-4 w-4" aria-hidden="true" />
             </a>
-
-            <a
-              href={SITE.resumePdfUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="btn-secondary"
-            >
-              <FileText class="h-4 w-4" aria-hidden="true" />
-              <span>Resume (PDF)</span>
-            </a>
           </div>
 
-          <p data-hero-item class="mt-4 text-sm text-muted">
-            Prefer email?{' '}
-            <a
-              href={`mailto:${SITE.email}`}
-              class="editorial-link font-mono text-xs sm:text-sm text-accent-text"
-            >
-              {SITE.email}
-            </a>
+          <a
+            href="#manifesto"
+            class="inline-flex min-h-[44px] items-center gap-1.5 font-mono text-xs uppercase tracking-widest text-graphite hover:text-cobalt"
+          >
+            <span>Scroll</span>
+            <ArrowDown class="h-3.5 w-3.5" aria-hidden="true" />
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. MANIFESTO (Scroll Word Fill) -->
+  <section id="manifesto" data-manifesto-stage class="section-pad border-t border-hairline bg-bone">
+    <div class="container-editorial">
+      <div class="grid gap-8 lg:grid-cols-12">
+        <div class="lg:col-span-3">
+          <p class="font-mono text-xs uppercase tracking-widest text-graphite">
+            01 / Thesis
           </p>
         </div>
+        <div class="lg:col-span-9">
+          <h2 class="section-headline text-ink">
+            {manifestoBefore.map((word) => (
+              <span data-manifesto-word class="inline-block mr-[0.22em]">{word}</span>
+            ))}
+            <span class="font-serif-italic text-cobalt inline-block mr-[0.04em]">signature</span>
+            {manifestoAfter.filter(Boolean).map((word) => (
+              <span data-manifesto-word class="inline-block mr-[0.22em]">{word}</span>
+            ))}
+          </h2>
+        </div>
+      </div>
+    </div>
+  </section>
 
-        <div class="lg:col-span-5">
-          <div class="overflow-hidden rounded-2xl border border-line bg-surface shadow-xs">
-            <Picture
-              src={vivekPortrait}
-              alt={SITE.photoAlt}
-              formats={['avif', 'webp']}
-              widths={[380, 640, 820]}
-              sizes="(max-width: 1023px) 92vw, 440px"
-              loading="eager"
-              fetchpriority="high"
-              class="aspect-[4/5] w-full object-cover object-[50%_25%]"
+  <!-- 3. NUMBERS (Dark Ink Rhythm Section) -->
+  <section id="numbers" class="section-pad bg-[#0A0A0A] text-[#EFEDE8]">
+    <div class="container-editorial">
+      <div class="flex flex-wrap items-baseline justify-between gap-4 pb-10 border-b border-white/15">
+        <h2 class="font-display text-3xl font-semibold tracking-tight text-[#EFEDE8] md:text-5xl">
+          Track record in plain figures
+        </h2>
+        <p class="font-mono text-xs uppercase tracking-widest text-[#A3A3A0]">
+          Verified facts · 2017–Present
+        </p>
+      </div>
+
+      <div class="divide-y divide-white/15">
+        {PROOF_STATS.map((stat) => (
+          <div class="group relative py-8 md:py-12">
+            <div class="grid items-baseline gap-4 md:grid-cols-12">
+              <div class="md:col-span-5">
+                <p
+                  data-count-to={stat.value}
+                  data-count-suffix={stat.suffix}
+                  class="font-display text-6xl font-semibold tracking-tight tabular-nums text-[#EFEDE8] sm:text-7xl md:text-8xl"
+                >
+                  {stat.value}{stat.suffix}
+                </p>
+              </div>
+              <div class="md:col-span-7 md:flex md:items-center md:justify-between">
+                <p class="text-xl text-[#A3A3A0] transition-colors duration-200 group-hover:text-[#EFEDE8] md:text-2xl">
+                  {stat.label}
+                </p>
+              </div>
+            </div>
+            <span
+              aria-hidden="true"
+              class="pointer-events-none absolute bottom-0 left-0 h-[2px] w-full origin-left scale-x-0 bg-[#7C8CFF] transition-transform duration-300 ease-out group-hover:scale-x-100"
             />
           </div>
-
-          <DealFlowSvg />
-        </div>
-      </div>
-
-      <!-- 1b. PROOF BAR -->
-      <div
-        class="mt-12 grid grid-cols-2 gap-4 border-t border-line pt-10 md:mt-16 lg:grid-cols-4"
-        aria-label="Track record highlights"
-      >
-        {PROOF_STATS.map((stat) => (
-          <div data-reveal class="bento-card p-5">
-            <p
-              class="font-display text-3xl font-bold text-ink tabular-nums md:text-4xl"
-              data-counter={stat.value}
-              data-suffix={stat.suffix}
-            >
-              {stat.value}{stat.suffix}
-            </p>
-            <p class="mt-1.5 text-sm text-muted">{stat.label}</p>
-          </div>
         ))}
-      </div>
-    </div>
-
-    <!-- 1c. TEXT MARQUEE -->
-    <div
-      class="marquee-viewport mt-12 border-y border-line bg-surface py-4 overflow-hidden"
-      aria-label="Companies and buyer sectors worked with"
-    >
-      <div class="marquee-track flex items-center gap-10 px-6">
-        {MARQUEE_NAMES.map((name) => (
-          <span class="font-display text-base font-semibold tracking-tight text-muted whitespace-nowrap">
-            {name}
-          </span>
-        ))}
-        <span class="marquee-duplicate contents" aria-hidden="true">
-          {MARQUEE_NAMES.map((name) => (
-            <span class="font-display text-base font-semibold tracking-tight text-muted whitespace-nowrap">
-              {name}
-            </span>
-          ))}
-        </span>
-      </div>
-    </div>
-  </section>
-
-  <!-- 1d. WHAT I DO -->
-  <section id="what-i-do" class="section-pad border-t border-line">
-    <div class="container-editorial">
-      <div class="max-w-2xl" data-reveal>
-        <p class="font-mono text-xs uppercase tracking-wider text-accent-text">What I do</p>
-        <h2 class="mt-2 text-3xl font-bold text-ink md:text-4xl">
-          Three things teams hire me to own.
-        </h2>
-      </div>
-
-      <div class="mt-10 grid gap-6 md:grid-cols-3">
-        {WHAT_I_DO.map((item) => (
-          <article data-reveal data-spotlight class="bento-card flex flex-col justify-between p-7">
-            <div>
-              <div class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-accent-soft text-accent-text">
-                {item.icon === 'handshake' && <Handshake class="h-5 w-5" aria-hidden="true" />}
-                {item.icon === 'share2' && <Share2 class="h-5 w-5" aria-hidden="true" />}
-                {item.icon === 'workflow' && <Workflow class="h-5 w-5" aria-hidden="true" />}
-              </div>
-              <h3 class="mt-5 font-display text-xl font-semibold text-ink">{item.title}</h3>
-              <p class="mt-2.5 text-sm leading-relaxed text-muted">{item.description}</p>
-            </div>
-            <p class="mt-6 border-t border-line pt-4 font-mono text-xs text-muted">
-              {item.proof}
-            </p>
-          </article>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- 1e. SELECTED WORK -->
-  <section id="work" class="section-pad border-t border-line bg-surface/50">
-    <div class="container-editorial">
-      <div class="flex flex-wrap items-end justify-between gap-4" data-reveal>
-        <div>
-          <p class="font-mono text-xs uppercase tracking-wider text-accent-text">Selected work</p>
-          <h2 class="mt-2 text-3xl font-bold text-ink md:text-4xl">
-            Deals closed and businesses built.
-          </h2>
-        </div>
-        <a href="/work/" class="editorial-link text-sm font-medium">
-          <span>All case studies</span>
-          <ArrowRight class="h-4 w-4" aria-hidden="true" />
-        </a>
-      </div>
-
-      <div class="mt-10 grid gap-6 md:grid-cols-2">
-        {WORK_CASES.map((item) => {
-          const pending = resolveValue(item.pendingMetricMarker);
-          return (
-            <article data-reveal data-spotlight class="bento-card flex flex-col justify-between p-7">
-              <div>
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <span class="font-mono text-xs uppercase tracking-wider text-muted">
-                    {item.sector}
-                  </span>
-                  <span class="font-mono text-xs text-muted tabular-nums">{item.period}</span>
-                </div>
-                <h3 class="mt-3 font-display text-2xl font-bold text-ink">{item.company}</h3>
-                <p class="mt-1 text-sm font-medium text-accent-text">{item.role}</p>
-                <p class="mt-3 text-sm leading-relaxed text-muted">{item.summary}</p>
-              </div>
-
-              <div class="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-4">
-                <div class="text-sm font-medium text-ink">
-                  <span>{item.proofMetric}</span>
-                  {pending && <span class="dev-marker ml-2">{pending}</span>}
-                </div>
-                <a href={`/work/${item.slug}/`} class="editorial-link text-sm font-semibold">
-                  <span>Read case</span>
-                  <ArrowRight class="h-4 w-4" aria-hidden="true" />
-                </a>
-              </div>
-            </article>
-          );
-        })}
-      </div>
-    </div>
-  </section>
-
-  <!-- 1f. REMOTE-READY -->
-  <section id="remote" class="section-pad border-t border-line">
-    <div class="container-editorial">
-      <div class="grid gap-10 lg:grid-cols-12">
-        <div class="lg:col-span-5" data-reveal>
-          <p class="font-mono text-xs uppercase tracking-wider text-accent-text">
-            Remote readiness
-          </p>
-          <h2 class="mt-2 text-3xl font-bold text-ink md:text-4xl">
-            Easy to work with across time zones.
-          </h2>
-          <p class="mt-4 text-muted">
-            Working from Delhi means full-day overlap with Europe and APAC, and reliable evening
-            windows for US East and West Coast calls.
-          </p>
-
-          <ul class="mt-6 space-y-3 text-sm text-ink">
-            <li class="flex items-start gap-3">
-              <Clock class="mt-0.5 h-4 w-4 shrink-0 text-accent-text" aria-hidden="true" />
-              <span>Full-day overlap with Europe and APAC; flexible for US morning meetings.</span>
-            </li>
-            <li class="flex items-start gap-3">
-              <MessageSquare class="mt-0.5 h-4 w-4 shrink-0 text-accent-text" aria-hidden="true" />
-              <span>Async-first habits: clear written updates, Loom walkthroughs, clean CRM notes.</span>
-            </li>
-            <li class="flex items-start gap-3">
-              <Globe class="mt-0.5 h-4 w-4 shrink-0 text-accent-text" aria-hidden="true" />
-              <span>Flexible engagement: EOR (Deel, Remote, Multiplier), contractor, or direct hire.</span>
-            </li>
-            {remoteSetupLine && (
-              <li class="flex items-start gap-3">
-                <ShieldCheck class="mt-0.5 h-4 w-4 shrink-0 text-accent-text" aria-hidden="true" />
-                <span>{remoteSetupLine}</span>
-              </li>
-            )}
-          </ul>
-        </div>
-
-        <div class="lg:col-span-7 space-y-6" data-reveal>
-          <TimezoneOverlap mode="widget" />
-
-          <div class="bento-card p-6">
-            <p class="font-mono text-xs uppercase tracking-wider text-muted">
-              Daily commercial stack
-            </p>
-            <ul class="mt-4 flex flex-wrap gap-2">
-              {REMOTE_TOOLS.map((tool) => (
-                <li class="rounded-lg border border-line bg-paper px-3 py-1.5 font-mono text-xs text-ink">
-                  {tool}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 1g. EXPERIENCE MINI-TIMELINE -->
-  <section id="experience" data-timeline-section class="section-pad border-t border-line bg-surface/50">
-    <div class="container-editorial">
-      <div class="flex flex-wrap items-end justify-between gap-4" data-reveal>
-        <div>
-          <p class="font-mono text-xs uppercase tracking-wider text-accent-text">Experience</p>
-          <h2 class="mt-2 text-3xl font-bold text-ink md:text-4xl">
-            8+ years from founder to enterprise B2B sales.
-          </h2>
-        </div>
-        <a href="/about/" class="editorial-link text-sm font-medium">
-          <span>Full timeline & background</span>
-          <ArrowRight class="h-4 w-4" aria-hidden="true" />
-        </a>
-      </div>
-
-      <div class="relative mt-12 pl-8 md:pl-10">
-        <!-- Scrubbing Timeline SVG Line -->
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 4 400"
-          preserveAspectRatio="none"
-          class="absolute left-2 top-2 bottom-2 h-[calc(100%-1rem)] w-1 overflow-visible"
-        >
-          <line x1="2" y1="0" x2="2" y2="400" stroke="var(--line)" stroke-width="2" />
-          <line
-            data-timeline-line
-            x1="2"
-            y1="0"
-            x2="2"
-            y2="400"
-            stroke="var(--accent)"
-            stroke-width="2.5"
-          />
-        </svg>
-
-        <div class="space-y-6">
-          {EXPERIENCE_TIMELINE.map((entry) => (
-            <article data-reveal class="bento-card relative p-6 md:p-7">
-              <span
-                aria-hidden="true"
-                class="absolute -left-[2.15rem] md:-left-[2.65rem] top-7 h-3 w-3 rounded-full border-2 border-accent bg-paper"
-              />
-              <div class="flex flex-wrap items-baseline justify-between gap-2">
-                <div>
-                  <h3 class="font-display text-xl font-bold text-ink">{entry.role}</h3>
-                  <p class="text-sm font-medium text-accent-text">{entry.company}</p>
-                </div>
-                <div class="text-right font-mono text-xs text-muted tabular-nums">
-                  <p>{entry.period}</p>
-                  <p>{entry.type}</p>
-                </div>
-              </div>
-              <ul class="mt-4 space-y-2 text-sm text-muted">
-                {entry.bullets.map((b) => (
-                  <li class="flex items-start gap-2.5">
-                    <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
-                    <span>{b}</span>
-                  </li>
-                ))}
-              </ul>
-            </article>
-          ))}
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 1h. FREE TOOLS -->
-  <section id="tools" class="section-pad border-t border-line">
-    <div class="container-editorial">
-      <div class="flex flex-wrap items-end justify-between gap-4" data-reveal>
-        <div>
-          <p class="font-mono text-xs uppercase tracking-wider text-accent-text">Free tools</p>
-          <h2 class="mt-2 text-3xl font-bold text-ink md:text-4xl">
-            Calculators and builders I actually use.
-          </h2>
-        </div>
-        <a href="/tools/" class="editorial-link text-sm font-medium">
-          <span>Explore all tools</span>
-          <ArrowRight class="h-4 w-4" aria-hidden="true" />
-        </a>
-      </div>
-
-      <div class="mt-10 grid gap-6 md:grid-cols-3">
-        {TOOLS_LIST.map((tool) => (
-          <a
-            href={tool.href}
-            data-reveal
-            data-spotlight
-            class="bento-card group flex flex-col justify-between p-7 hover:border-accent"
-          >
-            <div>
-              <div class="flex items-center justify-between">
-                <span class="font-mono text-xs uppercase tracking-wider text-accent-text">
-                  {tool.tag}
-                </span>
-                <Calculator class="h-4 w-4 text-muted group-hover:text-accent-text" aria-hidden="true" />
-              </div>
-              <h3 class="mt-4 font-display text-xl font-bold text-ink">{tool.title}</h3>
-              <p class="mt-2 text-sm text-muted">{tool.description}</p>
-            </div>
-            <span class="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-ink">
-              <span>Open tool</span>
-              <ArrowRight class="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-            </span>
-          </a>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- 1i. WRITING -->
-  <section id="writing" class="section-pad border-t border-line bg-surface/50">
-    <div class="container-editorial">
-      <div class="flex flex-wrap items-end justify-between gap-4" data-reveal>
-        <div>
-          <p class="font-mono text-xs uppercase tracking-wider text-accent-text">Writing</p>
-          <h2 class="mt-2 text-3xl font-bold text-ink md:text-4xl">
-            Playbooks on B2B pipeline, sponsorships, and India GTM.
-          </h2>
-        </div>
-        <a href="/blog/" class="editorial-link text-sm font-medium">
-          <span>Browse all writing</span>
-          <ArrowRight class="h-4 w-4" aria-hidden="true" />
-        </a>
-      </div>
-
-      <div class="mt-6 flex flex-wrap gap-2" role="group" aria-label="Filter articles by topic pillar">
-        <button
-          type="button"
-          data-pillar-filter="all"
-          aria-pressed="true"
-          class="min-h-[40px] rounded-full border border-line bg-ink px-4 py-1.5 text-xs font-medium text-paper transition-colors cursor-pointer"
-        >
-          All pillars
-        </button>
-        {PILLAR_LIST.map((p) => (
-          <button
-            type="button"
-            data-pillar-filter={p.slug}
-            aria-pressed="false"
-            class="min-h-[40px] rounded-full border border-line bg-surface px-4 py-1.5 text-xs font-medium text-muted transition-colors hover:border-accent hover:text-ink cursor-pointer"
-          >
-            {p.shortLabel}
-          </button>
-        ))}
-      </div>
-
-      {sortedPosts.length > 0 ? (
-        <div class="mt-8 grid gap-6 md:grid-cols-3">
-          {[featuredPost, ...recentPosts].filter(Boolean).slice(0, 4).map((post, idx) => (
-            <a
-              href={`/blog/${post!.id}/`}
-              data-post-card
-              data-pillar={post!.data.pillar}
-              data-spotlight
-              class:list={[
-                'bento-card group flex flex-col justify-between p-6 hover:border-accent',
-                idx === 0 && 'md:col-span-3 md:flex-row md:items-center md:gap-8',
-              ]}
-            >
-              <div class="flex-1">
-                <div class="flex flex-wrap items-center gap-2 font-mono text-xs text-muted">
-                  <span class="text-accent-text">{PILLARS[post!.data.pillar].shortLabel}</span>
-                  <span aria-hidden="true">·</span>
-                  <time datetime={post!.data.pubDate.toISOString()}>
-                    {post!.data.pubDate.toLocaleDateString('en-US', {
-                      year: 'numeric',
-                      month: 'short',
-                      day: 'numeric',
-                    })}
-                  </time>
-                  {post!.data.readingTime && (
-                    <>
-                      <span aria-hidden="true">·</span>
-                      <span>{post!.data.readingTime}</span>
-                    </>
-                  )}
-                </div>
-                <h3 class:list={['mt-3 font-display font-bold text-ink', idx === 0 ? 'text-2xl md:text-3xl' : 'text-xl']}>
-                  {post!.data.title}
-                </h3>
-                <p class="mt-2 text-sm text-muted">{post!.data.description}</p>
-              </div>
-              <span class="mt-5 md:mt-0 inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-ink">
-                <span>Read</span>
-                <ArrowRight class="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-              </span>
-            </a>
-          ))}
-        </div>
-      ) : (
-        <div class="mt-8 bento-card p-6 text-sm text-muted">
-          Articles and pillar playbooks are published at{' '}
-          <a href="/blog/" class="editorial-link font-medium text-accent-text">/blog/</a>.
-        </div>
-      )}
-    </div>
-  </section>
-
-  <!-- 1j. TESTIMONIALS (renders ONLY if real entries exist; hidden in production otherwise) -->
-  {TESTIMONIALS.length > 0 ? (
-    <section id="testimonials" class="section-pad border-t border-line">
-      <div class="container-editorial">
-        <p class="font-mono text-xs uppercase tracking-wider text-accent-text">Recommendations</p>
-        <h2 class="mt-2 text-3xl font-bold text-ink md:text-4xl">From people I worked with.</h2>
-        <div class="mt-8 grid gap-6 md:grid-cols-3">
-          {TESTIMONIALS.map((t) => (
-            <blockquote class="bento-card p-6">
-              <p class="text-sm text-ink">“{t.quote}”</p>
-              <footer class="mt-4 text-xs text-muted">
-                <strong class="text-ink">{t.name}</strong> · {t.title}, {t.company}
-              </footer>
-            </blockquote>
-          ))}
-        </div>
-      </div>
-    </section>
-  ) : import.meta.env.DEV ? (
-    <section class="py-6 border-t border-line">
-      <div class="container-editorial">
-        <span class="dev-marker">{TESTIMONIALS_MARKER}</span>
-      </div>
-    </section>
-  ) : null}
-
-  <!-- 1k. FINAL CTA + NEWSLETTER -->
-  <section id="contact" class="section-pad border-t border-line">
-    <div class="container-editorial grid gap-8 lg:grid-cols-12">
-      <div class="bento-card flex flex-col justify-between p-8 md:p-10 lg:col-span-7" data-reveal>
-        <div>
-          <p class="font-mono text-xs uppercase tracking-wider text-accent-text">Next step</p>
-          <h2 class="mt-3 text-3xl font-bold text-ink md:text-4xl">
-            Hiring for sales or partnerships? Let’s talk.
-          </h2>
-          <p class="mt-4 max-w-xl text-muted">
-            Book a 20-minute intro call directly on my calendar, or email me with the role details
-            and target market.
-          </p>
-        </div>
-
-        <div class="mt-8 space-y-5">
-          <div class="flex flex-wrap gap-3">
-            <a
-              href={SITE.bookingUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="btn-primary"
-            >
-              <Calendar class="h-4 w-4" aria-hidden="true" />
-              <span>Book a 20-min call</span>
-              <ArrowUpRight class="h-4 w-4" aria-hidden="true" />
-            </a>
-
-            <a href={`mailto:${SITE.email}`} class="btn-secondary">
-              <Mail class="h-4 w-4" aria-hidden="true" />
-              <span>Email me</span>
-            </a>
-
-            <a
-              href={SITE.social.linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="btn-secondary"
-            >
-              <span>LinkedIn</span>
-              <ArrowUpRight class="h-4 w-4" aria-hidden="true" />
-            </a>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-3 rounded-xl border border-line bg-paper px-4 py-3">
-            <span class="font-mono text-xs sm:text-sm text-ink select-all">{SITE.email}</span>
-            <button
-              type="button"
-              data-copy-email={SITE.email}
-              class="ml-auto inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-xs font-medium text-ink hover:border-accent cursor-pointer"
-            >
-              <Copy class="h-3.5 w-3.5" data-copy-icon aria-hidden="true" />
-              <Check class="hidden h-3.5 w-3.5 text-success" data-check-icon aria-hidden="true" />
-              <span data-copy-label>Copy email</span>
-            </button>
-            <span class="sr-only" aria-live="polite" data-copy-toast></span>
-          </div>
-        </div>
-      </div>
-
-      <div class="lg:col-span-5" data-reveal>
-        <NewsletterForm sourcePage="/" />
       </div>
     </div>
   </section>
 
   <script>
-    import { initHomeAnimations, cleanupHomeAnimations } from '../scripts/home-animations';
+    import { initEditorialHero, cleanupEditorialHero } from '../scripts/editorial-hero';
 
-    function bindCopyButtons() {
-      document.querySelectorAll<HTMLButtonElement>('[data-copy-email]').forEach((btn) => {
-        if (btn.dataset.bound) return;
-        btn.dataset.bound = '1';
-        btn.addEventListener('click', async () => {
-          const email = btn.dataset.copyEmail || '';
-          try {
-            await navigator.clipboard.writeText(email);
-          } catch {}
-          const copyIcon = btn.querySelector('[data-copy-icon]');
-          const checkIcon = btn.querySelector('[data-check-icon]');
-          const label = btn.querySelector('[data-copy-label]');
-          const toast = btn.parentElement?.querySelector('[data-copy-toast]');
-          copyIcon?.classList.add('hidden');
-          checkIcon?.classList.remove('hidden');
-          if (label) label.textContent = 'Copied';
-          if (toast) toast.textContent = 'Email address copied to clipboard';
-          window.setTimeout(() => {
-            copyIcon?.classList.remove('hidden');
-            checkIcon?.classList.add('hidden');
-            if (label) label.textContent = 'Copy email';
-          }, 2200);
-        });
-      });
-    }
-
-    initHomeAnimations();
-    bindCopyButtons();
-
-    document.addEventListener('astro:before-swap', cleanupHomeAnimations);
-    document.addEventListener('astro:page-load', () => {
-      initHomeAnimations();
-      bindCopyButtons();
-    });
+    initEditorialHero();
+    document.addEventListener('astro:before-swap', cleanupEditorialHero);
+    document.addEventListener('astro:page-load', initEditorialHero);
   </script>
 </BaseLayout>

@@ -1,0 +1,35 @@
+---
+/**
+ * First-visit-only preloader curtain (sessionStorage).
+ * Hidden under prefers-reduced-motion, no-JS, and subsequent views via head inline script.
+ */
+---
+
+<div
+  id="site-preloader"
+  role="status"
+  aria-label="Loading Vivek Dhoundiyal portfolio"
+  class="fixed inset-0 z-[90] flex cursor-pointer flex-col justify-between bg-[#0A0A0A] px-6 py-8 text-[#EFEDE8] md:px-12 md:py-10"
+>
+  <div class="flex items-center justify-between font-mono text-xs uppercase tracking-widest text-[#A3A3A0]">
+    <span>Editorial Edition</span>
+    <span>Click anywhere to skip</span>
+  </div>
+
+  <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between border-y border-white/15 py-8">
+    <p class="font-display text-3xl font-semibold tracking-tight uppercase sm:text-5xl md:text-6xl">
+      VIVEK DHOUNDIYAL
+    </p>
+    <p
+      id="preloader-counter"
+      class="font-mono text-5xl font-medium tabular-nums text-[#7C8CFF] sm:text-6xl md:text-7xl"
+    >
+      000
+    </p>
+  </div>
+
+  <div class="flex items-center justify-between font-mono text-xs text-[#A3A3A0]">
+    <span>B2B Sales &amp; Partnerships</span>
+    <span>Delhi, India · Remote</span>
+  </div>
+</div>

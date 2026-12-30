@@ -1,14 +1,14 @@
 ---
 import { ClientRouter } from 'astro:transitions';
-import '@fontsource-variable/bricolage-grotesque';
-import '@fontsource-variable/geist';
-import '@fontsource-variable/geist-mono';
-import bricolageWoff2 from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2?url';
+import '@fontsource/instrument-serif/400-italic.css';
+import '@fontsource-variable/jetbrains-mono';
 import '../styles/global.css';
 
 import SeoHead from '../components/SeoHead.astro';
 import Navigation from '../components/Navigation.astro';
 import Footer from '../components/Footer.astro';
+import Preloader from '../components/Preloader.astro';
+import Cursor from '../components/Cursor.astro';
 
 export interface Props {
   title?: string;
@@ -28,15 +28,22 @@ const props = Astro.props;
 <!doctype html>
 <html lang="en">
   <head>
-    <SeoHead {...props} bricolagePreloadUrl={bricolageWoff2} />
+    <SeoHead {...props} bricolagePreloadUrl="/fonts/clash-display-600.woff2" />
     <ClientRouter />
     <script is:inline>
       (function () {
         var root = document.documentElement;
         root.classList.add('js');
         try {
+          var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (reduced || sessionStorage.getItem('vd-preloader-done') === '1') {
+            root.classList.add('preloader-skip');
+          }
+          if (!reduced && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+            root.classList.add('has-custom-cursor');
+          }
           var saved = localStorage.getItem('vd-theme');
-          var dark = saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          var dark = saved === 'dark';
           root.classList.toggle('dark', dark);
         } catch (_) {}
       })();
@@ -44,7 +51,16 @@ const props = Astro.props;
   </head>
   <body>
     <a href="#main-content" class="skip-link">Skip to content</a>
-    <div class="paper-grain" aria-hidden="true"></div>
+    <div class="film-grain" aria-hidden="true"></div>
+    <Preloader />
+    <Cursor />
+
+    <!-- Curtain wipe transition element (hidden until navigation starts) -->
+    <div
+      id="page-curtain"
+      aria-hidden="true"
+      class="pointer-events-none fixed inset-0 z-[85] hidden bg-[#0A0A0A]"
+    ></div>
 
     <Navigation />
 
@@ -63,150 +79,16 @@ const props = Astro.props;
     )}
 
     <script>
-      function initChrome() {
-        const root = document.documentElement;
-        const themeBtn = document.getElementById('theme-toggle');
-        const mobileOpen = document.getElementById('mobile-menu-open');
-        const mobileClose = document.getElementById('mobile-menu-close');
-        const mobileDrawer = document.getElementById('mobile-menu-drawer');
-        const searchTrigger = document.getElementById('search-trigger');
-        const searchDialog = document.getElementById('search-dialog') as HTMLDialogElement | null;
-        const searchClose = document.getElementById('search-close');
-        const searchInput = document.getElementById('site-search-input') as HTMLInputElement | null;
+      import { initGlobalChrome, cleanupGlobalChrome } from '../scripts/chrome';
 
-        function syncThemeButton() {
-          if (!themeBtn) return;
-          const isDark = root.classList.contains('dark');
-          themeBtn.setAttribute('aria-pressed', String(isDark));
-          themeBtn.setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
-        }
-        syncThemeButton();
-
-        if (themeBtn && !themeBtn.dataset.bound) {
-          themeBtn.dataset.bound = '1';
-          themeBtn.addEventListener('click', (e) => {
-            const nextDark = !root.classList.contains('dark');
-            const apply = () => {
-              root.classList.toggle('dark', nextDark);
-              try {
-                localStorage.setItem('vd-theme', nextDark ? 'dark' : 'light');
-              } catch {}
-              syncThemeButton();
-            };
-
-            const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            const doc = document as Document & {
-              startViewTransition?: (cb: () => void) => { ready: Promise<void> };
-            };
-
-            if (!reduced && typeof doc.startViewTransition === 'function') {
-              const rect = themeBtn.getBoundingClientRect();
-              const x = (e as MouseEvent).clientX || rect.left + rect.width / 2;
-              const y = (e as MouseEvent).clientY || rect.top + rect.height / 2;
-              const maxR = Math.hypot(
-                Math.max(x, window.innerWidth - x),
-                Math.max(y, window.innerHeight - y)
-              );
-
-              const transition = doc.startViewTransition(apply);
-              transition.ready.then(() => {
-                document.documentElement.animate(
-                  {
-                    clipPath: [
-                      `circle(0px at ${x}px ${y}px)`,
-                      `circle(${maxR}px at ${x}px ${y}px)`,
-                    ],
-                  },
-                  {
-                    duration: 380,
-                    easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-                    pseudoElement: '::view-transition-new(root)',
-                  }
-                );
-              }).catch(() => {});
-            } else {
-              apply();
-            }
-          });
-        }
-
-        function setMobileOpen(open: boolean) {
-          if (!mobileDrawer || !mobileOpen) return;
-          mobileDrawer.classList.toggle('hidden', !open);
-          mobileDrawer.classList.toggle('flex', open);
-          mobileOpen.setAttribute('aria-expanded', String(open));
-          document.body.style.overflow = open ? 'hidden' : '';
-          if (open) {
-            mobileClose?.focus();
-          } else {
-            mobileOpen.focus();
-          }
-        }
-
-        if (mobileOpen && !mobileOpen.dataset.bound) {
-          mobileOpen.dataset.bound = '1';
-          mobileOpen.addEventListener('click', () => setMobileOpen(true));
-        }
-        if (mobileClose && !mobileClose.dataset.bound) {
-          mobileClose.dataset.bound = '1';
-          mobileClose.addEventListener('click', () => setMobileOpen(false));
-        }
-        mobileDrawer?.querySelectorAll('[data-mobile-link]').forEach((el) => {
-          const link = el as HTMLElement;
-          if (!link.dataset.bound) {
-            link.dataset.bound = '1';
-            link.addEventListener('click', () => setMobileOpen(false));
-          }
-        });
-
-        function openSearch() {
-          if (!searchDialog) return;
-          if (!searchDialog.open) searchDialog.showModal();
-          setTimeout(() => searchInput?.focus(), 10);
-          window.dispatchEvent(new CustomEvent('vd:search-open'));
-        }
-
-        if (searchTrigger && !searchTrigger.dataset.bound) {
-          searchTrigger.dataset.bound = '1';
-          searchTrigger.addEventListener('click', openSearch);
-        }
-        if (searchClose && !searchClose.dataset.bound) {
-          searchClose.dataset.bound = '1';
-          searchClose.addEventListener('click', () => searchDialog?.close());
-        }
-        if (searchDialog && !searchDialog.dataset.bound) {
-          searchDialog.dataset.bound = '1';
-          searchDialog.addEventListener('click', (e) => {
-            if (e.target === searchDialog) searchDialog.close();
-          });
-        }
-
-        if (!document.documentElement.dataset.keysBound) {
-          document.documentElement.dataset.keysBound = '1';
-          document.addEventListener('keydown', (e) => {
-            if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-              e.preventDefault();
-              const dlg = document.getElementById('search-dialog') as HTMLDialogElement | null;
-              if (dlg?.open) dlg.close();
-              else openSearch();
-            } else if (e.key === 'Escape') {
-              const drawer = document.getElementById('mobile-menu-drawer');
-              if (drawer && !drawer.classList.contains('hidden')) {
-                setMobileOpen(false);
-              }
-            }
-          });
-        }
-      }
-
-      initChrome();
-      document.addEventListener('astro:after-swap', () => {
+      initGlobalChrome();
+      document.addEventListener('astro:before-swap', cleanupGlobalChrome);
+      document.addEventListener('astro:page-load', () => {
         try {
           const saved = localStorage.getItem('vd-theme');
-          const dark = saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches);
-          document.documentElement.classList.toggle('dark', dark);
+          document.documentElement.classList.toggle('dark', saved === 'dark');
         } catch {}
-        initChrome();
+        initGlobalChrome();
       });
     </script>
   </body>
