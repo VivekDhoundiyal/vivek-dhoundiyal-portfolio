@@ -18,7 +18,7 @@ function loadDisplayFont(): Buffer {
 function loadMonoFont(): Buffer {
   if (!cachedMonoFont) {
     cachedMonoFont = fs.readFileSync(
-      path.resolve('node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2')
+      path.resolve('node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2')
     );
   }
   return cachedMonoFont;
@@ -70,35 +70,35 @@ export async function renderOgPng({
       flexDirection: 'column',
       justifyContent: 'space-between',
       width: portraitSrc ? '720px' : '1072px',
-      height: '490px',
+      height: '510px',
     },
     [
-      el('div', { display: 'flex', alignItems: 'center', gap: '14px' }, [
+      el('div', { display: 'flex', alignItems: 'center', gap: '16px' }, [
         el(
           'div',
           {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            width: '40px',
-            height: '40px',
-            borderRadius: '8px',
-            backgroundColor: '#0A0A0A',
-            color: '#EFEDE8',
-            fontFamily: 'JetBrainsMono',
-            fontSize: '16px',
-            fontWeight: 700,
+            width: '44px',
+            height: '44px',
+            borderRadius: '10px',
+            backgroundColor: '#C5F82A',
+            color: '#0B0C0E',
+            fontFamily: 'ClashDisplay',
+            fontSize: '18px',
+            fontWeight: 600,
           },
           'VD'
         ),
         el(
           'div',
           {
-            fontFamily: 'JetBrainsMono',
+            fontFamily: 'GeistMono',
             fontSize: '18px',
-            color: '#1F3BFF',
+            color: '#C5F82A',
             textTransform: 'uppercase',
-            letterSpacing: '0.06em',
+            letterSpacing: '0.08em',
           },
           eyebrow
         ),
@@ -109,36 +109,54 @@ export async function renderOgPng({
           {
             fontSize: `${titleFontSize}px`,
             fontWeight: 600,
-            lineHeight: 1.05,
+            lineHeight: 0.98,
             letterSpacing: '-0.03em',
-            color: '#0A0A0A',
+            color: '#F1EFEA',
           },
           title
         ),
         el(
           'div',
           {
-            fontSize: '22px',
-            lineHeight: 1.35,
-            color: '#5C5C5C',
-            fontFamily: 'JetBrainsMono',
+            fontSize: '21px',
+            lineHeight: 1.4,
+            color: '#A3A7AF',
+            fontFamily: 'GeistMono',
           },
           subtitle
         ),
       ]),
-      el(
-        'div',
-        {
-          display: 'flex',
-          alignItems: 'center',
-          borderTop: '2px solid #D9D6CF',
-          paddingTop: '18px',
-          fontFamily: 'JetBrainsMono',
-          fontSize: '18px',
-          color: '#5C5C5C',
-        },
-        'Vivek Dhoundiyal · Delhi, India (Remote · US / EU / APAC)'
-      ),
+      el('div', { display: 'flex', flexDirection: 'column', gap: '16px' }, [
+        // THE DEAL LINE (2px lime line ending in 10px lime signed dot)
+        el('div', { display: 'flex', alignItems: 'center', width: '100%' }, [
+          el('div', {
+            flexGrow: 1,
+            height: '2px',
+            backgroundColor: '#C5F82A',
+          }),
+          el('div', {
+            width: '10px',
+            height: '10px',
+            borderRadius: '9999px',
+            backgroundColor: '#C5F82A',
+          }),
+        ]),
+        el(
+          'div',
+          {
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            fontFamily: 'GeistMono',
+            fontSize: '17px',
+            color: '#A3A7AF',
+          },
+          [
+            el('span', {}, 'Vivek Dhoundiyal · Delhi, India (Remote Worldwide)'),
+            el('span', { color: '#C5F82A' }, 'From first call to signed deal.'),
+          ]
+        ),
+      ]),
     ]
   );
 
@@ -150,19 +168,19 @@ export async function renderOgPng({
         {
           display: 'flex',
           width: '310px',
-          height: '506px',
-          borderRadius: '16px',
+          height: '510px',
+          borderRadius: '20px',
           overflow: 'hidden',
-          border: '1px solid #D9D6CF',
-          backgroundColor: '#F7F6F2',
+          border: '1px solid rgba(255, 255, 255, 0.14)',
+          backgroundColor: '#16181C',
         },
         {
           type: 'img',
           props: {
             src: portraitSrc,
             width: 310,
-            height: 506,
-            style: { width: '310px', height: '506px', objectFit: 'cover' },
+            height: 510,
+            style: { width: '310px', height: '510px', objectFit: 'cover' },
           },
         }
       )
@@ -175,32 +193,15 @@ export async function renderOgPng({
       width: '1200px',
       height: '630px',
       display: 'flex',
-      flexDirection: 'column',
+      flexDirection: 'row',
       justifyContent: 'space-between',
-      backgroundColor: '#EFEDE8',
-      color: '#0A0A0A',
+      alignItems: 'center',
+      padding: '56px 64px',
+      backgroundColor: '#0B0C0E',
+      color: '#F1EFEA',
       fontFamily: 'ClashDisplay',
     },
-    [
-      el(
-        'div',
-        {
-          display: 'flex',
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          padding: '56px 64px 48px 64px',
-          width: '1200px',
-          height: '616px',
-        },
-        rootChildren
-      ),
-      el('div', {
-        width: '1200px',
-        height: '14px',
-        backgroundColor: '#1F3BFF',
-      }),
-    ]
+    rootChildren
   );
 
   const svg = await satori(root as Parameters<typeof satori>[0], {
@@ -208,7 +209,7 @@ export async function renderOgPng({
     height: 630,
     fonts: [
       { name: 'ClashDisplay', data: displayFont, weight: 600, style: 'normal' },
-      { name: 'JetBrainsMono', data: monoFont, weight: 500, style: 'normal' },
+      { name: 'GeistMono', data: monoFont, weight: 500, style: 'normal' },
     ],
   });
 

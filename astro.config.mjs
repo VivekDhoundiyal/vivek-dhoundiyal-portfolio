@@ -13,6 +13,7 @@ export default defineConfig({
       filter: (page) =>
         !page.includes('/tags/') &&
         !page.includes('/admin') &&
+        !page.includes('/brand') &&
         !page.includes('/404'),
       serialize(item) {
         item.lastmod = new Date().toISOString();

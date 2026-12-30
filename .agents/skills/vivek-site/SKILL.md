@@ -36,16 +36,14 @@ This skill overrides all other skills when working on `vivekdhoundiyal.online`.
 ## 3. Voice and Design System
 - **Voice:** Plain, confident English; short sentences; verb first; every claim paired with proof (number, company, or link).
 - **Banned words:** `leverage`, `synergy`, `compounding`, `velocity`, `unlock`, `ecosystem`, `world-class`, `cutting-edge`, `high-conviction`, `zero-bloat`, `seamless`.
-- **Visual direction:** "Magazine cover" editorial: bold, confident, light/dark (`#EFEDE8` bone ↔ `#0A0A0A` ink) rhythm, generous whitespace, asymmetric 12-column grid, full-width hairline rows and big numbers rather than boxed cards (cards reserved for the 3-tool grid). No orange/saffron, no glassmorphism, no cartoon avatars, no emoji icons (Lucide SVG only).
-- **Tokens (CSS variables; Tailwind v4 theme):**
-  - Light (default): `--bone: #EFEDE8`, `--paper: #F7F6F2`, `--ink: #0A0A0A`, `--graphite: #5C5C5C`, `--hairline: #D9D6CF`, `--cobalt: #1F3BFF`, `--cobalt-soft: #E8ECFF`, `--success: #0F766E`.
-  - Dark: `--bone: #0A0A0A`, `--paper: #141416`, `--ink: #EFEDE8`, `--graphite: #A3A39E`, `--hairline: #262629`, `--cobalt: #7C8CFF`.
-  - Ink dark sections (`bg-ink text-bone`) always use `--bone` text and `--cobalt-on-ink: #7C8CFF`. Verify EVERY text/background pair is >= 4.5:1 in both themes.
-- **Typography (100% self-hosted in `public/fonts` + `@fontsource`, zero Google Fonts runtime requests):**
-  - Display (500–700): `Clash Display` (preload 600 weight)
-  - Accent italic (1–2 words in headlines & pull quotes): `Instrument Serif` italic
-  - Body (`18px`, line-height `1.65`): `Satoshi`
-  - Mono (tiny labels/years/times, max 1 use per section): `JetBrains Mono`
-  - Hero masthead `clamp(2.55rem, 12.1vw, 11.4rem)`, section headlines `clamp(2.5rem, 7vw, 7rem)`, headings `letter-spacing: -0.03em`, `font-variant-numeric: tabular-nums` for stats.
-- **Layout:** 12-column grid, max width `1280px`, section padding `120px` desktop / `72px` mobile, hairline dividers, full-width rows, subtle inline SVG film grain overlay at 4% opacity.
-- **Motion & Progressive Visibility:** Lenis smooth scroll synced with GSAP `ScrollTrigger` (`prefers-reduced-motion` disables Lenis, preloader, pinning, scrub). Initial hidden states apply ONLY under `html.js`, paired with a 2s safety reveal fallback (`forceRevealFallback()`) so content is 100% visible with JS disabled or if JS delays. Custom ink cursor (`pointer: fine`), magnetic CTAs, session-first-visit preloader (`<= 1.2s`), and Astro View Transitions curtain wipe.
+- **Visual direction:** Bold multi-tonal personal brand system (`Ink → Bone → Ink → Signal Lime → Ink → Bone → Ink` section rhythm) anchored by **THE DEAL LINE** (`2px` `#C5F82A` Signal Lime line ending in a `10px` lime `"signed"` dot) and tagline `"From first call to signed deal."`. Self-hosted fonts only; no cartoon avatars, no Three.js, no video, no lime text on light backgrounds.
+- **Single Source of Truth (`src/styles/tokens.css` + `src/brand/brand.json`):**
+  - Core surfaces: `--ink: #0B0C0E`, `--carbon: #16181C` (raised dark), `--bone: #F1EFEA`, `--paper: #FAF9F6` (raised light), `--graphite: #5E6168` (muted on light, `>= 5.4:1`), `--mist: #A3A7AF` (muted on dark, `>= 7.3:1`), `--line-dark: rgba(255,255,255,.08)`, `--line-light: rgba(11,12,14,.10)`.
+  - Signature accent: `--lime: #C5F82A` (Signal Lime — fills, The Deal Line, highlights, cursor, focus rings on dark, key numbers on Ink; text ON lime is ALWAYS `#0B0C0E` Ink), `--lime-deep: #4D6B00` (links/accent text on Bone/Paper, `>= 5.0:1`). Every text pair verified `>= 4.5:1`.
+- **Typography (100% self-hosted):**
+  - Headlines: `Clash Display` (`500–600`, tracking `-0.04em`, line-height `0.92`, preloaded). Scale: Hero `clamp(3.5rem, 11vw, 11rem)`, Section `clamp(2.5rem, 6vw, 6rem)`.
+  - Italic accent (1–2 emphasis words in headlines & pull quotes only): `Instrument Serif` italic.
+  - Body: `Geist Variable` (`17px–18px`, line-height `1.6`).
+  - Mono (labels, years, times, numerals): `Geist Mono Variable` (uppercase `12px`, tracking `0.08em`, `tabular-nums`).
+- **Logo & Assets (`src/brand/`):** Monogram `"VD"` (Ink `#0B0C0E` on `#C5F82A` rounded square, radius `10`), wordmark `"Vivek Dhoundiyal."` with lime end dot, and `/brand` brand kit page (`noindex`).
+- **Motion & Progressive Visibility:** Lenis smooth scroll synced with GSAP `ScrollTrigger` (off under reduced motion & touch). Initial hidden states apply ONLY under `html.js`, paired with a `2s` safety reveal fallback. Reduced motion shows final states with no Lenis, preloader, pinning, marquee, or scrub.

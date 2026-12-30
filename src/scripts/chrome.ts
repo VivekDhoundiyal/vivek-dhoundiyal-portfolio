@@ -9,14 +9,17 @@ let lenisInstance: Lenis | null = null;
 let tickerFn: ((time: number) => void) | null = null;
 let istClockInterval: number | undefined;
 let safetyTimer: number | undefined;
+let scrollNavCleanup: (() => void) | null = null;
 
 export function forceRevealFallback() {
-  document.querySelectorAll<HTMLElement>('[data-reveal], [data-hero-reveal], .hero-line-inner').forEach((el) => {
-    el.style.opacity = '1';
-    if (el.style.transform === 'translateY(100%)' || el.style.transform.includes('105%')) {
-      el.style.transform = 'none';
-    }
-  });
+  document
+    .querySelectorAll<HTMLElement>('[data-reveal], [data-hero-reveal], .hero-line-inner')
+    .forEach((el) => {
+      el.style.opacity = '1';
+      if (el.style.transform && el.style.transform !== 'none') {
+        el.style.transform = 'none';
+      }
+    });
 }
 
 function initLenis() {
@@ -65,45 +68,116 @@ function runPreloader() {
   }
 
   const counterEl = document.getElementById('preloader-counter');
+  const topPanel = preloader.querySelector<HTMLElement>('[data-preloader-top]');
+  const bottomPanel = preloader.querySelector<HTMLElement>('[data-preloader-bottom]');
+  const seam = preloader.querySelector<HTMLElement>('[data-preloader-seam]');
+  const stage = preloader.querySelector<HTMLElement>('[data-preloader-stage]');
+  const dots = preloader.querySelectorAll<SVGCircleElement>('[data-vd-dot]');
+
+  // Set initial scattered dot coordinates
+  dots.forEach((dot) => {
+    const dx = Number(dot.dataset.dx || 0);
+    const dy = Number(dot.dataset.dy || 0);
+    gsap.set(dot, { x: dx, y: dy, scale: 0.45, opacity: 0.25, transformOrigin: 'center' });
+  });
+
   const state = { val: 0 };
   let dismissed = false;
 
-  const dismiss = () => {
+  const splitOpen = () => {
     if (dismissed) return;
     dismissed = true;
     try {
       sessionStorage.setItem('vd-preloader-done', '1');
     } catch {}
     document.documentElement.classList.add('preloader-skip');
-    gsap.to(preloader, {
-      yPercent: -100,
-      duration: 0.55,
-      ease: 'power4.inOut',
-      onComplete: () => preloader.remove(),
-    });
+    window.dispatchEvent(new CustomEvent('vd:preloader-done'));
+
+    const splitTl = gsap.timeline({ onComplete: () => preloader.remove() });
+    if (stage) splitTl.to(stage, { opacity: 0, duration: 0.16, ease: 'power2.out' }, 0);
+    if (seam) splitTl.to(seam, { scaleX: 1, duration: 0.22, ease: 'power2.out' }, 0);
+    if (topPanel && bottomPanel) {
+      splitTl.to(topPanel, { yPercent: -100, duration: 0.48, ease: 'power4.inOut' }, 0.12);
+      splitTl.to(bottomPanel, { yPercent: 100, duration: 0.48, ease: 'power4.inOut' }, 0.12);
+      if (seam) splitTl.to(seam, { opacity: 0, duration: 0.18 }, 0.32);
+    } else {
+      splitTl.to(preloader, { yPercent: -100, duration: 0.45, ease: 'power4.inOut' });
+    }
   };
 
-  preloader.addEventListener('click', dismiss, { once: true });
+  preloader.addEventListener('click', splitOpen, { once: true });
   window.addEventListener(
     'keydown',
     (e) => {
-      if (e.key === 'Escape' || e.key === ' ') dismiss();
+      if (e.key === 'Escape' || e.key === ' ') splitOpen();
     },
     { once: true }
   );
 
-  // Max 1.2s total sequence (0.55s count + 0.55s wipe)
-  gsap.to(state, {
-    val: 100,
-    duration: 0.55,
-    ease: 'power2.out',
-    onUpdate: () => {
-      if (counterEl) {
-        counterEl.textContent = String(Math.round(state.val)).padStart(3, '0');
-      }
+  // Assemble dot-matrix "VD" + count 00 -> 100 within ~0.52s, then split open (total <= 1.1s)
+  const prepTl = gsap.timeline({ onComplete: splitOpen });
+  prepTl.to(
+    dots,
+    {
+      x: 0,
+      y: 0,
+      scale: 1,
+      opacity: 1,
+      duration: 0.44,
+      stagger: 0.01,
+      ease: 'back.out(1.4)',
     },
-    onComplete: dismiss,
-  });
+    0
+  );
+  prepTl.to(
+    state,
+    {
+      val: 100,
+      duration: 0.48,
+      ease: 'power2.out',
+      onUpdate: () => {
+        if (counterEl) {
+          counterEl.textContent = String(Math.round(state.val)).padStart(2, '0');
+        }
+      },
+    },
+    0
+  );
+}
+
+function initFloatingNavVisibility() {
+  scrollNavCleanup?.();
+  const wrap = document.getElementById('floating-nav-wrap');
+  if (!wrap) return;
+
+  let lastY = window.scrollY;
+  let hidden = false;
+
+  const onScroll = () => {
+    const y = window.scrollY;
+    const overlay = document.getElementById('editorial-menu-overlay');
+    const menuOpen = overlay && !overlay.classList.contains('hidden');
+    if (menuOpen || y < 80) {
+      if (hidden) {
+        wrap.style.transform = 'translateY(0)';
+        hidden = false;
+      }
+      lastY = y;
+      return;
+    }
+
+    if (y > lastY + 10 && !hidden) {
+      wrap.style.transform = 'translateY(-140%)';
+      hidden = true;
+    } else if (y < lastY - 8 && hidden) {
+      wrap.style.transform = 'translateY(0)';
+      hidden = false;
+    }
+    lastY = y;
+  };
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  scrollNavCleanup = () => window.removeEventListener('scroll', onScroll);
 }
 
 function initCustomCursor() {
@@ -135,19 +209,23 @@ function initCustomCursor() {
       dot.classList.toggle('is-hidden', isNativeInput);
       ring.classList.toggle('is-hidden', isNativeInput);
 
-      const viewEl = target?.closest('[data-cursor="view"]');
+      const cursorBadgeEl = target?.closest<HTMLElement>('[data-cursor]');
+      const badgeMode = cursorBadgeEl?.dataset.cursor;
       const interactiveEl = target?.closest('a, button, summary, [role="button"]');
 
-      if (viewEl) {
-        ring.classList.add('is-view');
+      if ((badgeMode === 'view' || badgeMode === 'drag') && !isNativeInput) {
+        ring.classList.add('is-badge');
         ring.classList.remove('is-hover');
-        label?.classList.remove('hidden');
+        if (label) {
+          label.textContent = badgeMode === 'drag' ? 'Drag' : 'View';
+          label.classList.remove('hidden');
+        }
       } else if (interactiveEl && !isNativeInput) {
         ring.classList.add('is-hover');
-        ring.classList.remove('is-view');
+        ring.classList.remove('is-badge');
         label?.classList.add('hidden');
       } else {
-        ring.classList.remove('is-hover', 'is-view');
+        ring.classList.remove('is-hover', 'is-badge');
         label?.classList.add('hidden');
       }
     },
@@ -163,8 +241,6 @@ function updateLiveIstClocks() {
 }
 
 function initMenuAndDialogs() {
-  const root = document.documentElement;
-  const themeBtn = document.getElementById('theme-toggle');
   const menuOpen = document.getElementById('editorial-menu-open');
   const menuClose = document.getElementById('editorial-menu-close');
   const menuOverlay = document.getElementById('editorial-menu-overlay');
@@ -172,64 +248,6 @@ function initMenuAndDialogs() {
   const searchDialog = document.getElementById('search-dialog') as HTMLDialogElement | null;
   const searchClose = document.getElementById('search-close');
   const searchInput = document.getElementById('site-search-input') as HTMLInputElement | null;
-
-  const syncThemeButton = () => {
-    if (!themeBtn) return;
-    const isDark = root.classList.contains('dark');
-    themeBtn.setAttribute('aria-pressed', String(isDark));
-    themeBtn.setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
-  };
-  syncThemeButton();
-
-  if (themeBtn && !themeBtn.dataset.bound) {
-    themeBtn.dataset.bound = '1';
-    themeBtn.addEventListener('click', (e) => {
-      const nextDark = !root.classList.contains('dark');
-      const apply = () => {
-        root.classList.toggle('dark', nextDark);
-        try {
-          localStorage.setItem('vd-theme', nextDark ? 'dark' : 'light');
-        } catch {}
-        syncThemeButton();
-      };
-
-      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const doc = document as Document & {
-        startViewTransition?: (cb: () => void) => { ready: Promise<void> };
-      };
-
-      if (!reduced && typeof doc.startViewTransition === 'function') {
-        const rect = themeBtn.getBoundingClientRect();
-        const x = (e as MouseEvent).clientX || rect.left + rect.width / 2;
-        const y = (e as MouseEvent).clientY || rect.top + rect.height / 2;
-        const maxR = Math.hypot(
-          Math.max(x, window.innerWidth - x),
-          Math.max(y, window.innerHeight - y)
-        );
-
-        const transition = doc.startViewTransition(apply);
-        transition.ready
-          .then(() => {
-            document.documentElement.animate(
-              {
-                clipPath: [
-                  `circle(0px at ${x}px ${y}px)`,
-                  `circle(${maxR}px at ${x}px ${y}px)`,
-                ],
-              },
-              {
-                duration: 380,
-                easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-                pseudoElement: '::view-transition-new(root)',
-              }
-            );
-          })
-          .catch(() => {});
-      } else {
-        apply();
-      }
-    });
-  }
 
   function setMenuOpen(open: boolean) {
     if (!menuOverlay || !menuOpen) return;
@@ -243,15 +261,18 @@ function initMenuAndDialogs() {
       document.body.style.overflow = 'hidden';
       lenisInstance?.stop();
       if (!reduced) {
-        gsap.fromTo(
-          menuOverlay,
-          { opacity: 0 },
-          { opacity: 1, duration: 0.25, ease: 'power2.out' }
-        );
+        gsap.fromTo(menuOverlay, { opacity: 0 }, { opacity: 1, duration: 0.24, ease: 'power2.out' });
         gsap.fromTo(
           links,
           { yPercent: 100, opacity: 0 },
-          { yPercent: 0, opacity: 1, duration: 0.45, stagger: 0.05, ease: 'power3.out', clearProps: 'transform,opacity' }
+          {
+            yPercent: 0,
+            opacity: 1,
+            duration: 0.44,
+            stagger: 0.05,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+          }
         );
       }
       menuClose?.focus();
@@ -287,7 +308,6 @@ function initMenuAndDialogs() {
     }
   });
 
-  // Focus trap inside full-screen overlay menu
   if (menuOverlay && !menuOverlay.dataset.trapBound) {
     menuOverlay.dataset.trapBound = '1';
     menuOverlay.addEventListener('keydown', (e) => {
@@ -394,7 +414,8 @@ function bindMagneticCtas() {
   });
 }
 
-function bindPageCurtain() {
+// Signal Lime horizontal wipe (~500ms total)
+function bindLimePageWipe() {
   if (document.documentElement.dataset.curtainBound) return;
   document.documentElement.dataset.curtainBound = '1';
 
@@ -403,7 +424,7 @@ function bindPageCurtain() {
     const curtain = document.getElementById('page-curtain');
     if (reduced || !curtain) return;
     curtain.classList.remove('hidden');
-    gsap.fromTo(curtain, { yPercent: 100 }, { yPercent: 0, duration: 0.26, ease: 'power3.inOut' });
+    gsap.fromTo(curtain, { xPercent: -100 }, { xPercent: 0, duration: 0.22, ease: 'power3.inOut' });
   });
 
   document.addEventListener('astro:after-swap', () => {
@@ -417,10 +438,10 @@ function bindPageCurtain() {
     curtain.classList.remove('hidden');
     gsap.fromTo(
       curtain,
-      { yPercent: 0 },
+      { xPercent: 0 },
       {
-        yPercent: -100,
-        duration: 0.36,
+        xPercent: 100,
+        duration: 0.28,
         ease: 'power3.inOut',
         onComplete: () => curtain.classList.add('hidden'),
       }
@@ -431,11 +452,12 @@ function bindPageCurtain() {
 export function initGlobalChrome() {
   runPreloader();
   initLenis();
+  initFloatingNavVisibility();
   initCustomCursor();
   initMenuAndDialogs();
   bindEmailCopy();
   bindMagneticCtas();
-  bindPageCurtain();
+  bindLimePageWipe();
   updateLiveIstClocks();
 
   if (istClockInterval) window.clearInterval(istClockInterval);
@@ -447,5 +469,7 @@ export function initGlobalChrome() {
 
 export function cleanupGlobalChrome() {
   destroyLenis();
+  scrollNavCleanup?.();
+  scrollNavCleanup = null;
   ScrollTrigger.getAll().forEach((t) => t.kill());
 }

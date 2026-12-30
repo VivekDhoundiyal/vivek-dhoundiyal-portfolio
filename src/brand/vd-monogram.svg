@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="VD Monogram">
+  <rect width="64" height="64" rx="14" fill="#C5F82A" />
+  <!-- Geometric Clash-inspired VD letterforms in Ink #0B0C0E -->
+  <path
+    d="M11.5 21H17.6L22.5 36.2L27.4 21H33.5L25.4 43H19.6L11.5 21Z"
+    fill="#0B0C0E"
+  />
+  <path
+    d="M35.5 21H44.4C50.4 21 54 24.8 54 32C54 39.2 50.4 43 44.4 43H35.5V21ZM41 26V38H44.1C46.9 38 48.4 36.1 48.4 32C48.4 27.9 46.9 26 44.1 26H41Z"
+    fill="#0B0C0E"
+  />
+</svg>

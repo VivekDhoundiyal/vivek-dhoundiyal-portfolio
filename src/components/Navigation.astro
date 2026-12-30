@@ -1,5 +1,5 @@
 ---
-import { ArrowUpRight, Calendar, Moon, Search, Sun, X } from '@lucide/astro';
+import { ArrowUpRight, Calendar, Search, X } from '@lucide/astro';
 import { SITE } from '../data/site';
 
 const MENU_ITEMS = [
@@ -15,31 +15,46 @@ const currentPath = Astro.url.pathname;
 
 <header
   data-pagefind-ignore
-  class="sticky top-0 z-50 border-b border-hairline bg-bone/90 backdrop-blur-md supports-[backdrop-filter]:bg-bone/80"
+  id="floating-nav-wrap"
+  class="pointer-events-none fixed inset-x-0 top-4 z-50 px-4 transition-transform duration-300 ease-out sm:px-6"
 >
-  <div class="container-editorial flex h-16 items-center justify-between gap-4">
+  <div
+    class="floating-glass-nav pointer-events-auto mx-auto flex max-w-5xl items-center justify-between gap-3 rounded-full border border-white/10 bg-[#16181C]/60 px-3 py-2 text-[#F1EFEA] shadow-2xl backdrop-blur-md"
+  >
     <a
       href="/"
-      class="inline-flex min-h-[44px] min-w-[44px] items-center gap-3 rounded-lg px-1.5 font-display text-base font-semibold tracking-tight text-ink transition-colors hover:text-cobalt"
+      class="inline-flex min-h-[44px] items-center gap-2.5 rounded-full pr-2 text-sm font-semibold tracking-tight text-[#F1EFEA] transition-colors hover:text-[#C5F82A]"
       aria-label={`${SITE.name} — Home`}
     >
-      <span
-        translate="no"
-        class="inline-flex h-8 w-8 items-center justify-center rounded-md bg-ink font-mono text-xs font-semibold text-bone"
+      <!-- VD Monogram SVG (Ink #0B0C0E on Signal Lime #C5F82A, r=10) -->
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 44 44"
+        width="38"
+        height="38"
+        fill="none"
+        class="shrink-0"
+        aria-hidden="true"
       >
-        {SITE.monogram}
+        <rect width="44" height="44" rx="10" fill="#C5F82A" />
+        <path d="M8 14.5H12.2L15.6 24.9L19 14.5H23.2L17.6 29.5H13.6L8 14.5Z" fill="#0B0C0E" />
+        <path d="M24.6 14.5H30.7C34.8 14.5 37.3 17.1 37.3 22C37.3 26.9 34.8 29.5 30.7 29.5H24.6V14.5ZM28.4 17.9V26.1H30.5C32.4 26.1 33.4 24.8 33.4 22C33.4 19.2 32.4 17.9 30.5 17.9H28.4Z" fill="#0B0C0E" />
+      </svg>
+      <span class="hidden md:inline font-display text-sm tracking-tight" translate="no">
+        {SITE.name}<span class="text-[#C5F82A]">.</span>
       </span>
-      <span class="hidden sm:inline uppercase tracking-wide text-sm">{SITE.name}</span>
     </a>
 
-    <nav aria-label="Primary" class="hidden items-center gap-2 lg:flex">
+    <nav aria-label="Primary" class="hidden items-center gap-1 lg:flex">
       {MENU_ITEMS.slice(0, 4).map((item) => (
         <a
           href={item.href}
           aria-current={currentPath.startsWith(item.href) ? 'page' : undefined}
           class:list={[
-            'editorial-link min-h-[44px] min-w-[52px] justify-center px-3 text-sm font-medium transition-colors',
-            currentPath.startsWith(item.href) ? 'text-cobalt' : 'text-graphite hover:text-ink',
+            'editorial-link min-h-[44px] px-3 text-sm font-medium transition-colors',
+            currentPath.startsWith(item.href)
+              ? 'text-[#C5F82A]'
+              : 'text-[#A3A7AF] hover:text-[#F1EFEA]',
           ]}
         >
           {item.label}
@@ -51,34 +66,29 @@ const currentPath = Astro.url.pathname;
       <button
         type="button"
         id="search-trigger"
-        class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-full border border-hairline bg-paper px-3 text-sm text-graphite transition-colors hover:border-cobalt hover:text-ink cursor-pointer"
+        class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-full border border-white/10 bg-[#0B0C0E]/45 px-3 text-xs font-mono text-[#A3A7AF] transition-colors hover:border-[#C5F82A]/50 hover:text-[#F1EFEA] cursor-pointer"
         aria-label="Search site"
         aria-keyshortcuts="Meta+K Control+K"
       >
         <Search class="h-4 w-4 shrink-0" aria-hidden="true" />
-        <span class="hidden md:inline font-mono text-xs">⌘K</span>
+        <span class="hidden sm:inline">⌘K</span>
       </button>
 
-      <button
-        type="button"
-        id="theme-toggle"
-        class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-hairline bg-paper text-graphite transition-colors hover:border-cobalt hover:text-ink cursor-pointer"
-        aria-label="Switch to dark theme"
-        aria-pressed="false"
+      <a
+        href={SITE.bookingUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-magnetic
+        class="btn-pill-lime !min-h-[44px] !px-4 !py-2 !text-xs sm:!text-sm hidden sm:inline-flex"
       >
-        <Moon class="h-4 w-4 dark:hidden" aria-hidden="true" />
-        <Sun class="hidden h-4 w-4 dark:block" aria-hidden="true" />
-      </button>
-
-      <a href="/hire/" class="btn-primary hidden sm:inline-flex">
-        <span>Hire me</span>
+        <span>Book a call</span>
         <ArrowUpRight class="h-4 w-4" aria-hidden="true" />
       </a>
 
       <button
         type="button"
         id="editorial-menu-open"
-        class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-full border border-hairline bg-paper px-4 text-sm font-medium text-ink transition-colors hover:border-cobalt hover:text-cobalt cursor-pointer"
+        class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-full border border-white/15 bg-[#0B0C0E]/60 px-4 mono-label text-[#F1EFEA] transition-colors hover:border-[#C5F82A] hover:text-[#C5F82A] cursor-pointer"
         aria-label="Open full navigation menu"
         aria-expanded="false"
         aria-controls="editorial-menu-overlay"
@@ -89,27 +99,27 @@ const currentPath = Astro.url.pathname;
   </div>
 </header>
 
-<!-- Full-screen Editorial Overlay Menu -->
+<!-- Full-screen Ink Overlay Menu -->
 <div
   id="editorial-menu-overlay"
   data-pagefind-ignore
-  class="fixed inset-0 z-[80] hidden flex-col justify-between bg-[#0A0A0A] px-6 py-6 text-[#EFEDE8] overscroll-contain md:px-12 md:py-8"
+  class="fixed inset-0 z-[80] hidden flex-col justify-between bg-[#0B0C0E] px-6 py-6 text-[#F1EFEA] overscroll-contain md:px-12 md:py-8"
   role="dialog"
   aria-modal="true"
   aria-label="Full navigation menu"
 >
-  <div class="flex items-center justify-between border-b border-white/15 pb-4">
-    <a href="/" data-menu-link class="inline-flex min-h-[44px] items-center gap-3 font-display text-sm font-semibold uppercase tracking-wide text-[#EFEDE8]">
-      <span translate="no" class="inline-flex h-8 w-8 items-center justify-center rounded-md bg-[#EFEDE8] font-mono text-xs font-semibold text-[#0A0A0A]">
+  <div class="flex items-center justify-between border-b border-white/10 pb-4">
+    <a href="/" data-menu-link class="inline-flex min-h-[44px] items-center gap-3 font-display text-sm font-semibold text-[#F1EFEA]">
+      <span translate="no" class="inline-flex h-9 w-9 items-center justify-center rounded-[10px] bg-[#C5F82A] font-display text-sm font-semibold text-[#0B0C0E]">
         {SITE.monogram}
       </span>
-      <span>{SITE.name}</span>
+      <span>{SITE.name}<span class="text-[#C5F82A]">.</span></span>
     </a>
 
     <button
       type="button"
       id="editorial-menu-close"
-      class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-full border border-white/20 px-4 text-sm font-medium text-[#EFEDE8] transition-colors hover:border-[#7C8CFF] hover:text-[#7C8CFF] cursor-pointer"
+      class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-full border border-white/15 px-4 mono-label text-[#F1EFEA] transition-colors hover:border-[#C5F82A] hover:text-[#C5F82A] cursor-pointer"
       aria-label="Close navigation menu"
     >
       <X class="h-4 w-4" aria-hidden="true" />
@@ -125,31 +135,31 @@ const currentPath = Astro.url.pathname;
             href={item.href}
             data-menu-link
             data-menu-reveal
-            class="group flex min-h-[56px] items-baseline justify-between py-3 md:py-4 text-[#EFEDE8] transition-colors hover:text-[#7C8CFF]"
+            class="group flex min-h-[56px] items-baseline justify-between py-3 md:py-4 text-[#F1EFEA] transition-colors hover:text-[#C5F82A]"
           >
             <span class="flex items-baseline gap-4 md:gap-8">
-              <span class="font-mono text-xs text-[#A3A3A0]">{item.num}</span>
+              <span class="mono-label text-[#A3A7AF]">{item.num}</span>
               <span class="font-display text-4xl font-semibold tracking-tight sm:text-6xl md:text-7xl">
                 {item.label}
               </span>
             </span>
-            <ArrowUpRight class="h-6 w-6 text-[#A3A3A0] transition-transform duration-200 group-hover:translate-x-1 group-hover:-translate-y-1 group-hover:text-[#7C8CFF]" aria-hidden="true" />
+            <ArrowUpRight class="h-6 w-6 text-[#A3A7AF] transition-transform duration-200 group-hover:translate-x-1 group-hover:-translate-y-1 group-hover:text-[#C5F82A]" aria-hidden="true" />
           </a>
         </li>
       ))}
     </ul>
   </nav>
 
-  <div class="flex flex-col gap-4 border-t border-white/15 pt-5 sm:flex-row sm:items-center sm:justify-between">
+  <div class="flex flex-col gap-4 border-t border-white/10 pt-5 sm:flex-row sm:items-center sm:justify-between">
     <div class="flex flex-wrap items-center gap-4 text-sm">
       <a
         href={`mailto:${SITE.email}`}
-        class="font-mono text-xs sm:text-sm text-[#7C8CFF] hover:underline"
+        class="font-mono text-xs sm:text-sm text-[#C5F82A] hover:underline"
       >
         {SITE.email}
       </a>
-      <span class="text-[#A3A3A0]" aria-hidden="true">·</span>
-      <span class="font-mono text-xs text-[#A3A3A0] tabular-nums" data-menu-ist-time>
+      <span class="text-[#A3A7AF]" aria-hidden="true">·</span>
+      <span class="mono-label text-[#A3A7AF] tabular-nums" data-menu-ist-time>
         Delhi, {SITE.timezoneLabel}
       </span>
     </div>
@@ -159,7 +169,8 @@ const currentPath = Astro.url.pathname;
       target="_blank"
       rel="noopener noreferrer"
       data-menu-link
-      class="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-[#EFEDE8] px-5 py-2.5 text-sm font-semibold text-[#0A0A0A] transition-colors hover:bg-[#1F3BFF] hover:text-white"
+      data-magnetic
+      class="btn-pill-lime"
     >
       <Calendar class="h-4 w-4" aria-hidden="true" />
       <span>Book a 20-min call</span>
@@ -173,9 +184,9 @@ const currentPath = Astro.url.pathname;
   id="search-dialog"
   aria-label="Search site"
   data-pagefind-ignore
-  class="m-auto w-[min(92vw,38rem)] rounded-2xl border border-hairline bg-paper p-0 text-ink shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-xs"
+  class="m-auto w-[min(92vw,38rem)] rounded-2xl border border-line-light bg-paper p-0 text-ink shadow-2xl backdrop:bg-[#0B0C0E]/75 backdrop:backdrop-blur-xs"
 >
-  <div class="flex items-center gap-3 border-b border-hairline px-4 py-3">
+  <div class="flex items-center gap-3 border-b border-line-light px-4 py-3">
     <Search class="h-4 w-4 shrink-0 text-graphite" aria-hidden="true" />
     <label for="site-search-input" class="sr-only">Search articles, tools, and case studies</label>
     <input
@@ -189,14 +200,14 @@ const currentPath = Astro.url.pathname;
     <button
       type="button"
       id="search-close"
-      class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-hairline text-xs font-mono text-graphite hover:text-ink cursor-pointer"
+      class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-line-light mono-label text-graphite hover:text-ink cursor-pointer"
       aria-label="Close search"
     >
       Esc
     </button>
   </div>
   <div id="search-results" aria-live="polite" class="max-h-[60vh] overflow-y-auto p-4 text-sm">
-    <p class="mb-3 font-mono text-xs uppercase tracking-wider text-graphite">Quick jump</p>
+    <p class="mb-3 mono-label text-graphite">Quick jump</p>
     <ul class="grid gap-1.5 sm:grid-cols-2">
       <li><a href="/hire/" class="flex min-h-[44px] items-center justify-between rounded-lg px-3 hover:bg-bone"><span>Hire me · 30-sec kit</span><ArrowUpRight class="h-4 w-4 text-graphite" aria-hidden="true" /></a></li>
       <li><a href="/work/" class="flex min-h-[44px] items-center justify-between rounded-lg px-3 hover:bg-bone"><span>Work &amp; deals</span><ArrowUpRight class="h-4 w-4 text-graphite" aria-hidden="true" /></a></li>
@@ -269,7 +280,7 @@ const currentPath = Astro.url.pathname;
           .map(
             (item) => `
           <li>
-            <a href="${escapeHtml(item.url)}" class="block rounded-xl border border-hairline bg-bone p-3 hover:border-cobalt">
+            <a href="${escapeHtml(item.url)}" class="block rounded-xl border border-line-light bg-bone p-3 hover:border-lime-deep">
               <p class="font-display text-sm font-semibold text-ink">${escapeHtml(item.meta?.title || item.url)}</p>
               <p class="mt-1 text-xs text-graphite line-clamp-2">${item.excerpt}</p>
             </a>

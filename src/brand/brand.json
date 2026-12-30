@@ -1,0 +1,60 @@
+{
+  "name": "Vivek Dhoundiyal",
+  "monogram": "VD",
+  "tagline": "From first call to signed deal.",
+  "motif": {
+    "name": "THE DEAL LINE",
+    "strokeWidthPx": 2,
+    "dotDiameterPx": 10,
+    "dotLabel": "signed",
+    "color": "#C5F82A"
+  },
+  "colors": {
+    "ink": { "hex": "#0B0C0E", "role": "Primary dark surface & text on light/lime" },
+    "carbon": { "hex": "#16181C", "role": "Raised dark surface & floating glass nav base" },
+    "bone": { "hex": "#F1EFEA", "role": "Primary light surface & text on Ink" },
+    "paper": { "hex": "#FAF9F6", "role": "Raised light surface (cards, callouts)" },
+    "graphite": { "hex": "#5E6168", "role": "Muted secondary copy on Bone/Paper (5.4:1+)" },
+    "mist": { "hex": "#A3A7AF", "role": "Muted secondary copy on Ink/Carbon (7.3:1+)" },
+    "lime": { "hex": "#C5F82A", "role": "Signal Lime signature accent, Deal Line, CTAs, cursor" },
+    "limeDeep": { "hex": "#4D6B00", "role": "Accessible accent link color on Bone/Paper (5.0:1+)" },
+    "lineDark": { "value": "rgba(255, 255, 255, 0.08)", "role": "Hairline divider on Ink/Carbon" },
+    "lineLight": { "value": "rgba(11, 12, 14, 0.10)", "role": "Hairline divider on Bone/Paper" }
+  },
+  "typography": {
+    "display": {
+      "family": "Clash Display",
+      "weights": [500, 600],
+      "tracking": "-0.04em",
+      "lineHeight": 0.92,
+      "heroScale": "clamp(3.5rem, 11vw, 11rem)",
+      "sectionScale": "clamp(2.5rem, 6vw, 6rem)"
+    },
+    "italicAccent": {
+      "family": "Instrument Serif",
+      "style": "italic",
+      "role": "1-2 emphasis words inside major headlines and pull quotes only"
+    },
+    "body": {
+      "family": "Geist Variable",
+      "size": "17px–18px",
+      "lineHeight": 1.6
+    },
+    "mono": {
+      "family": "Geist Mono Variable",
+      "size": "12px",
+      "transform": "uppercase",
+      "tracking": "0.08em",
+      "role": "Labels, years, times, stage nodes, tabular numerals"
+    }
+  },
+  "sectionRhythm": [
+    { "section": "Hero", "surface": "Ink" },
+    { "section": "Manifesto", "surface": "Bone" },
+    { "section": "Chapters", "surface": "Ink" },
+    { "section": "Numbers", "surface": "Signal Lime" },
+    { "section": "Remote-Ready", "surface": "Ink" },
+    { "section": "Writing & Tools", "surface": "Bone" },
+    { "section": "Footer", "surface": "Ink" }
+  ]
+}
