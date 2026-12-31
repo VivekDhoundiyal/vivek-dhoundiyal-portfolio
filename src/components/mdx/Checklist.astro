@@ -1,0 +1,158 @@
+---
+import { Check, Copy, RotateCcw } from '@lucide/astro';
+
+export interface Props {
+  title?: string;
+  items: string[];
+}
+
+const { title = 'Checklist', items = [] } = Astro.props;
+const storageKey =
+  'vd-chk-' +
+  title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .slice(0, 32);
+---
+
+<div
+  data-mdx-checklist
+  data-storage-key={storageKey}
+  class="not-prose my-8 rounded-2xl border border-line-light bg-paper p-5 sm:p-7 shadow-xs"
+>
+  <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-line-light">
+    <div>
+      <p class="mono-label text-[var(--accent-deep)] font-semibold">Interactive Checklist</p>
+      <h3 class="mt-1 font-sans text-xl font-semibold text-ink">{title}</h3>
+    </div>
+    <span
+      data-chk-count
+      aria-live="polite"
+      class="rounded-full border border-line-light bg-bone px-3 py-1 font-mono text-[13px] font-semibold text-ink tabular-nums"
+    >
+      0 / {items.length} done
+    </span>
+  </div>
+
+  <!-- Progress Bar -->
+  <div class="mt-4 h-2 w-full overflow-hidden rounded-full bg-bone border border-line-light" aria-hidden="true">
+    <div
+      data-chk-bar
+      class="h-full w-full origin-left bg-[var(--accent)] transition-transform duration-200"
+      style="transform: scaleX(0);"
+    ></div>
+  </div>
+
+  <ul class="mt-5 space-y-2.5">
+    {items.map((item, idx) => {
+      const cid = `${storageKey}-${idx}`;
+      return (
+        <li>
+          <label
+            for={cid}
+            class="flex min-h-[48px] cursor-pointer items-start gap-3 rounded-xl border border-line-light bg-bone/60 px-4 py-3 text-base text-ink transition-colors hover:border-ink"
+          >
+            <input
+              id={cid}
+              type="checkbox"
+              data-chk-box={idx}
+              class="mt-1 h-5 w-5 shrink-0 accent-[#4D6B00] cursor-pointer rounded"
+            />
+            <span data-chk-text class="leading-snug">{item}</span>
+          </label>
+        </li>
+      );
+    })}
+  </ul>
+
+  <div class="mt-5 flex flex-wrap items-center gap-3">
+    <button type="button" data-chk-copy class="btn-pill-lime !min-h-[48px] !px-5 !text-sm">
+      <Copy class="h-4 w-4" data-copy-icon aria-hidden="true" />
+      <Check class="hidden h-4 w-4" data-check-icon aria-hidden="true" />
+      <span data-copy-label>Copy checklist</span>
+    </button>
+    <button type="button" data-chk-reset class="btn-pill-outline-light !min-h-[48px] !px-4 !text-sm">
+      <RotateCcw class="h-4 w-4" aria-hidden="true" />
+      <span>Reset</span>
+    </button>
+  </div>
+</div>
+
+<script>
+  function initMdxChecklists() {
+    document.querySelectorAll<HTMLElement>('[data-mdx-checklist]').forEach((root) => {
+      if (root.dataset.bound) return;
+      root.dataset.bound = '1';
+
+      const key = `${root.dataset.storageKey || 'vd-chk'}:${window.location.pathname}`;
+      const boxes = Array.from(root.querySelectorAll<HTMLInputElement>('[data-chk-box]'));
+      const countEl = root.querySelector<HTMLElement>('[data-chk-count]');
+      const barEl = root.querySelector<HTMLElement>('[data-chk-bar]');
+      const copyBtn = root.querySelector<HTMLButtonElement>('[data-chk-copy]');
+      const resetBtn = root.querySelector<HTMLButtonElement>('[data-chk-reset]');
+
+      try {
+        const raw = localStorage.getItem(key);
+        if (raw) {
+          const saved = JSON.parse(raw) as boolean[];
+          boxes.forEach((b, i) => {
+            b.checked = Boolean(saved[i]);
+          });
+        }
+      } catch {}
+
+      const sync = () => {
+        const checked = boxes.filter((b) => b.checked).length;
+        const total = boxes.length || 1;
+        if (countEl) countEl.textContent = `${checked} / ${boxes.length} done`;
+        if (barEl) barEl.style.transform = `scaleX(${(checked / total).toFixed(3)})`;
+        boxes.forEach((b) => {
+          const span = b.parentElement?.querySelector<HTMLElement>('[data-chk-text]');
+          if (span) {
+            span.classList.toggle('line-through', b.checked);
+            span.classList.toggle('text-graphite', b.checked);
+          }
+        });
+        try {
+          localStorage.setItem(key, JSON.stringify(boxes.map((b) => b.checked)));
+        } catch {}
+      };
+
+      boxes.forEach((b) => b.addEventListener('change', sync));
+
+      resetBtn?.addEventListener('click', () => {
+        boxes.forEach((b) => {
+          b.checked = false;
+        });
+        sync();
+      });
+
+      copyBtn?.addEventListener('click', async () => {
+        const heading = root.querySelector('h3')?.textContent?.trim() || 'Checklist';
+        const lines = boxes.map((b) => {
+          const txt = b.parentElement?.querySelector('[data-chk-text]')?.textContent?.trim() || '';
+          return `[${b.checked ? 'x' : ' '}] ${txt}`;
+        });
+        try {
+          await navigator.clipboard.writeText(`${heading}\n\n${lines.join('\n')}`);
+        } catch {}
+        const cIcon = copyBtn.querySelector('[data-copy-icon]');
+        const okIcon = copyBtn.querySelector('[data-check-icon]');
+        const lbl = copyBtn.querySelector('[data-copy-label]');
+        cIcon?.classList.add('hidden');
+        okIcon?.classList.remove('hidden');
+        if (lbl) lbl.textContent = 'Copied';
+        window.setTimeout(() => {
+          cIcon?.classList.remove('hidden');
+          okIcon?.classList.add('hidden');
+          if (lbl) lbl.textContent = 'Copy checklist';
+        }, 1800);
+      });
+
+      sync();
+    });
+  }
+
+  initMdxChecklists();
+  document.addEventListener('astro:page-load', initMdxChecklists);
+</script>

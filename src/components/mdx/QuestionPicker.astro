@@ -1,0 +1,254 @@
+---
+import { ArrowDown, ArrowUp, Check, Copy, Plus, X } from '@lucide/astro';
+
+export interface QuestionGroup {
+  name: string;
+  questions: string[];
+}
+
+export interface Props {
+  title?: string;
+  groups: QuestionGroup[];
+}
+
+const { title = 'Build your call plan', groups = [] } = Astro.props;
+---
+
+<div
+  data-mdx-qpicker
+  class="not-prose my-8 rounded-2xl border border-line-light bg-paper p-5 sm:p-7 shadow-xs space-y-6"
+>
+  <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line-light pb-4">
+    <div>
+      <p class="mono-label text-[var(--accent-deep)] font-semibold">Interactive Question Picker</p>
+      <h3 class="mt-1 font-sans text-xl font-semibold text-ink">{title}</h3>
+    </div>
+    <span
+      data-qp-count
+      class="rounded-full border border-line-light bg-bone px-3 py-1 font-mono text-[13px] font-semibold text-ink tabular-nums"
+    >
+      0 selected
+    </span>
+  </div>
+
+  <div class="grid gap-6 lg:grid-cols-12">
+    <!-- Available Question Groups -->
+    <div class="lg:col-span-7 space-y-5">
+      {groups.map((grp) => (
+        <div class="space-y-2">
+          <p class="mono-label text-ink font-semibold">{grp.name}</p>
+          <ul class="space-y-2">
+            {grp.questions.map((q) => (
+              <li>
+                <button
+                  type="button"
+                  data-qp-source
+                  data-group={grp.name}
+                  data-question={q}
+                  class="flex min-h-[48px] w-full items-start justify-between gap-3 rounded-xl border border-line-light bg-bone/70 px-3.5 py-2.5 text-left text-sm text-ink transition-colors hover:border-ink cursor-pointer"
+                >
+                  <span class="leading-snug">{q}</span>
+                  <span
+                    data-qp-badge
+                    aria-hidden="true"
+                    class="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-line-light bg-paper text-ink"
+                  >
+                    <Plus class="h-3.5 w-3.5" data-plus-icon />
+                    <Check class="hidden h-3.5 w-3.5" data-added-icon />
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+
+    <!-- My Call Plan (Reorder + Copy) -->
+    <div class="lg:col-span-5">
+      <div class="rounded-2xl bg-[#0B0C0E] p-5 text-[#F1EFEA] space-y-4 lg:sticky lg:top-24">
+        <div class="flex items-center justify-between gap-2 border-b border-white/10 pb-3">
+          <p class="mono-label text-[var(--accent)]">My call plan</p>
+          <span data-qp-plan-num class="font-mono text-xs text-[#A3A7AF]">0 items</span>
+        </div>
+
+        <p data-qp-empty class="text-sm text-[#A3A7AF]">
+          Click questions on the left to add 8–10 into your call order.
+        </p>
+
+        <ol data-qp-list class="space-y-2.5"></ol>
+
+        <button
+          type="button"
+          data-qp-copy
+          class="btn-pill-lime w-full !min-h-[48px] !text-sm"
+        >
+          <Copy class="h-4 w-4" data-copy-icon aria-hidden="true" />
+          <Check class="hidden h-4 w-4" data-check-icon aria-hidden="true" />
+          <span data-copy-label>Copy plan</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function initQuestionPickers() {
+    document.querySelectorAll<HTMLElement>('[data-mdx-qpicker]').forEach((root) => {
+      if (root.dataset.bound) return;
+      root.dataset.bound = '1';
+
+      const sourceBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-qp-source]'));
+      const countEl = root.querySelector<HTMLElement>('[data-qp-count]');
+      const numEl = root.querySelector<HTMLElement>('[data-qp-plan-num]');
+      const emptyEl = root.querySelector<HTMLElement>('[data-qp-empty]');
+      const listEl = root.querySelector<HTMLOListElement>('[data-qp-list]');
+      const copyBtn = root.querySelector<HTMLButtonElement>('[data-qp-copy]');
+
+      interface PlanItem {
+        group: string;
+        question: string;
+      }
+
+      const plan: PlanItem[] = [];
+
+      const render = () => {
+        if (countEl) countEl.textContent = `${plan.length} selected`;
+        if (numEl) numEl.textContent = `${plan.length} items`;
+        emptyEl?.classList.toggle('hidden', plan.length > 0);
+
+        // Update source badges
+        const activeSet = new Set(plan.map((p) => p.question));
+        sourceBtns.forEach((btn) => {
+          const added = activeSet.has(btn.dataset.question || '');
+          btn.classList.toggle('border-[#4D6B00]', added);
+          btn.classList.toggle('bg-[rgba(197,248,42,0.18)]', added);
+          btn.querySelector('[data-plus-icon]')?.classList.toggle('hidden', added);
+          btn.querySelector('[data-added-icon]')?.classList.toggle('hidden', !added);
+        });
+
+        if (!listEl) return;
+        const frag = document.createDocumentFragment();
+        plan.forEach((item, idx) => {
+          const li = document.createElement('li');
+          li.className = 'rounded-xl border border-white/12 bg-[#16181C] p-3 space-y-2';
+
+          const top = document.createElement('div');
+          top.className = 'flex items-start justify-between gap-2';
+
+          const qText = document.createElement('p');
+          qText.className = 'text-sm text-[#F1EFEA] leading-snug';
+          qText.textContent = `${idx + 1}. ${item.question}`;
+
+          top.appendChild(qText);
+          li.appendChild(top);
+
+          const controls = document.createElement('div');
+          controls.className = 'flex items-center justify-between gap-2 pt-1';
+
+          const badge = document.createElement('span');
+          badge.className = 'font-mono text-[13px] text-[var(--accent)]';
+          badge.textContent = item.group;
+
+          const btnGroup = document.createElement('div');
+          btnGroup.className = 'flex items-center gap-1';
+
+          const makeIconBtn = (label: string, text: string, onClick: () => void, disabled = false) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.disabled = disabled;
+            b.setAttribute('aria-label', label);
+            b.className =
+              'inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/15 text-xs font-mono text-[#F1EFEA] hover:border-[var(--accent)] disabled:opacity-35 cursor-pointer';
+            b.textContent = text;
+            b.addEventListener('click', onClick);
+            return b;
+          };
+
+          btnGroup.appendChild(
+            makeIconBtn(
+              `Move question ${idx + 1} up`,
+              '↑',
+              () => {
+                if (idx > 0) {
+                  const tmp = plan[idx - 1];
+                  plan[idx - 1] = plan[idx];
+                  plan[idx] = tmp;
+                  render();
+                }
+              },
+              idx === 0
+            )
+          );
+          btnGroup.appendChild(
+            makeIconBtn(
+              `Move question ${idx + 1} down`,
+              '↓',
+              () => {
+                if (idx < plan.length - 1) {
+                  const tmp = plan[idx + 1];
+                  plan[idx + 1] = plan[idx];
+                  plan[idx] = tmp;
+                  render();
+                }
+              },
+              idx === plan.length - 1
+            )
+          );
+          btnGroup.appendChild(
+            makeIconBtn(`Remove question ${idx + 1}`, '×', () => {
+              plan.splice(idx, 1);
+              render();
+            })
+          );
+
+          controls.appendChild(badge);
+          controls.appendChild(btnGroup);
+          li.appendChild(controls);
+          frag.appendChild(li);
+        });
+
+        listEl.replaceChildren(frag);
+      };
+
+      sourceBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const question = btn.dataset.question || '';
+          const group = btn.dataset.group || '';
+          const existingIdx = plan.findIndex((p) => p.question === question);
+          if (existingIdx >= 0) {
+            plan.splice(existingIdx, 1);
+          } else {
+            plan.push({ group, question });
+          }
+          render();
+        });
+      });
+
+      copyBtn?.addEventListener('click', async () => {
+        const text = plan.length
+          ? `My Discovery Call Plan:\n\n${plan.map((p, i) => `${i + 1}. [${p.group}] ${p.question}`).join('\n')}`
+          : 'No questions selected yet.';
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch {}
+        const cIcon = copyBtn.querySelector('[data-copy-icon]');
+        const okIcon = copyBtn.querySelector('[data-check-icon]');
+        const lbl = copyBtn.querySelector('[data-copy-label]');
+        cIcon?.classList.add('hidden');
+        okIcon?.classList.remove('hidden');
+        if (lbl) lbl.textContent = 'Copied';
+        window.setTimeout(() => {
+          cIcon?.classList.remove('hidden');
+          okIcon?.classList.add('hidden');
+          if (lbl) lbl.textContent = 'Copy plan';
+        }, 1800);
+      });
+
+      render();
+    });
+  }
+
+  initQuestionPickers();
+  document.addEventListener('astro:page-load', initQuestionPickers);
+</script>

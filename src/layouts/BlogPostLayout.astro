@@ -421,6 +421,38 @@ if (data.faq && data.faq.length > 0) {
         headingEls.forEach((h) => io.observe(h));
       }
 
+      // Copy button injected into every article blockquote
+      if (content) {
+        content.querySelectorAll<HTMLElement>('blockquote').forEach((bq) => {
+          if (bq.dataset.copyBound) return;
+          bq.dataset.copyBound = '1';
+          bq.classList.add('relative');
+
+          const textClone = bq.cloneNode(true) as HTMLElement;
+          const quoteText = textClone.innerText.trim();
+
+          const wrap = document.createElement('div');
+          wrap.className = 'mt-3 flex justify-end';
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.setAttribute('aria-label', 'Copy quote');
+          btn.className =
+            'inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-line-light bg-paper px-3.5 py-1 font-mono text-xs font-semibold uppercase tracking-wider text-ink hover:border-ink cursor-pointer';
+          btn.textContent = 'Copy';
+          btn.addEventListener('click', async () => {
+            try {
+              await navigator.clipboard.writeText(quoteText);
+            } catch {}
+            btn.textContent = 'Copied';
+            window.setTimeout(() => {
+              btn.textContent = 'Copy';
+            }, 1600);
+          });
+          wrap.appendChild(btn);
+          bq.appendChild(wrap);
+        });
+      }
+
       // Copy link button
       document.querySelectorAll<HTMLButtonElement>('[data-copy-link]').forEach((btn) => {
         if (btn.dataset.bound) return;

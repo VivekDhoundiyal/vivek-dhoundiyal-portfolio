@@ -1,0 +1,161 @@
+---
+import { ArrowRight, BookOpen, Search } from '@lucide/astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import glossaryEntries from '../../data/glossary.json';
+import { SITE } from '../../data/site';
+
+export interface GlossaryEntry {
+  term: string;
+  slug: string;
+  short: string;
+  body: string;
+  related: string[];
+}
+
+const entries = ([...(glossaryEntries as GlossaryEntry[])]).sort((a, b) =>
+  a.term.localeCompare(b.term)
+);
+const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+const activeLetters = new Set(entries.map((e) => e.term.charAt(0).toUpperCase()));
+
+const glossarySchema = {
+  '@context': 'https://schema.org',
+  '@type': 'DefinedTermSet',
+  name: `${SITE.name} B2B Sales Glossary`,
+  url: `${SITE.url}/glossary/`,
+  hasDefinedTerm: entries.map((e) => ({
+    '@type': 'DefinedTerm',
+    name: e.term,
+    description: e.short,
+    url: `${SITE.url}/glossary/${e.slug}/`,
+  })),
+};
+---
+
+<BaseLayout
+  title="B2B Sales & Partnerships Glossary · Vivek Dhoundiyal"
+  description="Plain-English B2B sales, discovery, pipeline, and partnership terms explained without buzzwords."
+  canonicalPath="/glossary/"
+  jsonLd={glossarySchema}
+>
+  <PageHero
+    breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Glossary' }]}
+    title="B2B Sales Glossary."
+    italicWord="Glossary."
+    subtitle="Plain-English definitions of outbound, pipeline, discovery, and partnership terms."
+    metaTag={`${entries.length} Terms`}
+  />
+
+  <section class="surface-bone section-pad bg-bone">
+    <div class="container-editorial max-w-6xl space-y-8">
+      <!-- Search + A-Z Jump Bar -->
+      <div class="space-y-4">
+        <div class="relative max-w-lg">
+          <Search class="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-graphite" aria-hidden="true" />
+          <label for="glossary-search" class="sr-only">Search glossary terms</label>
+          <input
+            id="glossary-search"
+            type="search"
+            placeholder="Search terms…"
+            class="w-full min-h-[54px] rounded-full border border-line-light bg-paper pl-11 pr-4 text-base text-ink placeholder:text-graphite focus:border-ink focus:outline-none"
+          />
+        </div>
+
+        <nav aria-label="Alphabet index" class="flex flex-wrap gap-1.5">
+          {letters.map((ch) =>
+            activeLetters.has(ch) ? (
+              <a
+                href={`#letter-${ch}`}
+                class="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-line-light bg-paper font-mono text-sm font-semibold text-ink hover:border-ink hover:bg-[var(--accent)]"
+              >
+                {ch}
+              </a>
+            ) : (
+              <span class="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-line-light/60 font-mono text-sm text-graphite/45">
+                {ch}
+              </span>
+            )
+          )}
+        </nav>
+      </div>
+
+      {entries.length === 0 ? (
+        <div class="bento-card p-8 md:p-10 text-center space-y-3">
+          <p class="mono-label text-[var(--accent-deep)] font-semibold inline-flex items-center gap-1.5 justify-center">
+            <BookOpen class="h-4 w-4" aria-hidden="true" />
+            <span>Glossary Ready</span>
+          </p>
+          <h2 class="font-sans text-2xl font-semibold text-ink">
+            No glossary entries published yet.
+          </h2>
+          <p class="mx-auto max-w-xl text-base text-graphite">
+            Terms added to <code class="font-mono text-sm">src/data/glossary.json</code> appear automatically in this A–Z directory with dedicated <code class="font-mono text-sm">DefinedTerm</code> pages.
+          </p>
+          <div class="pt-3 flex flex-wrap justify-center gap-3">
+            <a href="/blog/" class="btn-pill-lime">
+              <span>Read B2B playbooks</span>
+              <ArrowRight class="h-4 w-4" aria-hidden="true" />
+            </a>
+            <a href="/tools/" class="btn-pill-outline-light">
+              <span>Explore free sales tools</span>
+            </a>
+          </div>
+        </div>
+      ) : (
+        <div id="glossary-list" class="space-y-8">
+          {letters
+            .filter((ch) => activeLetters.has(ch))
+            .map((ch) => (
+              <section id={`letter-${ch}`} class="space-y-3">
+                <h2 class="font-sans text-2xl font-semibold text-ink border-b border-line-light pb-2">
+                  {ch}
+                </h2>
+                <div class="grid gap-4 md:grid-cols-2">
+                  {entries
+                    .filter((e) => e.term.charAt(0).toUpperCase() === ch)
+                    .map((item) => (
+                      <a
+                        href={`/glossary/${item.slug}/`}
+                        data-glossary-card
+                        data-search={`${item.term} ${item.short}`.toLowerCase()}
+                        class="bento-card p-6 flex flex-col justify-between hover:border-ink"
+                      >
+                        <div>
+                          <h3 class="font-sans text-xl font-semibold text-ink">{item.term}</h3>
+                          <p class="mt-2 text-base text-graphite leading-relaxed">{item.short}</p>
+                        </div>
+                        <span class="mt-4 inline-flex items-center gap-1.5 mono-label text-[var(--accent-deep)] font-semibold">
+                          <span>Read definition</span>
+                          <ArrowRight class="h-4 w-4" aria-hidden="true" />
+                        </span>
+                      </a>
+                    ))}
+                </div>
+              </section>
+            ))}
+        </div>
+      )}
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  function initGlossarySearch() {
+    const inp = document.getElementById('glossary-search') as HTMLInputElement | null;
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-glossary-card]'));
+    if (!inp || !cards.length || inp.dataset.bound) return;
+    inp.dataset.bound = '1';
+
+    inp.addEventListener('input', () => {
+      const q = inp.value.trim().toLowerCase();
+      cards.forEach((c) => {
+        const hay = c.dataset.search || '';
+        c.classList.toggle('hidden', Boolean(q) && !hay.includes(q));
+      });
+    });
+  }
+
+  initGlossarySearch();
+  document.addEventListener('astro:page-load', initGlossarySearch);
+</script>

@@ -1,0 +1,99 @@
+---
+export interface StepItem {
+  title: string;
+  body: string;
+}
+
+export interface Props {
+  title?: string;
+  steps: StepItem[];
+}
+
+const { title = 'Step by step', steps = [] } = Astro.props;
+---
+
+<div
+  data-mdx-step-reveal
+  class="not-prose my-8 rounded-2xl border border-line-light bg-paper p-5 sm:p-7"
+>
+  <div class="grid gap-6 lg:grid-cols-12 lg:items-start">
+    <!-- Left Sticky Diagram on Desktop -->
+    <div class="lg:col-span-5 lg:sticky lg:top-28 rounded-2xl bg-[#0B0C0E] p-6 text-[#F1EFEA] space-y-4">
+      <p class="mono-label text-[var(--accent)]">{title}</p>
+      <ol class="space-y-2.5">
+        {steps.map((s, idx) => (
+          <li
+            data-step-node={idx}
+            class:list={[
+              'flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition-colors',
+              idx === 0 ? 'bg-[#16181C] text-[var(--accent)] font-semibold' : 'text-[#A3A7AF]',
+            ]}
+          >
+            <span class="font-mono text-xs tabular-nums">0{idx + 1}</span>
+            <span>{s.title}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+
+    <!-- Right Scrollable Step Cards -->
+    <div class="lg:col-span-7 space-y-4">
+      {steps.map((s, idx) => (
+        <div
+          data-step-card={idx}
+          class:list={[
+            'rounded-2xl border p-5 transition-colors',
+            idx === 0 ? 'border-ink bg-bone' : 'border-line-light bg-bone/50',
+          ]}
+        >
+          <p class="mono-label text-[var(--accent-deep)] font-semibold">Step 0{idx + 1}</p>
+          <h3 class="mt-1 font-sans text-lg font-semibold text-ink">{s.title}</h3>
+          <p class="mt-2 text-base text-graphite leading-relaxed">{s.body}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</div>
+
+<script>
+  function initStepReveals() {
+    document.querySelectorAll<HTMLElement>('[data-mdx-step-reveal]').forEach((root) => {
+      if (root.dataset.bound || !('IntersectionObserver' in window)) return;
+      root.dataset.bound = '1';
+
+      const nodes = Array.from(root.querySelectorAll<HTMLElement>('[data-step-node]'));
+      const cards = Array.from(root.querySelectorAll<HTMLElement>('[data-step-card]'));
+
+      const setActive = (idx: number) => {
+        nodes.forEach((n, i) => {
+          const on = i === idx;
+          n.classList.toggle('bg-[#16181C]', on);
+          n.classList.toggle('text-[var(--accent)]', on);
+          n.classList.toggle('font-semibold', on);
+          n.classList.toggle('text-[#A3A7AF]', !on);
+        });
+        cards.forEach((c, i) => {
+          const on = i === idx;
+          c.classList.toggle('border-ink', on);
+          c.classList.toggle('bg-bone', on);
+          c.classList.toggle('border-line-light', !on);
+          c.classList.toggle('bg-bone/50', !on);
+        });
+      };
+
+      const io = new IntersectionObserver(
+        (entries) => {
+          const visible = entries.find((e) => e.isIntersecting);
+          if (!visible) return;
+          const idx = Number((visible.target as HTMLElement).dataset.stepCard || 0);
+          setActive(idx);
+        },
+        { rootMargin: '-30% 0px -45% 0px' }
+      );
+      cards.forEach((c) => io.observe(c));
+    });
+  }
+
+  initStepReveals();
+  document.addEventListener('astro:page-load', initStepReveals);
+</script>

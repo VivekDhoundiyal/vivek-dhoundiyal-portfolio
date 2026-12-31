@@ -7,6 +7,12 @@ import ComparisonTable from '../../components/mdx/ComparisonTable.astro';
 import FAQ from '../../components/mdx/FAQ.astro';
 import PostCta from '../../components/mdx/PostCta.astro';
 import MyStory from '../../components/mdx/MyStory.astro';
+import Checklist from '../../components/mdx/Checklist.astro';
+import Quiz from '../../components/mdx/Quiz.astro';
+import TemplateBuilder from '../../components/mdx/TemplateBuilder.astro';
+import QuestionPicker from '../../components/mdx/QuestionPicker.astro';
+import StepReveal from '../../components/mdx/StepReveal.astro';
+import TryIt from '../../components/mdx/TryIt.astro';
 
 export async function getStaticPaths() {
   const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
@@ -54,6 +60,12 @@ const { Content, headings } = await render(post);
       FAQ,
       PostCta,
       MyStory,
+      Checklist,
+      Quiz,
+      TemplateBuilder,
+      QuestionPicker,
+      StepReveal,
+      TryIt,
     }}
   />
 </BlogPostLayout>

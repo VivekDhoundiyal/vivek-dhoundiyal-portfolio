@@ -1,0 +1,102 @@
+---
+import { ArrowLeft, ArrowRight } from '@lucide/astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import glossaryEntries from '../../data/glossary.json';
+import { SITE } from '../../data/site';
+
+export interface GlossaryEntry {
+  term: string;
+  slug: string;
+  short: string;
+  body: string;
+  related: string[];
+}
+
+export function getStaticPaths() {
+  const list = glossaryEntries as GlossaryEntry[];
+  return list.map((entry) => ({
+    params: { term: entry.slug },
+    props: { entry },
+  }));
+}
+
+interface Props {
+  entry: GlossaryEntry;
+}
+
+const { entry } = Astro.props;
+const allMap = new Map((glossaryEntries as GlossaryEntry[]).map((e) => [e.slug, e]));
+const relatedItems = (entry.related || [])
+  .map((s) => allMap.get(s))
+  .filter((x): x is GlossaryEntry => Boolean(x));
+
+const termUrl = `${SITE.url}/glossary/${entry.slug}/`;
+
+const definedTermSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'DefinedTerm',
+  name: entry.term,
+  description: entry.short,
+  url: termUrl,
+  inDefinedTermSet: `${SITE.url}/glossary/`,
+};
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Glossary', item: `${SITE.url}/glossary/` },
+    { '@type': 'ListItem', position: 3, name: entry.term, item: termUrl },
+  ],
+};
+---
+
+<BaseLayout
+  title={`${entry.term} · B2B Sales Glossary`}
+  description={entry.short}
+  canonicalPath={`/glossary/${entry.slug}/`}
+  jsonLd={[breadcrumbSchema, definedTermSchema]}
+>
+  <PageHero
+    breadcrumbs={[
+      { label: 'Home', href: '/' },
+      { label: 'Glossary', href: '/glossary/' },
+      { label: entry.term },
+    ]}
+    title={entry.term}
+    subtitle={entry.short}
+    metaTag="DefinedTerm"
+  />
+
+  <article class="surface-bone section-pad bg-bone">
+    <div class="container-editorial max-w-4xl space-y-10">
+      <a href="/glossary/" class="editorial-link inline-flex min-h-[48px] items-center mono-label text-[var(--accent-deep)] font-semibold">
+        <ArrowLeft class="h-4 w-4" aria-hidden="true" />
+        <span>All glossary terms</span>
+      </a>
+
+      <div class="prose-editorial max-w-[68ch]">
+        <p>{entry.body}</p>
+      </div>
+
+      {relatedItems.length > 0 && (
+        <div class="border-t border-line-light pt-8 space-y-4">
+          <p class="mono-label text-[var(--accent-deep)] font-semibold">Related Terms</p>
+          <div class="grid gap-3 sm:grid-cols-2">
+            {relatedItems.map((rel) => (
+              <a
+                href={`/glossary/${rel.slug}/`}
+                class="bento-card p-5 flex items-center justify-between hover:border-ink"
+              >
+                <span class="font-semibold text-ink">{rel.term}</span>
+                <ArrowRight class="h-4 w-4 text-graphite" aria-hidden="true" />
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  </article>
+</BaseLayout>

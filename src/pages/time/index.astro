@@ -1,0 +1,106 @@
+---
+import { ArrowRight, Search } from '@lucide/astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import { SITE } from '../../data/site';
+import { getTop150NonIndiaCities } from '../../lib/timePages';
+import { calculateTimezoneOverlap } from '../../lib/timezone';
+
+const cities = getTop150NonIndiaCities().map((c) => {
+  const ov = calculateTimezoneOverlap(c.timeZone);
+  return { ...c, overlapHours: ov.overlapHours };
+});
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Time Zones', item: `${SITE.url}/time/` },
+  ],
+};
+---
+
+<BaseLayout
+  title="IST to World Business Cities · Live Overlap Directory"
+  description="Browse India Standard Time (IST) calling hours, 24-hour tables, DST notes, and live working overlaps across 150 global business cities."
+  canonicalPath="/time/"
+  jsonLd={breadcrumbSchema}
+>
+  <PageHero
+    breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Time Zones' }]}
+    title="IST to 150 global business cities."
+    italicWord="150"
+    subtitle="Search any major city outside India to see exact calling windows, live clocks, Daylight Saving shifts, and full 24-hour IST conversion tables."
+    metaTag="150 Cities · IST 1 PM–10 PM"
+  />
+
+  <section class="surface-bone section-pad bg-bone">
+    <div class="container-editorial max-w-6xl space-y-8">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="relative flex-1 min-w-[260px] max-w-lg">
+          <Search class="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-graphite" aria-hidden="true" />
+          <label for="time-city-filter" class="sr-only">Filter cities by name, country, or zone</label>
+          <input
+            id="time-city-filter"
+            type="search"
+            placeholder="Search city or country (e.g. New York, London, Toronto)…"
+            class="w-full min-h-[54px] rounded-full border border-line-light bg-paper pl-11 pr-4 text-base text-ink placeholder:text-graphite focus:border-ink focus:outline-none"
+          />
+        </div>
+        <a href="/tools/time-zone-overlap/" class="btn-pill-lime">
+          <span>Open Live Overlap Planner</span>
+          <ArrowRight class="h-4 w-4" aria-hidden="true" />
+        </a>
+      </div>
+
+      <p id="time-filter-count" class="mono-label text-graphite">Showing 150 cities</p>
+
+      <div id="time-city-grid" class="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+        {cities.map((c) => (
+          <a
+            href={`/time/ist-to-${c.slug}/`}
+            data-time-card
+            data-search-text={`${c.city} ${c.country} ${c.timeZone}`.toLowerCase()}
+            class="bento-card flex flex-col justify-between p-5 hover:border-ink"
+          >
+            <div>
+              <p class="mono-label text-[var(--accent-deep)] font-semibold">{c.country}</p>
+              <h2 class="mt-1 font-sans text-xl font-semibold text-ink">{c.city}</h2>
+              <p class="mt-1 font-mono text-xs text-graphite">{c.timeZone}</p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-line-light flex items-center justify-between text-sm font-semibold text-ink">
+              <span>{c.overlapHours > 0 ? `${c.overlapHours}h daily overlap` : 'Flexible calls'}</span>
+              <ArrowRight class="h-4 w-4 text-graphite" aria-hidden="true" />
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  function initTimeDirectoryFilter() {
+    const input = document.getElementById('time-city-filter') as HTMLInputElement | null;
+    const countEl = document.getElementById('time-filter-count');
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-time-card]'));
+    if (!input || input.dataset.bound) return;
+    input.dataset.bound = '1';
+
+    input.addEventListener('input', () => {
+      const q = input.value.trim().toLowerCase();
+      let shown = 0;
+      cards.forEach((card) => {
+        const hay = card.dataset.searchText || '';
+        const match = !q || hay.includes(q);
+        card.classList.toggle('hidden', !match);
+        if (match) shown += 1;
+      });
+      if (countEl) countEl.textContent = `Showing ${shown} ${shown === 1 ? 'city' : 'cities'}`;
+    });
+  }
+
+  initTimeDirectoryFilter();
+  document.addEventListener('astro:page-load', initTimeDirectoryFilter);
+</script>

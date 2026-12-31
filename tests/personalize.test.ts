@@ -2,6 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { WORLD_CITIES, findLargestCityInZone, isIndiaTimeZone } from '../src/data/cities';
+import glossaryData from '../src/data/glossary.json';
+import { buildCityTimePageData, computeDstNote, getTop150NonIndiaCities } from '../src/lib/timePages';
 import {
   buildPersonalWhatsAppHref,
   resolvePersonalization,
@@ -61,5 +63,30 @@ describe('World cities dataset', () => {
     const parsed = JSON.parse(raw) as Array<[string, string, string, number, number, number]>;
     expect(parsed.length).toBeGreaterThan(7000);
     expect(parsed[0]).toHaveLength(6);
+  });
+
+  it('builds 150 non-India business cities with 6 nearby cities, 24h conversion, and real Intl DST transitions', () => {
+    const top150 = getTop150NonIndiaCities();
+    expect(top150).toHaveLength(150);
+    expect(top150.every((c) => c.country.toLowerCase() !== 'india' && !isIndiaTimeZone(c.timeZone))).toBe(true);
+    expect(top150.every((c) => c.nearbySlugs.length === 6)).toBe(true);
+
+    const ny = top150.find((c) => c.slug === 'new-york')!;
+    expect(ny).toBeDefined();
+    const nyData = buildCityTimePageData(ny);
+    expect(nyData.hourlyRows).toHaveLength(24);
+    expect(nyData.bestWindows).toHaveLength(3);
+    expect(nyData.faqs).toHaveLength(4);
+    expect(nyData.nearby).toHaveLength(6);
+
+    const nyDst = computeDstNote('America/New_York', 'New York', 2026);
+    expect(nyDst.observes).toBe(true);
+    expect(nyDst.note).toContain('Mar');
+    expect(nyDst.note).toContain('Nov');
+
+    const tokyoDst = computeDstNote('Asia/Tokyo', 'Tokyo', 2026);
+    expect(tokyoDst.observes).toBe(false);
+
+    expect(Array.isArray(glossaryData)).toBe(true);
   });
 });

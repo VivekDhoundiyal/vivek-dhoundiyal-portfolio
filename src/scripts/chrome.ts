@@ -826,7 +826,7 @@ function initWordRevealHeadlines() {
             frag.appendChild(document.createTextNode(p));
           } else {
             const outer = document.createElement('span');
-            outer.className = 'inline-block overflow-hidden align-bottom py-[0.04em]';
+            outer.className = 'inline-block overflow-hidden align-baseline py-[0.14em] -my-[0.14em]';
             const inner = document.createElement('span');
             inner.className = 'word-reveal-inner inline-block';
             inner.textContent = p;
@@ -846,10 +846,11 @@ function initWordRevealHeadlines() {
     const inners = h.querySelectorAll<HTMLElement>('.word-reveal-inner');
     if (!inners.length) return;
 
+    const isPageHeroTop = h.tagName === 'H1';
     gsap.from(inners, {
       yPercent: 110,
-      duration: 0.8,
-      stagger: 0.06,
+      duration: isPageHeroTop ? 0.55 : 0.8,
+      stagger: isPageHeroTop ? 0.04 : 0.06,
       ease: 'power3.out',
       immediateRender: false,
       clearProps: 'transform',

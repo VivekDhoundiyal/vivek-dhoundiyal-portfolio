@@ -1,0 +1,226 @@
+---
+import { ArrowRight, RotateCcw } from '@lucide/astro';
+
+export interface QuizQuestion {
+  q: string;
+  options: string[];
+  answer: number | string;
+  why: string;
+}
+
+export interface Props {
+  title?: string;
+  questions: QuizQuestion[];
+}
+
+const { title = 'Quick knowledge check', questions = [] } = Astro.props;
+---
+
+<div
+  data-mdx-quiz
+  class="not-prose my-8 rounded-2xl border border-line-light bg-paper p-5 sm:p-7 shadow-xs"
+>
+  <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-line-light">
+    <div>
+      <p class="mono-label text-[var(--accent-deep)] font-semibold">Interactive Quiz</p>
+      <h3 class="mt-1 font-sans text-xl font-semibold text-ink">{title}</h3>
+    </div>
+    <span
+      data-quiz-counter
+      class="rounded-full border border-line-light bg-bone px-3 py-1 font-mono text-[13px] font-semibold text-ink tabular-nums"
+    >
+      Question 1 of {questions.length}
+    </span>
+  </div>
+
+  <!-- Questions (under JS: 1 at a time; under html:not(.js): all readable) -->
+  <div class="mt-5 space-y-6">
+    {questions.map((item, qIdx) => {
+      const correctIdx =
+        typeof item.answer === 'number'
+          ? item.answer
+          : Math.max(0, item.options.findIndex((o) => o === item.answer));
+      return (
+        <div
+          data-quiz-card={qIdx}
+          data-correct={correctIdx}
+          class:list={['space-y-4', qIdx > 0 && 'quiz-js-hide']}
+        >
+          <p class="font-sans text-lg font-semibold text-ink">
+            {qIdx + 1}. {item.q}
+          </p>
+
+          <div class="grid gap-2.5 sm:grid-cols-2" role="group" aria-label={`Options for question ${qIdx + 1}`}>
+            {item.options.map((opt, optIdx) => (
+              <button
+                type="button"
+                data-quiz-opt={optIdx}
+                class="min-h-[48px] w-full rounded-xl border border-line-light bg-bone/70 px-4 py-3 text-left text-sm font-medium text-ink transition-colors hover:border-ink cursor-pointer"
+              >
+                {opt}
+              </button>
+            ))}
+          </div>
+
+          <div
+            data-quiz-feedback
+            aria-live="polite"
+            class="quiz-feedback rounded-xl border border-line-light bg-bone p-4 text-sm text-ink"
+          >
+            <p class="font-semibold" data-quiz-verdict>
+              Answer: {item.options[correctIdx] || ''}
+            </p>
+            <p class="mt-1 text-graphite">{item.why}</p>
+          </div>
+        </div>
+      );
+    })}
+
+    <!-- Summary View (shown after finishing all questions) -->
+    <div data-quiz-summary class="hidden space-y-4 rounded-2xl bg-[#0B0C0E] p-6 text-[#F1EFEA]">
+      <p class="mono-label text-[var(--accent)]">Quiz complete</p>
+      <p class="font-sans text-2xl font-semibold" data-quiz-score></p>
+      <p class="text-sm text-[#A3A7AF]" data-quiz-summary-note></p>
+      <button type="button" data-quiz-retake class="btn-pill-lime !min-h-[48px] !px-5 !text-sm">
+        <RotateCcw class="h-4 w-4" aria-hidden="true" />
+        <span>Try again</span>
+      </button>
+    </div>
+  </div>
+
+  <div data-quiz-nav class="mt-5 hidden justify-end">
+    <button type="button" data-quiz-next class="btn-pill-ink !min-h-[48px] !px-5 !text-sm">
+      <span>Next question</span>
+      <ArrowRight class="h-4 w-4" aria-hidden="true" />
+    </button>
+  </div>
+</div>
+
+<style>
+  html.js .quiz-js-hide,
+  html.js .quiz-feedback {
+    display: none;
+  }
+</style>
+
+<script>
+  function initMdxQuizzes() {
+    document.querySelectorAll<HTMLElement>('[data-mdx-quiz]').forEach((root) => {
+      if (root.dataset.bound) return;
+      root.dataset.bound = '1';
+
+      const cards = Array.from(root.querySelectorAll<HTMLElement>('[data-quiz-card]'));
+      const counterEl = root.querySelector<HTMLElement>('[data-quiz-counter]');
+      const navWrap = root.querySelector<HTMLElement>('[data-quiz-nav]');
+      const nextBtn = root.querySelector<HTMLButtonElement>('[data-quiz-next]');
+      const summaryEl = root.querySelector<HTMLElement>('[data-quiz-summary]');
+      const scoreEl = root.querySelector<HTMLElement>('[data-quiz-score]');
+      const noteEl = root.querySelector<HTMLElement>('[data-quiz-summary-note]');
+      const retakeBtn = root.querySelector<HTMLButtonElement>('[data-quiz-retake]');
+
+      if (!cards.length) return;
+
+      let currentIdx = 0;
+      let score = 0;
+      let answeredCurrent = false;
+
+      const showCard = (idx: number) => {
+        currentIdx = idx;
+        answeredCurrent = false;
+        summaryEl?.classList.add('hidden');
+        navWrap?.classList.add('hidden');
+        navWrap?.classList.remove('flex');
+
+        cards.forEach((c, i) => {
+          const active = i === idx;
+          c.style.display = active ? 'block' : 'none';
+          if (active) {
+            const fb = c.querySelector<HTMLElement>('[data-quiz-feedback]');
+            if (fb) fb.style.display = 'none';
+            c.querySelectorAll<HTMLButtonElement>('[data-quiz-opt]').forEach((btn) => {
+              btn.disabled = false;
+              btn.classList.remove('bg-[#0B0C0E]', 'text-[#C5F82A]', 'border-[#0B0C0E]', 'border-red-600', 'bg-red-50');
+            });
+          }
+        });
+
+        if (counterEl) counterEl.textContent = `Question ${idx + 1} of ${cards.length}`;
+      };
+
+      const showSummary = () => {
+        cards.forEach((c) => {
+          c.style.display = 'none';
+        });
+        navWrap?.classList.add('hidden');
+        navWrap?.classList.remove('flex');
+        summaryEl?.classList.remove('hidden');
+        if (counterEl) counterEl.textContent = `${score} / ${cards.length} score`;
+        if (scoreEl) scoreEl.textContent = `You scored ${score} out of ${cards.length}.`;
+        if (noteEl) {
+          noteEl.textContent =
+            score === cards.length
+              ? 'Clean sweep. Every discovery layer nailed.'
+              : 'Review the explanations above or retake to lock in the layers.';
+        }
+      };
+
+      cards.forEach((card) => {
+        const correct = Number(card.dataset.correct || 0);
+        const opts = Array.from(card.querySelectorAll<HTMLButtonElement>('[data-quiz-opt]'));
+        const fb = card.querySelector<HTMLElement>('[data-quiz-feedback]');
+        const verdict = card.querySelector<HTMLElement>('[data-quiz-verdict]');
+
+        opts.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (answeredCurrent) return;
+            answeredCurrent = true;
+            const chosen = Number(btn.dataset.quizOpt || 0);
+            const isRight = chosen === correct;
+            if (isRight) score += 1;
+
+            opts.forEach((b, bIdx) => {
+              b.disabled = true;
+              if (bIdx === correct) {
+                b.classList.add('bg-[#0B0C0E]', 'text-[#C5F82A]', 'border-[#0B0C0E]');
+              } else if (bIdx === chosen && !isRight) {
+                b.classList.add('border-red-600', 'bg-red-50');
+              }
+            });
+
+            if (verdict) {
+              verdict.textContent = isRight
+                ? 'Correct.'
+                : `Not quite — correct answer: ${opts[correct]?.textContent?.trim() || ''}`;
+            }
+            if (fb) fb.style.display = 'block';
+
+            if (nextBtn) {
+              const span = nextBtn.querySelector('span');
+              if (span) span.textContent = currentIdx >= cards.length - 1 ? 'See score' : 'Next question';
+            }
+            navWrap?.classList.remove('hidden');
+            navWrap?.classList.add('flex');
+          });
+        });
+      });
+
+      nextBtn?.addEventListener('click', () => {
+        if (currentIdx < cards.length - 1) {
+          showCard(currentIdx + 1);
+        } else {
+          showSummary();
+        }
+      });
+
+      retakeBtn?.addEventListener('click', () => {
+        score = 0;
+        showCard(0);
+      });
+
+      showCard(0);
+    });
+  }
+
+  initMdxQuizzes();
+  document.addEventListener('astro:page-load', initMdxQuizzes);
+</script>

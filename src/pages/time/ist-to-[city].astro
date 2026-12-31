@@ -1,0 +1,267 @@
+---
+import { ArrowRight, ArrowUpRight, Calendar, Clock, Globe } from '@lucide/astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import { CONTACT } from '../../data/contact';
+import { SITE } from '../../data/site';
+import { buildCityTimePageData, getTop150NonIndiaCities, type TimeCity } from '../../lib/timePages';
+import { formatTimeInZone, IST_TIMEZONE } from '../../lib/timezone';
+
+export function getStaticPaths() {
+  const cities = getTop150NonIndiaCities();
+  return cities.map((city) => ({
+    params: { city: city.slug },
+    props: { city },
+  }));
+}
+
+interface Props {
+  city: TimeCity;
+}
+
+const { city } = Astro.props;
+const data = buildCityTimePageData(city);
+
+const now = new Date();
+const ssrDelhi = formatTimeInZone(IST_TIMEZONE, now);
+const ssrLocal = formatTimeInZone(city.timeZone, now);
+
+const title = `IST to ${city.city} Time: Best Hours to Call (${city.country})`;
+const description = `IST to ${city.city}, ${city.country} time converter, 24-hour table, live overlap (${data.overlapHours} shared hours vs 1 PM–10 PM IST), and DST dates.`;
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: data.faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Time Zones', item: `${SITE.url}/time/` },
+    {
+      '@type': 'ListItem',
+      position: 3,
+      name: `IST to ${city.city}`,
+      item: `${SITE.url}/time/ist-to-${city.slug}/`,
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath={`/time/ist-to-${city.slug}/`}
+  jsonLd={[breadcrumbSchema, faqSchema]}
+>
+  <PageHero
+    breadcrumbs={[
+      { label: 'Home', href: '/' },
+      { label: 'Time Zones', href: '/time/' },
+      { label: `${city.city}, ${city.country}` },
+    ]}
+    title={`IST to ${city.city} time: best hours to call`}
+    italicWord={city.city}
+    subtitle={`${city.city}, ${city.country} is currently ${data.offsetDiffHoursText}. Comparing my 1:00 PM – 10:00 PM IST schedule against a 9:00 AM – 6:00 PM workday in ${city.city}.`}
+    metaTag={city.timeZone}
+  />
+
+  <section class="surface-bone section-pad bg-bone">
+    <div class="container-editorial max-w-6xl space-y-14">
+      <!-- Live Clocks + Shared Summary -->
+      <div class="grid gap-5 md:grid-cols-3">
+        <div class="rounded-2xl bg-[#0B0C0E] p-6 text-[#F1EFEA] space-y-2">
+          <p class="mono-label text-[var(--accent)] inline-flex items-center gap-1.5">
+            <Clock class="h-4 w-4" aria-hidden="true" />
+            <span>Delhi · IST (UTC+5:30)</span>
+          </p>
+          <p
+            data-live-clock-zone={IST_TIMEZONE}
+            class="font-mono text-3xl sm:text-4xl font-semibold tabular-nums text-[#F1EFEA]"
+          >
+            {ssrDelhi}
+          </p>
+          <p class="text-sm text-[#A3A7AF]">Standard window: 1:00 PM – 10:00 PM IST</p>
+        </div>
+
+        <div class="rounded-2xl border-2 border-[#0B0C0E] bg-paper p-6 text-ink space-y-2">
+          <p class="mono-label text-[var(--accent-deep)] font-semibold inline-flex items-center gap-1.5">
+            <Globe class="h-4 w-4" aria-hidden="true" />
+            <span>{city.city} · {city.country}</span>
+          </p>
+          <p
+            data-live-clock-zone={city.timeZone}
+            class="font-mono text-3xl sm:text-4xl font-semibold tabular-nums text-ink"
+          >
+            {ssrLocal}
+          </p>
+          <p class="text-sm text-graphite">Zone: {city.timeZone}</p>
+        </div>
+
+        <div class="rounded-2xl bg-[var(--accent)] p-6 text-[#0B0C0E] flex flex-col justify-between space-y-3">
+          <div>
+            <p class="mono-label font-semibold text-[#0B0C0E]/80">Shared Business Overlap</p>
+            <p class="mt-2 font-mono text-3xl sm:text-4xl font-bold tabular-nums">
+              {data.overlapHours > 0 ? `${data.overlapHours} hrs / day` : 'Flex calls'}
+            </p>
+          </div>
+          <p class="text-sm font-medium text-[#0B0C0E]/85">{data.bestWindowText}</p>
+        </div>
+      </div>
+
+      <!-- 3 Best Meeting Windows -->
+      <div class="space-y-5">
+        <div>
+          <p class="mono-label text-[var(--accent-deep)] font-semibold">Recommended Call Slots</p>
+          <h2 class="mt-2 font-sans text-2xl sm:text-3xl font-semibold text-ink">
+            Three best hours to meet live
+          </h2>
+        </div>
+
+        <div class="grid gap-4 md:grid-cols-3">
+          {data.bestWindows.map((win) => (
+            <div class="bento-card p-6 space-y-2">
+              <p class="mono-label text-[var(--accent-deep)] font-semibold">{win.label}</p>
+              <p class="font-mono text-xl font-semibold text-ink tabular-nums">{win.istWindow}</p>
+              <p class="font-mono text-base text-graphite tabular-nums">{win.localWindow}</p>
+              <p class="text-sm text-graphite pt-1">{win.note}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <!-- DST Note (computed via Intl) -->
+      <div class="rounded-2xl border border-line-light bg-paper p-6">
+        <p class="mono-label text-[var(--accent-deep)] font-semibold">Daylight Saving Note</p>
+        <p class="mt-2 text-base text-ink leading-relaxed">{data.dstNote}</p>
+      </div>
+
+      <!-- Full 24-Hour Conversion Table -->
+      <div class="space-y-4">
+        <div>
+          <p class="mono-label text-[var(--accent-deep)] font-semibold">Full Day Conversion</p>
+          <h2 class="mt-1 font-sans text-2xl sm:text-3xl font-semibold text-ink">
+            24-hour IST to {city.city} table
+          </h2>
+        </div>
+
+        <div class="overflow-x-auto rounded-2xl border border-line-light bg-paper">
+          <table class="w-full text-left text-sm">
+            <thead>
+              <tr class="border-b border-line-light bg-bone text-xs uppercase tracking-wider text-graphite">
+                <th class="px-4 py-3.5 font-mono">Delhi (IST)</th>
+                <th class="px-4 py-3.5 font-mono">{city.city}</th>
+                <th class="px-4 py-3.5 font-mono">Day</th>
+                <th class="px-4 py-3.5 font-mono">Desk Fit</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-line-light">
+              {data.hourlyRows.map((row) => (
+                <tr class:list={[row.overlap && 'bg-[rgba(197,248,42,0.16)] font-medium']}>
+                  <td class="px-4 py-3 font-mono tabular-nums text-ink">{row.istLabel}</td>
+                  <td class="px-4 py-3 font-mono tabular-nums text-ink">{row.localLabel}</td>
+                  <td class="px-4 py-3 text-graphite">{row.dayShift}</td>
+                  <td class="px-4 py-3">
+                    {row.overlap ? (
+                      <span class="rounded-full bg-[var(--accent)] px-2.5 py-0.5 mono-label text-[#0B0C0E] font-semibold">
+                        Shared hours
+                      </span>
+                    ) : row.vivekActive ? (
+                      <span class="text-graphite">My IST desk hours</span>
+                    ) : (
+                      <span class="text-graphite/70">Async / booked call</span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- FAQs -->
+      <div class="space-y-4">
+        <p class="mono-label text-[var(--accent-deep)] font-semibold">Frequently Asked</p>
+        <h2 class="font-sans text-2xl sm:text-3xl font-semibold text-ink">
+          IST &amp; {city.city} scheduling FAQs
+        </h2>
+        <dl class="divide-y divide-line-light border-y border-line-light">
+          {data.faqs.map((item) => (
+            <div class="py-5">
+              <dt class="font-sans text-lg font-semibold text-ink">{item.q}</dt>
+              <dd class="mt-2 text-base text-graphite leading-relaxed">{item.a}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+
+      <!-- 6 Nearby Cities Links -->
+      <div class="space-y-4">
+        <p class="mono-label text-[var(--accent-deep)] font-semibold">Nearby Cities</p>
+        <div class="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
+          {data.nearby.map((other) => (
+            <a
+              href={`/time/ist-to-${other.slug}/`}
+              class="bento-card flex min-h-[54px] items-center justify-between px-5 py-3.5 text-sm font-semibold text-ink hover:border-ink"
+            >
+              <span>IST to {other.city} ({other.country})</span>
+              <ArrowRight class="h-4 w-4 shrink-0 text-graphite" aria-hidden="true" />
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <!-- CTAs to Tool & /hire -->
+      <div class="rounded-3xl bg-[#0B0C0E] p-8 md:p-10 text-[#F1EFEA] flex flex-wrap items-center justify-between gap-6">
+        <div>
+          <p class="mono-label text-[var(--accent)]">Hiring Across Time Zones</p>
+          <h2 class="mt-2 font-sans text-2xl sm:text-3xl font-semibold text-[#F1EFEA]">
+            Want to check another city or book an intro call?
+          </h2>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <a href={CONTACT.bookingUrl} target="_blank" rel="noopener noreferrer" class="btn-pill-lime">
+            <Calendar class="h-4 w-4" aria-hidden="true" />
+            <span>Book a 20-min call</span>
+            <ArrowUpRight class="h-4 w-4" aria-hidden="true" />
+          </a>
+          <a href="/tools/time-zone-overlap/" class="btn-pill-outline-dark">
+            <span>Open Overlap Tool</span>
+          </a>
+          <a href="/hire/" class="btn-pill-outline-dark">
+            <span>Recruiter Kit (/hire)</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  function tickPageClocks() {
+    const now = new Date();
+    document.querySelectorAll<HTMLElement>('[data-live-clock-zone]').forEach((el) => {
+      const tz = el.dataset.liveClockZone;
+      if (!tz) return;
+      try {
+        el.textContent = new Intl.DateTimeFormat('en-US', {
+          timeZone: tz,
+          hour: 'numeric',
+          minute: '2-digit',
+          hour12: true,
+        }).format(now);
+      } catch {}
+    });
+  }
+
+  tickPageClocks();
+  const id = window.setInterval(tickPageClocks, 30000);
+  document.addEventListener('astro:before-swap', () => window.clearInterval(id), { once: true });
+</script>

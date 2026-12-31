@@ -1,0 +1,128 @@
+---
+import { Check, Copy } from '@lucide/astro';
+
+export interface Props {
+  title?: string;
+  template: string;
+}
+
+const { title = 'Customize & copy template', template = '' } = Astro.props;
+
+// Extract unique [Field] placeholders preserving order of appearance
+const fields: string[] = [];
+const seen = new Set<string>();
+for (const match of template.matchAll(/\[([^\]]+)\]/g)) {
+  const name = match[1].trim();
+  if (name && !seen.has(name)) {
+    seen.add(name);
+    fields.push(name);
+  }
+}
+const uid = 'tpl-' + Math.abs(Array.from(title + template).reduce((a, c) => ((a << 5) - a + c.charCodeAt(0)) | 0, 0));
+---
+
+<div
+  data-mdx-template-builder
+  data-raw-template={template}
+  class="not-prose my-8 rounded-2xl border border-line-light bg-paper p-5 sm:p-7 shadow-xs space-y-5"
+>
+  <div class="border-b border-line-light pb-4">
+    <p class="mono-label text-[var(--accent-deep)] font-semibold">Interactive Template Builder</p>
+    <h3 class="mt-1 font-sans text-xl font-semibold text-ink">{title}</h3>
+  </div>
+
+  {fields.length > 0 && (
+    <div class="grid gap-3 sm:grid-cols-2">
+      {fields.map((field, idx) => {
+        const inputId = `${uid}-f-${idx}`;
+        return (
+          <div>
+            <label for={inputId} class="mono-label text-graphite block mb-1.5">
+              {field}
+            </label>
+            <input
+              id={inputId}
+              type="text"
+              data-tpl-field={field}
+              placeholder={`[${field}]`}
+              class="w-full min-h-[48px] rounded-xl border border-line-light bg-bone px-3.5 py-2 text-base text-ink placeholder:text-graphite/70 focus:border-ink focus:outline-none"
+            />
+          </div>
+        );
+      })}
+    </div>
+  )}
+
+  <div class="rounded-2xl bg-[#0B0C0E] p-5 text-[#F1EFEA] space-y-3">
+    <p class="mono-label text-[var(--accent)]">Live Email Preview</p>
+    <pre
+      data-tpl-preview
+      class="whitespace-pre-wrap font-sans text-base leading-relaxed text-[#F1EFEA]"
+    >{template}</pre>
+  </div>
+
+  <div class="flex flex-wrap items-center gap-3">
+    <button type="button" data-tpl-copy class="btn-pill-lime !min-h-[48px] !px-5 !text-sm">
+      <Copy class="h-4 w-4" data-copy-icon aria-hidden="true" />
+      <Check class="hidden h-4 w-4" data-check-icon aria-hidden="true" />
+      <span data-copy-label>Copy email</span>
+    </button>
+    <span data-tpl-toast aria-live="polite" class="hidden font-mono text-xs uppercase tracking-wider text-[var(--accent-deep)] font-semibold">
+      Email copied to clipboard
+    </span>
+  </div>
+</div>
+
+<script>
+  function initTemplateBuilders() {
+    document.querySelectorAll<HTMLElement>('[data-mdx-template-builder]').forEach((root) => {
+      if (root.dataset.bound) return;
+      root.dataset.bound = '1';
+
+      const rawTemplate = root.dataset.rawTemplate || '';
+      const inputs = Array.from(root.querySelectorAll<HTMLInputElement>('[data-tpl-field]'));
+      const preview = root.querySelector<HTMLElement>('[data-tpl-preview]');
+      const copyBtn = root.querySelector<HTMLButtonElement>('[data-tpl-copy]');
+      const toast = root.querySelector<HTMLElement>('[data-tpl-toast]');
+
+      const computeEmail = () => {
+        let out = rawTemplate;
+        for (const inp of inputs) {
+          const field = inp.dataset.tplField || '';
+          const val = inp.value.trim();
+          const replacement = val || `[${field}]`;
+          out = out.split(`[${field}]`).join(replacement);
+        }
+        return out;
+      };
+
+      const render = () => {
+        if (preview) preview.textContent = computeEmail();
+      };
+
+      inputs.forEach((inp) => inp.addEventListener('input', render));
+
+      copyBtn?.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(computeEmail());
+        } catch {}
+        const cIcon = copyBtn.querySelector('[data-copy-icon]');
+        const okIcon = copyBtn.querySelector('[data-check-icon]');
+        const lbl = copyBtn.querySelector('[data-copy-label]');
+        cIcon?.classList.add('hidden');
+        okIcon?.classList.remove('hidden');
+        if (lbl) lbl.textContent = 'Copied';
+        toast?.classList.remove('hidden');
+        window.setTimeout(() => {
+          cIcon?.classList.remove('hidden');
+          okIcon?.classList.add('hidden');
+          if (lbl) lbl.textContent = 'Copy email';
+          toast?.classList.add('hidden');
+        }, 2000);
+      });
+    });
+  }
+
+  initTemplateBuilders();
+  document.addEventListener('astro:page-load', initTemplateBuilders);
+</script>
